@@ -22,8 +22,8 @@ fi
 cd ..
 
 git fetch origin
-# Create sync-repos branch if needed and reset it to master
-git checkout -B sync-function-schemata -t origin/master
+# Create sync-repos branch if needed and reset it to main
+git checkout -B sync-function-schemata -t origin/main
 git submodule update
 cd function-schemata/
 git fetch origin

@@ -19,7 +19,7 @@ modify the orchestrator. If you're going to attempt that, remember to clone the
 repository with the `--recurse-submodules` flag:
 
 ```
-git clone --recurse-submodules ssh://gerrit.wikimedia.org:29418/mediawiki/services/function-orchestrator
+git clone --recurse-submodules git@gitlab.wikimedia.org:repos/abstract-wiki/wikifunctions/function-orchestrator.git
 ```
 
 If you've already cloned the repository but forgot that flag, you can adjust
