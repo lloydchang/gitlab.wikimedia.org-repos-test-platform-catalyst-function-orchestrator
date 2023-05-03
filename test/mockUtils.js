@@ -7,7 +7,10 @@
 
 const fs = require( 'fs' );
 const { readJSON } = require( '../src/fileUtils.js' );
+const { Evaluator } = require( '../src/Evaluator.js' );
 const { EvaluatorError } = require( '../src/implementation.js' );
+const { Invariants } = require( '../src/Invariants.js' );
+const { ReferenceResolver } = require( '../src/db.js' );
 const path = require( 'path' );
 const { rest } = require( 'msw' );
 const normalize = require( '../function-schemata/javascript/src/normalize.js' );
@@ -176,9 +179,31 @@ function mockLocalhost() {
 	return rest.get( 'http://localhost:6254/*', ( req, res, ctx ) => {} );
 }
 
+function getTestInvariants( doValidate, remainingTime, wikiUri, evalUri ) {
+	const resolver = new ReferenceResolver( wikiUri );
+	const evaluators = [
+		new Evaluator( {
+			programmingLanguages: [
+				'javascript-es2020', 'javascript-es2019', 'javascript-es2018',
+				'javascript-es2017', 'javascript-es2016', 'javascript-es2015',
+				'javascript', 'python-3-9', 'python-3-8', 'python-3-7', 'python-3',
+				'python'
+			],
+			evaluatorUri: evalUri,
+			evaluatorWs: null,
+			useReentrance: false } )
+	];
+	const orchestratorConfig = { doValidate: doValidate };
+	function getRemainingTime() {
+		return remainingTime;
+	}
+	return new Invariants( resolver, evaluators, orchestratorConfig, getRemainingTime );
+}
+
 module.exports = {
 	MediaWikiStub,
 	EvaluatorStub,
+	getTestInvariants,
 	mockMediaWiki,
 	mockEvaluator,
 	mockLocalhost

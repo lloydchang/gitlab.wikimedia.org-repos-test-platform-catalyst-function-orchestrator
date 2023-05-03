@@ -4,36 +4,13 @@ const assert = require( '../../utils/assert.js' );
 const { getZMapValue, getError, isVoid, isZMap } =
 	require( '../../../function-schemata/javascript/src/utils.js' );
 const { orchestrate } = require( '../../../src/orchestrate.js' );
-const { Evaluator } = require( '../../../src/Evaluator.js' );
-const { Invariants } = require( '../../../src/Invariants.js' );
-const { ReferenceResolver } = require( '../../../src/db.js' );
 const { readJSON } = require( '../../../src/fileUtils.js' );
 const { writeJSON } = require( '../../utils/testFileUtils.js' );
+const { getTestInvariants } = require( '../../../test/mockUtils.js' );
 const canonicalize = require( '../../../function-schemata/javascript/src/canonicalize.js' );
 
 const WIKI_URI = 'http://thewiki';
 const EVAL_URI = 'http://theevaluator';
-
-function getInvariants( doValidate, remainingTime ) {
-	const resolver = new ReferenceResolver( WIKI_URI );
-	const evaluators = [
-		new Evaluator( {
-			programmingLanguages: [
-				'javascript-es2020', 'javascript-es2019', 'javascript-es2018',
-				'javascript-es2017', 'javascript-es2016', 'javascript-es2015',
-				'javascript', 'python-3-9', 'python-3-8', 'python-3-7', 'python-3',
-				'python'
-			],
-			evaluatorUri: EVAL_URI,
-			evaluatorWs: null,
-			useReentrance: false } )
-	];
-	const orchestratorConfig = { doValidate: doValidate };
-	function getRemainingTime() {
-		return remainingTime;
-	}
-	return new Invariants( resolver, evaluators, orchestratorConfig, getRemainingTime );
-}
 
 function createExpectation( expectedValue, failureString, doCanonicalize = false ) {
 	if ( expectedValue === null ) {
@@ -86,7 +63,7 @@ const attemptOrchestrationTestMode = function (
 			let result = {};
 			let thrownError = null;
 
-			const invariants = getInvariants( doValidate, 15 );
+			const invariants = getTestInvariants( doValidate, 15, WIKI_URI, EVAL_URI );
 
 			try {
 				result = await orchestrate( functionCall, invariants, implementationSelector );
@@ -154,7 +131,7 @@ const attemptOrchestrationRegenerationMode = function (
 	( skip ? it.skip : it )( // eslint-disable-line no-undef
 		'regenerating output for ' + testName,
 		async () => {
-			const invariants = getInvariants( doValidate, 15 );
+			const invariants = getTestInvariants( doValidate, 15, WIKI_URI, EVAL_URI );
 
 			// Run the orchestrator.
 			let result;
