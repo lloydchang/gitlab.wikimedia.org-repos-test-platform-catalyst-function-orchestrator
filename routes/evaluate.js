@@ -85,47 +85,74 @@ router.post( '/', async function ( req, res ) {
 		return timer._idleStart + timer._idleTimeout - Date.now();
 	}
 
-	const ZObject = req.body.zobject;
-	const useReentrance = req.body.useReentrance || false;
+	try {
+		const ZObject = req.body.zobject;
+		const useReentrance = req.body.useReentrance || false;
 
-	let evaluatorConfigs = allConfig.evaluatorConfigs;
-	if ( evaluatorConfigs === undefined ) {
-		// Legacy request: request does not supply evaluatorConfigs.
-		evaluatorConfigs = [];
-		evaluatorConfigs.push(
-			{
-				programmingLanguages: [
-					'javascript-es2020', 'javascript-es2019', 'javascript-es2018',
-					'javascript-es2017', 'javascript-es2016', 'javascript-es2015',
-					'javascript' ],
-				evaluatorUri: evaluatorUri,
-				evaluatorWs: evaluatorWs,
-				useReentrance: useReentrance } );
-		evaluatorConfigs.push(
-			{
-				programmingLanguages: [
-					'python-3-9', 'python-3-8', 'python-3-7', 'python-3',
-					'python' ],
-				evaluatorUri: evaluatorUri,
-				evaluatorWs: evaluatorWs,
-				useReentrance: useReentrance } );
+		let evaluatorConfigs = allConfig.evaluatorConfigs;
+		if ( evaluatorConfigs === undefined ) {
+			// Legacy request: request does not supply evaluatorConfigs.
+			evaluatorConfigs = [];
+			evaluatorConfigs.push(
+				{
+					programmingLanguages: [
+						'javascript-es2020', 'javascript-es2019', 'javascript-es2018',
+						'javascript-es2017', 'javascript-es2016', 'javascript-es2015',
+						'javascript' ],
+					evaluatorUri: evaluatorUri,
+					evaluatorWs: evaluatorWs,
+					useReentrance: useReentrance } );
+			evaluatorConfigs.push(
+				{
+					programmingLanguages: [
+						'python-3-9', 'python-3-8', 'python-3-7', 'python-3',
+						'python' ],
+					evaluatorUri: evaluatorUri,
+					evaluatorWs: evaluatorWs,
+					useReentrance: useReentrance } );
+		}
+
+		// Capture all stray config.
+		const orchestratorConfig = {
+			doValidate: req.body.doValidate || false
+		};
+
+		// Initialize invariants.
+		const resolver = new ReferenceResolver( wikiUri );
+		const evaluators = evaluatorConfigs.map(
+			( evaluatorConfig ) => new Evaluator( evaluatorConfig ) );
+		const invariants = new Invariants(
+			resolver, evaluators, orchestratorConfig, getRemainingTime );
+		// Orchestrate!
+		const response = await orchestrate( ZObject, invariants );
+		clearTimeout( timer );
+		await propagateResult( req, res, response, logger );
+	} catch ( error ) {
+		logger.trace( error );
+		await propagateResult(
+			req,
+			res,
+			makeWrappedResultEnvelope(
+				null,
+				{
+					Z1K1: {
+						Z1K1: 'Z9',
+						Z9K1: 'Z5'
+					},
+					// TODO (T327275): Figure out what error this should actually be.
+					Z5K1: {
+						Z1K1: 'Z9',
+						Z9K1: 'Z558'
+					},
+					Z5K2: {
+						Z1K1: 'Z6',
+						Z6K1: 'Orchestration generally failed.'
+					}
+				}
+			).asJSON(),
+			logger
+		);
 	}
-
-	// Capture all stray config.
-	const orchestratorConfig = {
-		doValidate: req.body.doValidate || false
-	};
-
-	// Initialize invariants.
-	const resolver = new ReferenceResolver( wikiUri );
-	const evaluators = evaluatorConfigs.map(
-		( evaluatorConfig ) => new Evaluator( evaluatorConfig ) );
-	const invariants = new Invariants( resolver, evaluators, orchestratorConfig, getRemainingTime );
-
-	// Orchestrate!
-	const response = await orchestrate( ZObject, invariants );
-	clearTimeout( timer );
-	await propagateResult( req, res, response, logger );
 } );
 
 router.get( '/', function ( req, res ) {
