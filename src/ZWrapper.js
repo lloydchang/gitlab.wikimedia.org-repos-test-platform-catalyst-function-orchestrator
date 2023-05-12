@@ -2,13 +2,14 @@
 
 const { responseEnvelopeContainsError, createSchema, isGenericType, makeWrappedResultEnvelope } = require( './utils.js' );
 const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error.js' );
-const { isString, isUserDefined } = require( '../function-schemata/javascript/src/utils' );
 const {
-	validatesAsFunctionCall,
-	validatesAsReference,
-	validatesAsArgumentReference,
-	validatesAsType
-} = require( '../function-schemata/javascript/src/schema.js' );
+	isString,
+	isUserDefined,
+	isZArgumentReference,
+	isZFunctionCall,
+	isZReference,
+	isZType
+} = require( '../function-schemata/javascript/src/utils' );
 const canonicalize = require( '../function-schemata/javascript/src/canonicalize.js' );
 const util = require( 'util' );
 const { Invariants } = require( './Invariants.js' );
@@ -184,13 +185,8 @@ class ZWrapper {
 		}
 		let nextObject = this;
 		while ( true ) {
-			let nextJSON = nextObject;
-			if ( nextJSON instanceof ZWrapper ) {
-				nextJSON = nextJSON.asJSON();
-			}
 			if ( !ignoreList.has( MutationType.ARGUMENT_REFERENCE ) ) {
-				const argumentReferenceStatus = validatesAsArgumentReference( nextJSON );
-				if ( argumentReferenceStatus.isValid() ) {
+				if ( isZArgumentReference( nextObject ) ) {
 					const refKey = nextObject.Z18K1.Z6K1;
 					const dereferenced = await this.scope_.retrieveArgument(
 						refKey, invariants, /* lazily= */ false, doValidate,
@@ -203,11 +199,10 @@ class ZWrapper {
 				}
 			}
 			if ( !ignoreList.has( MutationType.REFERENCE ) ) {
-				const referenceStatus = validatesAsReference( nextJSON );
 				// TODO (T296686): isUserDefined call here is only an
 				// optimization/testing expedient; it would be better to pre-populate
 				// the cache with builtin types.
-				if ( referenceStatus.isValid() ) {
+				if ( isZReference( nextObject ) ) {
 					if ( isUserDefined( nextObject.Z9K1 ) || evenBuiltins ) {
 						const refKey = nextObject.Z9K1;
 						const dereferenced = await invariants.resolver.dereference( [ refKey ] );
@@ -221,8 +216,7 @@ class ZWrapper {
 				}
 			}
 			if ( !ignoreList.has( MutationType.FUNCTION_CALL ) ) {
-				const functionCallStatus = validatesAsFunctionCall( nextJSON );
-				if ( functionCallStatus.isValid() ) {
+				if ( isZFunctionCall( nextObject ) ) {
 					const { execute } = require( './execute.js' );
 					const Z22 = await execute(
 						nextObject, invariants, doValidate,
@@ -240,8 +234,7 @@ class ZWrapper {
 					return executionResult;
 				}
 				const Z4 = nextObject.Z1K1;
-				const typeStatus = validatesAsType( Z4.asJSON() );
-				if ( !typeStatus.isValid() ) {
+				if ( !isZType( Z4 ) ) {
 					// TODO (T2966681): Return typeStatus.getZ5() as part of this result.
 					return makeWrappedResultEnvelope(
 						null,

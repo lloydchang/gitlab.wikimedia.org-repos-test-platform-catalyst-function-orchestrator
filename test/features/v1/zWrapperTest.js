@@ -44,6 +44,41 @@ describe( 'ZWrapper test', function () { // eslint-disable-line no-undef
 		assert.deepEqual( theTrueTrue.Z1K1, georgieWrapper.resolved_.get( 'Z1K1' ).asJSON() );
 	} );
 
+	it( 'ZWrapper heuristic resolution', async () => { // eslint-disable-line no-undef
+		const functionallyTheTruth = {
+			Z1K1: {
+				Z1K1: 'Z9',
+				Z9K1: 'Z40'
+			},
+			Z40K1: {
+				Z1K1: 'Z7',
+				Z7K1: {
+					Z1K1: 'Z6',
+					Z6K1: 'not a function'
+				}
+			}
+		};
+		const napoleonHill = ZWrapper.create( functionallyTheTruth, new EmptyFrame() );
+		let theGrift = null;
+		let theError = null;
+		// This call throws an error because the new heuristics identify the
+		// Z40K1 here as a function call even though it is not remotely a valid
+		// function call. The specific error is a an implementation detail. That
+		// means that this test is a change detector. Once type-checking gets
+		// better again, this call to resolveKey() will fail differently, most
+		// likely with a proper error in Z22K2.
+		//
+		// Also, we can't use assert.throws() with async code.
+		try {
+			theGrift = await napoleonHill.resolveKey( [ 'Z40K1' ], /* invariants= */ null );
+		} catch ( error ) {
+			theError = error;
+		}
+
+		assert.isNull( theGrift, 'This is insurance that an error was thrown.' );
+		assert.isTrue( theError.toString().includes( 'Invalid identity' ) );
+	} );
+
 	it( 'ZWrapper debugObject', () => { // eslint-disable-line no-undef
 		const emptyObject = {};
 
