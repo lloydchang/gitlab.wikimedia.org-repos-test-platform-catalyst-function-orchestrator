@@ -67,6 +67,7 @@ const attemptOrchestrationTestMode = function (
 
 			try {
 				result = await orchestrate( functionCall, invariants, implementationSelector );
+				result = canonicalize( result ).Z22K1;
 			} catch ( err ) {
 				console.trace();
 				console.log( err );
@@ -137,6 +138,7 @@ const attemptOrchestrationRegenerationMode = function (
 			let result;
 			try {
 				result = await orchestrate( functionCall, invariants, implementationSelector );
+				result = canonicalize( result ).Z22K1;
 			} catch ( err ) {
 				assert.isNotNull( null, 'could not regenerate output for ' + testName );
 				return;

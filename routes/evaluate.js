@@ -2,12 +2,13 @@
 
 const sUtil = require( '../lib/util' );
 
+const canonicalize = require( '../function-schemata/javascript/src/canonicalize.js' );
 const { ReferenceResolver } = require( '../src/db.js' );
 const { Evaluator } = require( '../src/Evaluator.js' );
 const { Invariants } = require( '../src/Invariants.js' );
 const { getLogger } = require( '../src/logger.js' );
 const { orchestrate } = require( '../src/orchestrate.js' );
-const { makeWrappedResultEnvelope } = require( '../src/utils.js' );
+const { makeWrappedResultEnvelope, responseEnvelopeContainsError } = require( '../src/utils.js' );
 const { ZWrapper } = require( '../src/ZWrapper.js' );
 
 const evaluatorWs = process.env.FUNCTION_EVALUATOR_WS || null;
@@ -44,6 +45,15 @@ async function propagateResult( req, res, result, logger ) {
 			// We repeat the incoming request ID so we can match up load
 			'x-request-id': req.context.reqId
 		} );
+
+	const canonicalized = canonicalize( result, /* withVoid= */ true );
+
+	if ( responseEnvelopeContainsError( canonicalized ) ) {
+		// If canonicalization fails, return normalized form instead.
+		logger.info( 'Could not canonicalize; outputting in normal form.' );
+	} else {
+		result = canonicalized.Z22K1;
+	}
 	res.json( result );
 }
 

@@ -26,6 +26,7 @@ const { readJSON } = require( '../../src/fileUtils.js' );
 const { getTestInvariants, MediaWikiStub, EvaluatorStub, mockMediaWiki, mockEvaluator, mockLocalhost } = require( '../mockUtils.js' );
 const { setupServer } = require( 'msw/node' );
 const { orchestrate } = require( '../../src/orchestrate.js' );
+const canonicalize = require( '../../function-schemata/javascript/src/canonicalize.js' );
 
 const wikiStub = new MediaWikiStub();
 const evaluatorStub = new EvaluatorStub();
@@ -80,6 +81,7 @@ describe( 'Function orchestrator benchmark test', function () { // eslint-disabl
 			let result = { Z22K1: null };
 			try {
 				result = await orchestrate( theInput, invariants );
+				result = canonicalize( result ).Z22K1;
 			} catch ( err ) {
 				console.trace();
 				console.log( err );
@@ -100,6 +102,7 @@ describe( 'Function orchestrator benchmark test', function () { // eslint-disabl
 					// Orchestrate is run twice here. The original call to orchestrate
 					// can't be added to benchmark suite :-/.
 					result = await orchestrate( theInput, invariants );
+					result = canonicalize( result ).Z22K1;
 					deferred.resolve();
 				},
 				defaultOptions

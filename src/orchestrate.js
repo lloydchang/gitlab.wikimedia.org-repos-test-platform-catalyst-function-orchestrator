@@ -1,6 +1,5 @@
 'use strict';
 
-const canonicalize = require( '../function-schemata/javascript/src/canonicalize.js' );
 const normalize = require( '../function-schemata/javascript/src/normalize.js' );
 const { makeMappedResultEnvelope, setMetadataValue } = require( '../function-schemata/javascript/src/utils.js' );
 const { validatesAsFunctionCall } = require( '../function-schemata/javascript/src/schema.js' );
@@ -8,7 +7,7 @@ const { error, makeErrorInNormalForm } = require( '../function-schemata/javascri
 const ErrorFormatter = require( '../function-schemata/javascript/src/errorFormatter' );
 const { validate } = require( './validation.js' );
 const { execute } = require( './execute.js' );
-const { responseEnvelopeContainsError, isError, makeWrappedResultEnvelope, returnOnFirstError } = require( './utils.js' );
+const { isError, makeWrappedResultEnvelope, returnOnFirstError } = require( './utils.js' );
 const { Invariants } = require( './Invariants' );
 const { ZWrapper } = require( './ZWrapper' );
 const ImplementationSelector = require( './implementationSelector.js' );
@@ -77,8 +76,7 @@ function Z7OrError( zobject ) {
  * @param {boolean} returnNormal return normal form if true; canonical form otherwise
  * @return {Object} a Z22 containing the result of function evaluation or a Z5 (in Z22K2/metadata)
  */
-async function orchestrate(
-	zobject, invariants, implementationSelector = null, returnNormal = false ) {
+async function orchestrate( zobject, invariants, implementationSelector = null ) {
 	const startTime = new Date();
 	const startUsage = cpuUsage();
 	const logger = getLogger();
@@ -145,17 +143,6 @@ async function orchestrate(
 	currentResponseEnvelope = setMetadataValue( currentResponseEnvelope, { Z1K1: 'Z6', Z6K1: 'orchestrationDuration' }, { Z1K1: 'Z6', Z6K1: durationStr } );
 	currentResponseEnvelope = setMetadataValue( currentResponseEnvelope, { Z1K1: 'Z6', Z6K1: 'orchestrationHostname' }, { Z1K1: 'Z6', Z6K1: hostname } );
 
-	if ( returnNormal ) {
-		return currentResponseEnvelope;
-	}
-	const canonicalized = canonicalize( currentResponseEnvelope, /* withVoid= */ true );
-
-	if ( responseEnvelopeContainsError( canonicalized ) ) {
-		// If canonicalization fails, return normalized form instead.
-		logger.info( 'Could not canonicalize; outputting in normal form.' );
-	} else {
-		currentResponseEnvelope = canonicalized.Z22K1;
-	}
 	return currentResponseEnvelope;
 }
 

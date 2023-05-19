@@ -339,8 +339,7 @@ async function BUILTIN_GET_ENVELOPE_( QuotedZ7, invariants ) {
 	const envelope = await orchestrate(
 		QuotedZ7.Z99K1.asJSON(),
 		invariants,
-		/* implementationSelector= */ null,
-		/* returnNormal= */ true
+		/* implementationSelector= */ null
 	);
 	const pairType = {
 		Z1K1: Z9For( 'Z7' ),
