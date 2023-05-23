@@ -8,13 +8,10 @@ const { Evaluator } = require( '../src/Evaluator.js' );
 const { Invariants } = require( '../src/Invariants.js' );
 const { getLogger } = require( '../src/logger.js' );
 const { orchestrate } = require( '../src/orchestrate.js' );
-const { makeWrappedResultEnvelope, responseEnvelopeContainsError } = require( '../src/utils.js' );
+const { getEvaluatorConfigsForEnvironment, makeWrappedResultEnvelope, responseEnvelopeContainsError } = require( '../src/utils.js' );
 const { ZWrapper } = require( '../src/ZWrapper.js' );
 
-const evaluatorWs = process.env.FUNCTION_EVALUATOR_WS || null;
-const evaluatorUri = process.env.FUNCTION_EVALUATOR_URL || null;
 const wikiUri = process.env.WIKI_API_URL || null;
-const allConfig = JSON.parse( process.env.ORCHESTRATOR_CONFIG || '{}' );
 
 /**
  * The main router object
@@ -98,29 +95,7 @@ router.post( '/', async function ( req, res ) {
 	try {
 		const ZObject = req.body.zobject;
 		const useReentrance = req.body.useReentrance || false;
-
-		let evaluatorConfigs = allConfig.evaluatorConfigs;
-		if ( evaluatorConfigs === undefined ) {
-			// Legacy request: request does not supply evaluatorConfigs.
-			evaluatorConfigs = [];
-			evaluatorConfigs.push(
-				{
-					programmingLanguages: [
-						'javascript-es2020', 'javascript-es2019', 'javascript-es2018',
-						'javascript-es2017', 'javascript-es2016', 'javascript-es2015',
-						'javascript' ],
-					evaluatorUri: evaluatorUri,
-					evaluatorWs: evaluatorWs,
-					useReentrance: useReentrance } );
-			evaluatorConfigs.push(
-				{
-					programmingLanguages: [
-						'python-3-9', 'python-3-8', 'python-3-7', 'python-3',
-						'python' ],
-					evaluatorUri: evaluatorUri,
-					evaluatorWs: evaluatorWs,
-					useReentrance: useReentrance } );
-		}
+		const evaluatorConfigs = getEvaluatorConfigsForEnvironment( process.env, useReentrance );
 
 		// Capture all stray config.
 		const orchestratorConfig = {

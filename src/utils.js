@@ -360,12 +360,42 @@ function makeWrappedResultEnvelope( ...args ) {
 	return ZWrapper.create( makeMappedResultEnvelope( ...args ), new EmptyFrame() );
 }
 
+function getEvaluatorConfigsForEnvironment( environment, useReentrance ) {
+	const evaluatorWs = environment.FUNCTION_EVALUATOR_WS || null;
+	const evaluatorUri = environment.FUNCTION_EVALUATOR_URL || null;
+	const allConfig = JSON.parse( environment.ORCHESTRATOR_CONFIG || '{}' );
+	let evaluatorConfigs = allConfig.evaluatorConfigs;
+	if ( evaluatorConfigs === undefined ) {
+		// Legacy request: request does not supply evaluatorConfigs.
+		evaluatorConfigs = [];
+		evaluatorConfigs.push(
+			{
+				programmingLanguages: [
+					'javascript-es2020', 'javascript-es2019', 'javascript-es2018',
+					'javascript-es2017', 'javascript-es2016', 'javascript-es2015',
+					'javascript' ],
+				evaluatorUri: evaluatorUri,
+				evaluatorWs: evaluatorWs,
+				useReentrance: useReentrance } );
+		evaluatorConfigs.push(
+			{
+				programmingLanguages: [
+					'python-3-9', 'python-3-8', 'python-3-7', 'python-3',
+					'python' ],
+				evaluatorUri: evaluatorUri,
+				evaluatorWs: evaluatorWs,
+				useReentrance: useReentrance } );
+	}
+	return evaluatorConfigs;
+}
+
 module.exports = {
 	responseEnvelopeContainsError,
 	responseEnvelopeContainsValue,
 	createSchema,
 	createZObjectKey,
 	generateError,
+	getEvaluatorConfigsForEnvironment,
 	isError,
 	isGenericType,
 	isRefOrString,
