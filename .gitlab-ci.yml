@@ -1,25 +1,29 @@
 include:
-  - project: 'repos/releng/kokkuri'
-    file: 'includes/images.yaml'
+  - project: repos/releng/kokkuri
+    file: includes/images.yaml
+  - project: repos/releng/docpub
+    file: includes/publish.yml
 
 variables:
   GIT_SUBMODULE_STRATEGY: recursive
-    
+
 stages:
 - test
 - test-test-build-and-run-image
 - publish-test-build-and-run-image
 - publish-production-build-and-publish-image
+- publish-coverage-report
 
 test:
+  extends:
+    - .docpub:build-docs
   stage: test
   image:
     name: docker-registry.wikimedia.org/releng/node16-test-browser:0.2.0
     entrypoint: [""]
+  variables:
+    DOCS_DIR: 'coverage'
   script: /run.sh coverage
-  artifacts:
-    paths:
-      - coverage
 
 test-test-build-and-run-image:
   extends: .kokkuri:build-and-run-image
@@ -52,4 +56,13 @@ publish-production-build-and-publish-image:
     BUILD_VARIANT: production
     PUBLISH_IMAGE_EXTRA_TAGS: latest,$CI_COMMIT_TAG
     PUBLISH_IMAGE_TAG: $CI_COMMIT_SHA
+
+publish-coverage-report:
+  stage: publish-coverage-report
+  extends:
+    - .docpub:publish-docs
+  variables:
+    COVERAGE: 'true'
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_REF_PROTECTED
 
