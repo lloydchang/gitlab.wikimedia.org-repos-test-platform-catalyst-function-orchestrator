@@ -8,22 +8,11 @@ variables:
   GIT_SUBMODULE_STRATEGY: recursive
 
 stages:
-- test
 - test-test-build-and-run-image
 - publish-test-build-and-run-image
 - publish-production-build-and-publish-image
+- build-coverage-report
 - publish-coverage-report
-
-test:
-  extends:
-    - .docpub:build-docs
-  stage: test
-  image:
-    name: docker-registry.wikimedia.org/releng/node16-test-browser:0.2.0
-    entrypoint: [""]
-  variables:
-    DOCS_DIR: 'coverage'
-  script: /run.sh coverage
 
 test-test-build-and-run-image:
   extends: .kokkuri:build-and-run-image
@@ -56,6 +45,17 @@ publish-production-build-and-publish-image:
     BUILD_VARIANT: production
     PUBLISH_IMAGE_EXTRA_TAGS: latest,$CI_COMMIT_TAG
     PUBLISH_IMAGE_TAG: $CI_COMMIT_SHA
+
+build-coverage-report:
+  extends:
+    - .docpub:build-docs
+  stage: build-coverage-report
+  image:
+    name: docker-registry.wikimedia.org/releng/node16-test-browser:0.2.0
+    entrypoint: [""]
+  variables:
+    DOCS_DIR: 'coverage'
+  script: /run.sh coverage
 
 publish-coverage-report:
   stage: publish-coverage-report
