@@ -13,16 +13,18 @@ describe( 'ZWrapper test', function () { // eslint-disable-line no-undef
 	} );
 
 	it( 'ZWrapper class construction', () => { // eslint-disable-line no-undef
-		const emptyObject = {};
-		const emptyZWrapper = ZWrapper.create( emptyObject, new EmptyFrame() );
-		assert.deepEqual( emptyObject, emptyZWrapper.asJSON() );
-		assert.deepEqual( new Set(), new Set( emptyZWrapper.keys() ) );
-
 		const aReference = { Z1K1: 'Z9', Z9K1: 'Z9' };
 		const aReferenceZWrapper = ZWrapper.create( aReference, new EmptyFrame() );
 		assert.deepEqual( aReference, aReferenceZWrapper.asJSON() );
 		assert.deepEqual( new Set( [ 'Z1K1', 'Z9K1' ] ), new Set( aReferenceZWrapper.keys() ) );
 		assert.deepEqual( 'Z9', aReferenceZWrapper.Z1K1 );
+	} );
+
+	it( 'ZWrapper class construction with degenerate input', () => { // eslint-disable-line no-undef
+		const degenerateObject = { Z1K1: 'Z6', Z6K1: 13 };
+		assert.throws( () => {
+			ZWrapper.create( degenerateObject, new EmptyFrame() );
+		} );
 	} );
 
 	it( 'ZWrapper resolution', async () => { // eslint-disable-line no-undef
@@ -80,34 +82,34 @@ describe( 'ZWrapper test', function () { // eslint-disable-line no-undef
 	} );
 
 	it( 'ZWrapper debugObject', () => { // eslint-disable-line no-undef
-		const emptyObject = {};
-
 		const nullZReferenceString = 'Z24';
 		const nullZReference = { Z1K1: 'Z9', Z9K1: nullZReferenceString };
-
-		const emptyZWrapper = ZWrapper.create( emptyObject, new EmptyFrame() );
+		const nullZWrapper = ZWrapper.create( nullZReference, new EmptyFrame() );
 		assert.deepEqual(
-			{ object_: nullZReference, scope_: {} },
-			emptyZWrapper.debugObject()
+			{ object_: nullZReferenceString, scope_: {} },
+			nullZWrapper.debugObject()
 		);
 
-		const recursiveEmptyZWrapper = ZWrapper.create(
-			emptyObject,
-			new BaseFrame( emptyZWrapper )
+		const recursiveNullZWrapper = ZWrapper.create(
+			nullZReference,
+			new BaseFrame( nullZWrapper )
 		);
 		assert.deepEqual(
-			{ object_: nullZReference, scope_: { object_: nullZReference, scope_: {} } },
-			recursiveEmptyZWrapper.debugObject()
+			{
+				object_: nullZReferenceString,
+				scope_: { object_: nullZReferenceString, scope_: {} }
+			},
+			recursiveNullZWrapper.debugObject()
 		);
 
 		const emptyEnvelopeObject = { Z1K1: 'Z22', Z22K1: nullZReference, Z22K2: nullZReference };
 
-		const baseZWrapper = ZWrapper.create( emptyEnvelopeObject, new BaseFrame( emptyZWrapper ) );
+		const baseZWrapper = ZWrapper.create( emptyEnvelopeObject, new BaseFrame( nullZWrapper ) );
 		assert.deepEqual(
 			{
 				// The nullZReferences (normal form) become nullZReferenceStrings (canonical)
 				object_: { Z1K1: 'Z22', Z22K1: nullZReferenceString, Z22K2: nullZReferenceString },
-				scope_: { object_: nullZReference, scope_: {} }
+				scope_: { object_: nullZReferenceString, scope_: {} }
 			},
 			baseZWrapper.debugObject()
 		);

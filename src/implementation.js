@@ -1,11 +1,12 @@
 'use strict';
 
 const builtins = require( './builtins.js' );
-const { responseEnvelopeContainsError, traverseZList } = require( './utils.js' );
+const { makeWrappedResultEnvelope, responseEnvelopeContainsError, traverseZList } = require( './utils.js' );
 const { ZWrapper } = require( './ZWrapper' );
 const { convertItemArrayToZList } = require( '../function-schemata/javascript/src/utils.js' );
 const { makeVoid } = require( '../function-schemata/javascript/src/utils' );
 const { Invariants } = require( './Invariants.js' );
+const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error.js' );
 
 /**
  * Error class for throwing a Z22/'Evaluation response' (envelope) that
@@ -51,7 +52,16 @@ class Implementation {
 	}
 
 	async execute( zobject, argumentList ) {
-		return ZWrapper.create( await this.executeInternal( zobject, argumentList ), this.scope_ );
+		const executionResult = await this.executeInternal( zobject, argumentList );
+		try {
+			return ZWrapper.create( executionResult, this.scope_ );
+		} catch ( err ) {
+			return makeWrappedResultEnvelope(
+				null,
+				makeErrorInNormalForm(
+					error.invalid_format,
+					[ JSON.stringify( executionResult ) ] ) );
+		}
 	}
 
 	setScope( scope ) {

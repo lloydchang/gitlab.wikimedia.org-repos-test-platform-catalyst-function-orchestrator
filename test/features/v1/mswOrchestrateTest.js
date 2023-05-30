@@ -4,6 +4,7 @@ const { makeMappedResultEnvelope, makeTrue, setZMapValue } =
 	require( '../../../function-schemata/javascript/src/utils.js' );
 const { setupServer } = require( 'msw/node' );
 const { readJSON } = require( '../../../src/fileUtils.js' );
+const normalize = require( '../../../function-schemata/javascript/src/normalize.js' );
 const { testDataDir, schemataDefinitionsDir } = require( '../../utils/testFileUtils.js' );
 const { makeErrorInNormalForm, error } = require( '../../../function-schemata/javascript/src/error.js' );
 const { MediaWikiStub, EvaluatorStub, mockMediaWiki, mockEvaluator, mockLocalhost } = require( '../../mockUtils.js' );
@@ -34,10 +35,14 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			readJSON( testDataDir( 'Z22-map-basic.json' ) ),
 		null );
 		// Set evaluator response for test "evaluated function call, void result"
-		const evaluatorResponse = readJSON( testDataDir( 'Z22-map-error.json' ) );
-		const errorTerm = makeErrorInNormalForm( error.not_wellformed_value, [ 'Error placeholder' ] );
-		setZMapValue( evaluatorResponse.Z22K2, { Z1K1: 'Z6', Z6K1: 'errors' }, errorTerm );
-		evaluatorStub.setZId( 'Z1003', ( unused ) => evaluatorResponse, null ); // eslint-disable-line no-unused-vars
+		const evaluatorResponseZ1003 = readJSON( testDataDir( 'Z22-map-error.json' ) );
+		const errorTermZ1003 = makeErrorInNormalForm( error.not_wellformed_value, [ 'Error placeholder' ] );
+		setZMapValue( evaluatorResponseZ1003.Z22K2, { Z1K1: 'Z6', Z6K1: 'errors' }, errorTermZ1003 );
+		evaluatorStub.setZId( 'Z1003', ( unused ) => evaluatorResponseZ1003 ); // eslint-disable-line no-unused-vars
+		// Set evaluator response for test "evaluated function call returns degenerate ZObject"
+		const evaluatorResponseZ430430 = normalize( readJSON( testDataDir( 'Z22-map-error.json' ) ) ).Z22K1;
+		setZMapValue( evaluatorResponseZ430430.Z22K2, { Z1K1: 'Z6', Z6K1: 'errors' }, { Z1K1: 'Z6', Z6K1: 13 } );
+		evaluatorStub.setZId( 'Z430430', ( unused ) => evaluatorResponseZ430430, /* statusCode= */ 200, /* doNormalize= */ false ); // eslint-disable-line no-unused-vars
 		// Set evaluator response for string numeral increment function.
 		// Used in scott numeral tests to convert scott numerals to strings.
 		evaluatorStub.setZId(
@@ -654,6 +659,21 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* expectedErrorState= */ true,
 			/* expectedErrorValue= */ null,
 			/* expectedErrorFile= */ testDataDir( 'evaluated-map-error_expected.json' ),
+			/* expectedExtraMetadata= */ [],
+			/* expectedMissingMetadata= */ [ 'implementationId' ],
+			/* implementationSelector= */ null
+		);
+	}
+
+	{
+		attemptOrchestration(
+			/* testName= */ 'evaluated function call returns degenerate ZObject',
+			/* functionCall= */ readJSON( testDataDir( 'evaluated-returns-degenerate.json' ) ),
+			/* expectedResult= */ null,
+			/* expectedResultFile= */ null,
+			/* expectedErrorState= */ true,
+			/* expectedErrorValue= */ null,
+			/* expectedErrorFile= */ testDataDir( 'evaluated-returns-degenerate_expected.json' ),
 			/* expectedExtraMetadata= */ [],
 			/* expectedMissingMetadata= */ [ 'implementationId' ],
 			/* implementationSelector= */ null

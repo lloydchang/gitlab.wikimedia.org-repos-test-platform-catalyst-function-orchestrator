@@ -61,6 +61,12 @@ class ZWrapper {
 		}
 		const result = new ZWrapper();
 		result.scope_ = scope;
+		const keys = Object.keys( zobjectJSON );
+		if ( keys.length === 0 ) {
+			// This implies the original object was not an Object, get me? An integer,
+			// a Boolean, a list. Something just awful.
+			throw new Error( 'Unserializable input: ' + JSON.stringify( zobjectJSON ) );
+		}
 		for ( const key of Object.keys( zobjectJSON ) ) {
 			const value = ZWrapper.create( zobjectJSON[ key ], scope );
 			result.original_.set( key, value );

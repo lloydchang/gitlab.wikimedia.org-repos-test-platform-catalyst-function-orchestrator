@@ -93,11 +93,20 @@ class EvaluatorStub {
 	 * @param {Function} callback A function that performs the desired outcome.
 	 * @param {number} statusCode The status code to return when this ZID is queried.
 	 *     Default is 200.
+	 * @param {boolean} doNormalize Whether to normalize after calling callback.
 	 */
-	setZId( zid, callback, statusCode = 200 ) {
+	setZId( zid, callback, statusCode = 200, doNormalize = true ) {
+		let wrappedCallback;
+		if ( doNormalize ) {
+			wrappedCallback = function ( input ) {
+				return normalize( callback( input ) ).Z22K1;
+			};
+		} else {
+			wrappedCallback = callback;
+		}
 		this.evaluator_[ zid ] = {
 			statusCode: statusCode,
-			callback: callback
+			callback: wrappedCallback
 		};
 	}
 
@@ -164,7 +173,7 @@ function mockEvaluator( evaluatorUri, evaluatorStub ) {
 		const functionCall = getWrappedZObjectFromVersionedBinary( buffer );
 		const ZID = functionCall.functionName;
 		const { statusCode, callback } = evaluatorStub.getZId( ZID );
-		const value = normalize( callback( functionCall ) ).Z22K1;
+		const value = callback( functionCall );
 		return res( ctx.status( statusCode ), ctx.json( value ) );
 	} );
 }
