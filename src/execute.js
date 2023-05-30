@@ -17,6 +17,7 @@ const {
 } = require( './utils.js' );
 const { MutationType, ZWrapper } = require( './ZWrapper' );
 const { resolveListType } = require( './builtins.js' );
+const { getLogger } = require( './logger.js' );
 const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error.js' );
 const { convertZListToItemArray, findIdentity, getError, isString, setZMapValue } = require( '../function-schemata/javascript/src/utils.js' );
 const { validatesAsArgumentReference, validatesAsFunctionCall, validatesAsReference, validatesAsString, validatesAsType } = require( '../function-schemata/javascript/src/schema.js' );
@@ -698,7 +699,14 @@ async function executeInternal(
 		if ( impl ) {
 			implementations.push( impl );
 		} else {
-			console.warn( 'Could not create implementation from ' + JSON.stringify( Z14 ) );
+			const logger = getLogger();
+			logger.error(
+				'trace/req',
+				{
+					msg: 'Could not create implementation from Z14',
+					Z14: JSON.stringify( Z14 )
+				}
+			);
 		}
 	}
 

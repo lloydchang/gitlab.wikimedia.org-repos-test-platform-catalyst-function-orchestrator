@@ -1,6 +1,7 @@
 'use strict';
 
 const fetch = require( '../lib/fetch.js' );
+const { getLogger } = require( '../src/logger.js' );
 const { convertWrappedZObjectToVersionedBinary } = require( '../function-schemata/javascript/src/serialize.js' );
 const WebSocket = require( 'ws' );
 
@@ -14,10 +15,15 @@ class Evaluator {
 	constructor( evaluatorConfig ) {
 		this.useReentrance_ = evaluatorConfig.useReentrance;
 		this.evaluatorWs_ = evaluatorConfig.evaluatorWs;
+		const logger = getLogger();
 		if ( this.evaluatorWs_ === null && this.useReentrance_ ) {
-			console.warn(
-				'useReentrance was specified but no websocket location was supplied; ',
-				'setting useReentrance to false' );
+			logger.warn(
+				'trace/req',
+				{
+					msg: 'useReentrance was specified but no websocket location was supplied; setting useReentrance to false',
+					evaluatorConfig: evaluatorConfig
+				}
+			);
 			this.useReentrance_ = false;
 		}
 		this.evaluatorUri_ = evaluatorConfig.evaluatorUri;
@@ -65,12 +71,22 @@ class Evaluator {
 	async evaluateReentrant_( functionCall ) {
 		const evaluatePromise = this.evaluate_( functionCall );
 		const client = new WebSocket( this.evaluatorWs_ );
+		const logger = getLogger();
 		client.on( 'open', () => {
-			console.log( 'WS connection opened' );
+			logger.debug(
+				'trace/req',
+				{ msg: 'WS connection opened' }
+			);
 		} );
 		client.on( 'message', async ( theMessage ) => {
 			theMessage = theMessage.toString();
-			console.log( 'message received:', theMessage );
+			logger.debug(
+				'trace/req',
+				{
+					msg: 'message received',
+					message: theMessage
+				}
+			);
 			if ( theMessage.startsWith( 'call' ) ) {
 				const { orchestrate } = require( './orchestrate' );
 				theMessage = theMessage.replace( /^call\s*/, '' );
@@ -86,7 +102,10 @@ class Evaluator {
 			}
 		} );
 		client.on( 'close', () => {
-			console.log( 'WS connection closed' );
+			logger.debug(
+				'trace/req',
+				{ msg: 'WS connection closed' }
+			);
 		} );
 		const result = await evaluatePromise;
 		// TODO: How to wait until connection opens?

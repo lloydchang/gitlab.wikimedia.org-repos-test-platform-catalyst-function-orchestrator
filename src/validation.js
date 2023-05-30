@@ -7,6 +7,7 @@ const { responseEnvelopeContainsError, createSchema, createZObjectKey, quoteZObj
 const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error.js' );
 const { validatesAsFunctionCall } = require( '../function-schemata/javascript/src/schema.js' );
 const { convertZListToItemArray, isString, getError } = require( '../function-schemata/javascript/src/utils.js' );
+const { getLogger } = require( './logger.js' );
 const { EmptyFrame } = require( './frame.js' );
 const { Schema } = require( '../function-schemata/javascript/src/schema.js' );
 
@@ -87,7 +88,14 @@ async function runTypeValidator( Z1, Z4, invariants ) {
 			validationFunction, invariants, quoteZObject( Z1 ),
 			quoteZObject( Z4 ) );
 	} catch ( err ) {
-		console.error( err );
+		const logger = getLogger();
+		logger.error(
+			'trace/req',
+			{
+				msg: 'Error running built-in type validator',
+				err: err
+			}
+		);
 		return makeWrappedResultEnvelope(
 			null,
 			makeErrorInNormalForm(
@@ -126,7 +134,14 @@ async function runTypeValidatorDynamic( Z1, Z4, invariants ) {
 		return await runValidationFunction(
 			validationFunction, invariants, Z1, Z4 );
 	} catch ( err ) {
-		console.error( err );
+		const logger = getLogger();
+		logger.error(
+			'trace/req',
+			{
+				msg: 'Error dynmically running built-in type validator',
+				err: err
+			}
+		);
 		return makeWrappedResultEnvelope(
 			null,
 			makeErrorInNormalForm(
@@ -195,7 +210,15 @@ async function validate( zobject, invariants ) {
 		try {
 			validatorTuple = getSchemaValidator( Z1 );
 		} catch ( error ) {
-			console.error( 'Attempting to validate Z1', Z1, 'produced error', error );
+			const logger = getLogger();
+			logger.error(
+				'trace/req',
+				{
+					msg: 'Attempting to validate Z1 produced error',
+					Z1: Z1,
+					error: error
+				}
+			);
 			errors.push(
 				// Use an empty scope as the error should not refer to any local variable.
 				ZWrapper.create( makeErrorInNormalForm(
