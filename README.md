@@ -174,3 +174,4 @@ state, then are executed in the function evaluator; and compositions occasion ne
 calls to `execute`. A composition is a `Z7`, and its arguments may also be `Z7`s,
 so a composition of any complexity occasions a lot of mutually recursive calls
 between `execute` and the [argument namespace](#argument-resolution).
+
