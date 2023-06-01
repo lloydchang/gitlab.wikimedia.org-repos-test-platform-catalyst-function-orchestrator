@@ -91,14 +91,18 @@ function isGenericType( Z1 ) {
 	try {
 		let Z1K1 = Z1.Z1K1;
 		const { ZWrapper } = require( './ZWrapper' );
+		let keys;
 		if ( Z1 instanceof ZWrapper ) {
 			Z1K1 = Z1.asJSON().Z1K1;
+			keys = Z1.keys();
+		} else {
+			keys = Object.keys( Z1 );
 		}
 		if ( !validatesAsFunctionCall( Z1K1 ).isValid() ) {
 			return false;
 		}
 		const localKeyRegex = /K[1-9]\d*$/;
-		for ( const key of Z1.keys() ) {
+		for ( const key of keys ) {
 			if ( key === 'Z1K1' || key === 'Z7K1' ) {
 				continue;
 			}
@@ -259,10 +263,7 @@ function generateError( errorString = 'An unknown error occurred' ) {
 				Z881K1: 'Z6'
 			},
 			K1: {
-				Z1K1: {
-					Z1K1: 'Z9',
-					Z9K1: 'Z6'
-				},
+				Z1K1: 'Z6',
 				Z6K1: errorString
 			},
 			K2: {
