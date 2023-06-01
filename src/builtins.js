@@ -295,22 +295,26 @@ function BUILTIN_CONS_( Z1, list ) {
 
 function BUILTIN_HEAD_( list ) {
 	if ( isEmptyZList( list ) ) {
+		const argument = { Z1K1: { Z1K1: 'Z9', Z9K1: 'Z39' }, Z39K1: { Z1K1: 'Z6', Z6K1: 'Z811K1' } };
+		const quote = { Z1K1: { Z1K1: 'Z9', Z9K1: 'Z99' }, Z99K1: list };
 		return makeMappedResultEnvelope(
 			null,
 			makeErrorInNormalForm(
-				error.argument_type_mismatch,
-				[ 'An empty list has no head.' ] ) );
+				error.argument_value_error,
+				[ argument, quote ] ) );
 	}
 	return makeMappedResultEnvelope( list.K1, null );
 }
 
 function BUILTIN_TAIL_( list ) {
 	if ( isEmptyZList( list ) ) {
+		const argument = { Z1K1: { Z1K1: 'Z9', Z9K1: 'Z39' }, Z39K1: { Z1K1: 'Z6', Z6K1: 'Z812K1' } };
+		const quote = { Z1K1: { Z1K1: 'Z9', Z9K1: 'Z99' }, Z99K1: list };
 		return makeMappedResultEnvelope(
 			null,
 			makeErrorInNormalForm(
-				error.argument_type_mismatch,
-				[ 'An empty list has no tail.' ] ) );
+				error.argument_value_error,
+				[ argument, quote ] ) );
 	}
 	return makeMappedResultEnvelope( list.K2, null );
 }
