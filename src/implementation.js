@@ -4,7 +4,6 @@ const builtins = require( './builtins.js' );
 const { makeWrappedResultEnvelope, responseEnvelopeContainsError, traverseZList } = require( './utils.js' );
 const { ZWrapper } = require( './ZWrapper' );
 const { convertItemArrayToZList } = require( '../function-schemata/javascript/src/utils.js' );
-const { makeVoid } = require( '../function-schemata/javascript/src/utils' );
 const { Invariants } = require( './Invariants.js' );
 const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error.js' );
 
@@ -254,15 +253,6 @@ class Evaluated extends Implementation {
 		if ( fetchedResult.ok ) {
 			// Assume the evaluator is returning Z22s.
 			const resultEnvelope = await fetchedResult.json();
-			// Transitional code: replace Z23 with Z24 (void)
-			// TODO (T285433): After function-schemata updates for this ticket,
-			// remove transitional code
-			if ( resultEnvelope.Z22K1 === 'Z23' || resultEnvelope.Z22K1.Z9K1 === 'Z23' ) {
-				resultEnvelope.Z22K1 = makeVoid();
-			}
-			if ( resultEnvelope.Z22K2 === 'Z23' || resultEnvelope.Z22K2.Z9K1 === 'Z23' ) {
-				resultEnvelope.Z22K2 = makeVoid();
-			}
 			return resultEnvelope;
 		}
 		const statusCode = fetchedResult.status;
