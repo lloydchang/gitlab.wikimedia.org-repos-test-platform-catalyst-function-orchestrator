@@ -462,6 +462,94 @@ function BUILTIN_CHARS_TO_STRING_( list ) {
 	);
 }
 
+async function applyFunctionToList( someFunction, itemArray, invariants ) {
+	const { execute } = require( './execute.js' );
+	const promises = [];
+	for ( const item of itemArray ) {
+		const Z7 = {
+			Z1K1: {
+				Z1K1: 'Z9',
+				Z9K1: 'Z7'
+			},
+			Z7K1: someFunction,
+			K1: item
+		};
+		const wrappedZ7 = ZWrapper.create( Z7, item.getScope() );
+		promises.push( execute( wrappedZ7, invariants ) );
+	}
+	return await Promise.all( promises );
+}
+
+async function BUILTIN_FILTER_FUNCTION_( someFunction, someList, invariants ) {
+	const itemArray = convertZListToItemArray( someList );
+	const results = await applyFunctionToList( someFunction, itemArray, invariants );
+	const goodResults = [];
+	for ( let i = 0; i < results.length; ++i ) {
+		const result = results[ i ];
+		if ( responseEnvelopeContainsError( result ) ) {
+			return result;
+		}
+		if ( !validatesAsBoolean( result.Z22K1.asJSON() ).isValid() ) {
+			return makeMappedResultEnvelope(
+				null,
+				makeErrorInNormalForm(
+					error.argument_value_error,
+					[ 'Provided equality function did not return Boolean.' ] ) );
+		}
+		if ( isTrue( result.Z22K1 ) ) {
+			goodResults.push( itemArray[ i ] );
+		}
+	}
+	// TODO (T338407): Create a list of the same type as the input.
+	const resultList = convertArrayToKnownTypedList( goodResults, {
+		Z1K1: 'Z9',
+		Z9K1: 'Z1'
+	} );
+	return makeMappedResultEnvelope( resultList );
+}
+
+async function BUILTIN_MAP_FUNCTION_( someFunction, someList, invariants ) {
+	const itemArray = convertZListToItemArray( someList );
+	const results = await applyFunctionToList( someFunction, itemArray, invariants );
+	const goodResults = [];
+	for ( const result of results ) {
+		if ( responseEnvelopeContainsError( result ) ) {
+			return result;
+		}
+		goodResults.push( result.Z22K1 );
+	}
+	// TODO (T338407): Constrain list's type by return type of someFunction.
+	const resultList = convertArrayToKnownTypedList( goodResults, {
+		Z1K1: 'Z9',
+		Z9K1: 'Z1'
+	} );
+	return makeMappedResultEnvelope( resultList );
+}
+
+async function BUILTIN_REDUCE_FUNCTION_( someFunction, someList, someObject, invariants ) {
+	const { execute } = require( './execute.js' );
+	const itemArray = convertZListToItemArray( someList );
+	let resultSoFar = someObject;
+	for ( const otherParameter of itemArray ) {
+		const Z7 = {
+			Z1K1: {
+				Z1K1: 'Z9',
+				Z9K1: 'Z7'
+			},
+			Z7K1: someFunction,
+			K1: resultSoFar,
+			K2: otherParameter
+		};
+		const wrappedZ7 = ZWrapper.create( Z7, resultSoFar.getScope() );
+		const resultEnvelope = await execute( wrappedZ7, invariants );
+		if ( responseEnvelopeContainsError( resultSoFar ) ) {
+			return resultSoFar;
+		}
+		resultSoFar = resultEnvelope.Z22K1;
+	}
+	return makeMappedResultEnvelope( resultSoFar );
+}
+
 function BUILTIN_TRIGGER_METADATA_( keyZ6, valueZ1 ) {
 	let response = makeMappedResultEnvelope( null, null );
 	response = setMetadataValue( response, keyZ6, valueZ1 );
@@ -898,6 +986,9 @@ builtinFunctions.set( 'Z944', BUILTIN_EQUALS_BOOLEAN_ );
 builtinFunctions.set( 'Z960', BUILTIN_LANGUAGE_CODE_TO_LANGUAGE_ );
 builtinFunctions.set( 'Z966', BUILTIN_EQUALS_STRING_ );
 builtinFunctions.set( 'Z968', BUILTIN_STRING_TO_CHARS_ );
+builtinFunctions.set( 'Z972', BUILTIN_FILTER_FUNCTION_ );
+builtinFunctions.set( 'Z973', BUILTIN_MAP_FUNCTION_ );
+builtinFunctions.set( 'Z976', BUILTIN_REDUCE_FUNCTION_ );
 builtinFunctions.set( 'Z981', BUILTIN_GENERIC_LIST_TYPE_ );
 builtinFunctions.set( 'Z982', BUILTIN_GENERIC_PAIR_TYPE_ );
 builtinFunctions.set( 'Z983', BUILTIN_GENERIC_MAP_TYPE_ );
@@ -1006,6 +1097,7 @@ function getDefinitionFromFile( ZID ) {
 const implementationZIDs = [
 	'Z901', 'Z902', 'Z903', 'Z904', 'Z905', 'Z908', 'Z910', 'Z911', 'Z912',
 	'Z913', 'Z920', 'Z921', 'Z922', 'Z923', 'Z928', 'Z944', 'Z960', 'Z966', 'Z968',
+	'Z972', 'Z973', 'Z976',
 	// TODO (T314383): Add these ZIDs to the list of implementations. See below.
 	/*
      * 'Z981', 'Z982',
@@ -1021,6 +1113,7 @@ const implementationZIDs = [
 const functionZIDs = [
 	'Z801', 'Z802', 'Z803', 'Z804', 'Z805', 'Z808', 'Z810', 'Z811', 'Z812',
 	'Z813', 'Z820', 'Z821', 'Z822', 'Z823', 'Z828', 'Z844', 'Z860', 'Z866', 'Z868',
+	'Z872', 'Z873', 'Z876',
 	'Z881', 'Z882', 'Z883', 'Z886', 'Z888', 'Z889', 'Z899', 'Z831'
 ];
 

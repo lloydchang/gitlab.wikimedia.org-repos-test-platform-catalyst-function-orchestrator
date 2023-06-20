@@ -2524,6 +2524,298 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* implementationSelector= */ null
 	);
 
+	{
+		const call = {
+			Z1K1: 'Z7',
+			Z7K1: 'Z872',
+			Z872K1: {
+				Z1K1: 'Z8',
+				Z8K1: [
+					'Z17',
+					{
+						Z1K1: 'Z17',
+						Z17K1: 'Z6',
+						Z17K2: 'Z20000K1',
+						Z17K3: {
+							Z1K1: 'Z12',
+							Z12K1: [ 'Z11' ]
+						}
+					}
+				],
+				Z8K2: 'Z40',
+				Z8K3: [ 'Z20' ],
+				Z8K4: [
+					'Z14',
+					{
+						Z1K1: 'Z14',
+						Z14K1: 'Z20000',
+						Z14K2: {
+							Z1K1: 'Z7',
+							Z7K1: 'Z866',
+							Z866K1: {
+								Z1K1: 'Z18',
+								Z18K1: 'Z20000K1'
+							},
+							Z866K2: 'a'
+						}
+					}
+				],
+				Z8K5: 'Z20000'
+			},
+			Z872K2: [
+				'Z6', 'c', 'a', 't', 'e', 'r', 'p', 'i', 'l', 'l', 'a', 'r'
+			]
+		};
+		attemptOrchestration(
+			/* testName= */ 'find a letter using Z872 (filter)',
+			/* functionCall= */ call,
+			/* expectedResult= */ null,
+			/* expectedResultFile= */ testDataDir( 'Z872_2_a.json' )
+		);
+	}
+
+	{
+		const call = {
+			Z1K1: 'Z7',
+			Z7K1: 'Z872',
+			Z872K1: 'Z868',
+			Z872K2: [
+				'Z6', 'c', 'a', 't', 'e', 'r', 'p', 'i', 'l', 'l', 'a', 'r'
+			]
+		};
+		attemptOrchestration(
+			/* testName= */ 'Z872 (filter) but the function does not return Boolean',
+			/* functionCall= */ call,
+			/* expectedResult= */ null,
+			/* expectedResultFile= */ null,
+			/* expectedErrorState= */ true,
+			/* expectedErrorValue= */ null,
+			/* expectedErrorFile= */ testDataDir( 'Z872_non_bool_expected.json' )
+		);
+	}
+
+	{
+		const call = {
+			Z1K1: 'Z7',
+			Z7K1: 'Z873',
+			Z873K1: 'Z868',
+			Z873K2: [
+				'Z6',
+				'acab',
+				'baca'
+			]
+		};
+		attemptOrchestration(
+			/* testName= */ 'function call for Z873 (map)',
+			/* functionCall= */ call,
+			/* expectedResult= */ null,
+			/* expectedResultFile= */ testDataDir( 'Z873_expected.json' )
+		);
+	}
+
+	{
+		const call = {
+			Z1K1: 'Z7',
+			Z7K1: 'Z876',
+			Z876K1: {
+				Z1K1: 'Z8',
+				Z8K1: [
+					'Z17',
+					{
+						Z1K1: 'Z17',
+						Z17K1: 'Z40',
+						Z17K2: 'Z20000K1',
+						Z17K3: {
+							Z1K1: 'Z12',
+							Z12K1: [ 'Z11' ]
+						}
+					},
+					{
+						Z1K1: 'Z17',
+						Z17K1: 'Z40',
+						Z17K2: 'Z20000K2',
+						Z17K3: {
+							Z1K1: 'Z12',
+							Z12K1: [ 'Z11' ]
+						}
+					}
+				],
+				Z8K2: 'Z40',
+				Z8K3: [ 'Z20' ],
+				Z8K4: [
+					'Z14',
+					{
+						Z1K1: 'Z14',
+						Z14K1: 'Z20000',
+						Z14K2: {
+							Z1K1: 'Z7',
+							Z7K1: 'Z802',
+							Z802K1: {
+								Z1K1: 'Z18',
+								Z18K1: 'Z20000K1'
+							},
+							Z802K2: {
+								Z1K1: 'Z18',
+								Z18K1: 'Z20000K2'
+							},
+							Z802K3: {
+								Z1K1: 'Z18',
+								Z18K1: 'Z20000K1'
+							}
+						}
+					}
+				],
+				Z8K5: 'Z20000'
+			},
+			Z876K2: [
+				'Z40',
+				{ Z1K1: 'Z40', Z40K1: 'Z41' },
+				{ Z1K1: 'Z40', Z40K1: 'Z42' }
+			],
+			Z876K3: { Z1K1: 'Z40', Z40K1: 'Z41' }
+		};
+		attemptOrchestration(
+			/* testName= */ 'implement "all" using Z876 (reduce): false',
+			/* functionCall= */ call,
+			/* expectedResult= */ null,
+			/* expectedResultFile= */ testDataDir( 'Z876_all_false_expected.json' )
+		);
+	}
+
+	{
+		const call = {
+			Z1K1: 'Z7',
+			Z7K1: 'Z876',
+			Z876K1: {
+				Z1K1: 'Z8',
+				Z8K1: [
+					'Z17',
+					{
+						Z1K1: 'Z17',
+						Z17K1: 'Z40',
+						Z17K2: 'Z20000K1',
+						Z17K3: {
+							Z1K1: 'Z12',
+							Z12K1: [ 'Z11' ]
+						}
+					},
+					{
+						Z1K1: 'Z17',
+						Z17K1: 'Z40',
+						Z17K2: 'Z20000K2',
+						Z17K3: {
+							Z1K1: 'Z12',
+							Z12K1: [ 'Z11' ]
+						}
+					}
+				],
+				Z8K2: 'Z40',
+				Z8K3: [ 'Z20' ],
+				Z8K4: [
+					'Z14',
+					{
+						Z1K1: 'Z14',
+						Z14K1: 'Z20000',
+						Z14K2: {
+							Z1K1: 'Z7',
+							Z7K1: 'Z802',
+							Z802K1: {
+								Z1K1: 'Z18',
+								Z18K1: 'Z20000K1'
+							},
+							Z802K2: {
+								Z1K1: 'Z18',
+								Z18K1: 'Z20000K2'
+							},
+							Z802K3: {
+								Z1K1: 'Z18',
+								Z18K1: 'Z20000K1'
+							}
+						}
+					}
+				],
+				Z8K5: 'Z20000'
+			},
+			Z876K2: [
+				'Z40',
+				{ Z1K1: 'Z40', Z40K1: 'Z41' },
+				{ Z1K1: 'Z40', Z40K1: 'Z41' }
+			],
+			Z876K3: { Z1K1: 'Z40', Z40K1: 'Z41' }
+		};
+		attemptOrchestration(
+			/* testName= */ 'implement "all" using Z876 (reduce): true',
+			/* functionCall= */ call,
+			/* expectedResult= */ null,
+			/* expectedResultFile= */ testDataDir( 'Z876_all_true_expected.json' )
+		);
+	}
+
+	{
+		const call = {
+			Z1K1: 'Z7',
+			Z7K1: 'Z876',
+			Z876K1: {
+				Z1K1: 'Z8',
+				Z8K1: [
+					'Z17',
+					{
+						Z1K1: 'Z17',
+						Z17K1: 'Z40',
+						Z17K2: 'Z20000K1',
+						Z17K3: {
+							Z1K1: 'Z12',
+							Z12K1: [ 'Z11' ]
+						}
+					},
+					{
+						Z1K1: 'Z17',
+						Z17K1: 'Z40',
+						Z17K2: 'Z20000K2',
+						Z17K3: {
+							Z1K1: 'Z12',
+							Z12K1: [ 'Z11' ]
+						}
+					}
+				],
+				Z8K2: 'Z40',
+				Z8K3: [ 'Z20' ],
+				Z8K4: [
+					'Z14',
+					{
+						Z1K1: 'Z14',
+						Z14K1: 'Z20000',
+						Z14K2: {
+							Z1K1: 'Z7',
+							Z7K1: 'Z802',
+							Z802K1: {
+								Z1K1: 'Z18',
+								Z18K1: 'Z20000K1'
+							},
+							Z802K2: {
+								Z1K1: 'Z18',
+								Z18K1: 'Z20000K2'
+							},
+							Z802K3: {
+								Z1K1: 'Z18',
+								Z18K1: 'Z20000K1'
+							}
+						}
+					}
+				],
+				Z8K5: 'Z20000'
+			},
+			Z876K2: [ 'Z40' ],
+			Z876K3: 'ay'
+		};
+		attemptOrchestration(
+			/* testName= */ 'implement "all" using Z876 (reduce): empty list',
+			/* functionCall= */ call,
+			/* expectedResult= */ null,
+			/* expectedResultFile= */ testDataDir( 'Z876_all_empty_expected.json' )
+		);
+	}
+
 	attemptOrchestration(
 		/* testName= */ 'function call for Z883 (short form)',
 		/* functionCall= */ readJSON( testDataDir( 'Z883.json' ) ),
