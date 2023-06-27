@@ -44,7 +44,7 @@ publish-production-build-and-publish-image:
   variables:
     BUILD_VARIANT: production
     PUBLISH_IMAGE_EXTRA_TAGS: latest,$CI_COMMIT_TAG
-    PUBLISH_IMAGE_TAG: $CI_COMMIT_SHA
+    PUBLISH_IMAGE_TAG: $KOKKURI_PIPELINE_TIMESTAMP
 
 build-coverage-report:
   extends:
