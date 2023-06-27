@@ -107,7 +107,8 @@ router.post( '/', async function ( req, res ) {
 		const evaluators = evaluatorConfigs.map(
 			( evaluatorConfig ) => new Evaluator( evaluatorConfig ) );
 		const invariants = new Invariants(
-			resolver, evaluators, orchestratorConfig, getRemainingTime );
+			resolver, evaluators, orchestratorConfig, getRemainingTime,
+			req.context.reqId );
 		// Orchestrate!
 		const response = await orchestrate( ZObject, invariants );
 		clearTimeout( timer );

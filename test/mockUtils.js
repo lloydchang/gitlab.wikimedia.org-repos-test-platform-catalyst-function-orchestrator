@@ -206,7 +206,7 @@ function getTestInvariants( doValidate, remainingTime, wikiUri, evalUri ) {
 	function getRemainingTime() {
 		return remainingTime;
 	}
-	return new Invariants( resolver, evaluators, orchestratorConfig, getRemainingTime );
+	return new Invariants( resolver, evaluators, orchestratorConfig, getRemainingTime, 'fake-request-id' );
 }
 
 module.exports = {

@@ -5,7 +5,7 @@ const { getLogger } = require( '../src/logger.js' );
 const { convertWrappedZObjectToVersionedBinary } = require( '../function-schemata/javascript/src/serialize.js' );
 const WebSocket = require( 'ws' );
 
-const AVRO_SCHEMA_VERSION_ = '0.0.4';
+const AVRO_SCHEMA_VERSION_ = '0.0.5';
 
 /**
  * Function evaluator. Wraps API calls to the function-evaluator service, which
@@ -49,7 +49,8 @@ class Evaluator {
 		const serialized = convertWrappedZObjectToVersionedBinary( {
 			zobject: functionCall,
 			reentrant: this.useReentrance_,
-			remainingTime: this.invariants_.getRemainingTime()
+			remainingTime: this.invariants_.getRemainingTime(),
+			requestId: this.invariants_.requestId
 		}, /* version= */ AVRO_SCHEMA_VERSION_ );
 		return await fetch(
 			this.evaluatorUri_, {
