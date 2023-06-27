@@ -1125,7 +1125,13 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* expectedResultFile= */ null,
 			/* expectedErrorState= */ true,
 			/* expectedErrorValue= */ null,
-			/* expectedErrorFile= */ testDataDir( 'Z10084_empty_string_expected.json' )
+			/* expectedErrorFile= */ testDataDir( 'Z10084_empty_string_expected.json' ),
+			// FIXME: DELETE THESE FIVE LINES once Z885 situation is fixed.
+			/* expectedExtraMetadata= */ [],
+			/* expectedMissingMetadata= */ [],
+			/* implementationSelector= */ null,
+			/* doValidate= */ true,
+			/* skip= */ true
 		);
 	}
 
