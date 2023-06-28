@@ -964,6 +964,27 @@ function BUILTIN_GENERIC_MAP_TYPE_( keyType, valueType, invariants ) {
 	return makeMappedResultEnvelope( Z4, null );
 }
 
+async function BUILTIN_ERRORTYPE_TO_TYPE_( errorType, invariants ) {
+	const resolutionEnvelope = await errorType.Z50K1.resolve(
+		invariants,
+		/* ignoreList= */ null,
+		/* resolveInternals= */ false,
+		/* doValidate= */ false );
+	const theKeys = resolutionEnvelope.Z22K1;
+	const itsMe = {
+		Z1K1: Z9For( 'Z7' ),
+		Z7K1: Z9For( 'Z885' ),
+		Z885K1: errorType
+	};
+	const theType = {
+		Z1K1: Z9For( 'Z4' ),
+		Z4K1: itsMe,
+		Z4K2: theKeys,
+		Z4K3: Z9For( 'Z101' )
+	};
+	return makeMappedResultEnvelope( theType, null );
+}
+
 const builtinFunctions = new Map();
 
 builtinFunctions.set( 'Z901', BUILTIN_ECHO_ );
@@ -992,6 +1013,7 @@ builtinFunctions.set( 'Z976', BUILTIN_REDUCE_FUNCTION_ );
 builtinFunctions.set( 'Z981', BUILTIN_GENERIC_LIST_TYPE_ );
 builtinFunctions.set( 'Z982', BUILTIN_GENERIC_PAIR_TYPE_ );
 builtinFunctions.set( 'Z983', BUILTIN_GENERIC_MAP_TYPE_ );
+builtinFunctions.set( 'Z985', BUILTIN_ERRORTYPE_TO_TYPE_ );
 builtinFunctions.set( 'Z986', BUILTIN_CHARS_TO_STRING_ );
 builtinFunctions.set( 'Z988', BUILTIN_SAME_ );
 builtinFunctions.set( 'Z989', BUILTIN_EQUALS_LIST_ );

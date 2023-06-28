@@ -1125,13 +1125,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* expectedResultFile= */ null,
 			/* expectedErrorState= */ true,
 			/* expectedErrorValue= */ null,
-			/* expectedErrorFile= */ testDataDir( 'Z10084_empty_string_expected.json' ),
-			// FIXME: DELETE THESE FIVE LINES once Z885 situation is fixed.
-			/* expectedExtraMetadata= */ [],
-			/* expectedMissingMetadata= */ [],
-			/* implementationSelector= */ null,
-			/* doValidate= */ true,
-			/* skip= */ true
+			/* expectedErrorFile= */ testDataDir( 'Z10084_empty_string_expected.json' )
 		);
 	}
 
@@ -2834,6 +2828,20 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* expectedMissingMetadata= */ [],
 		/* implementationSelector= */ null
 	);
+
+	{
+		const call = {
+			Z1K1: 'Z7',
+			Z7K1: 'Z885',
+			Z885K1: 'Z511'
+		};
+		attemptOrchestration(
+			/* testName= */ 'function call for Z885',
+			/* functionCall= */ call,
+			/* expectedResult= */ null,
+			/* expectedResultFile= */ testDataDir( 'Z885_expected.json' )
+		);
+	}
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z886 (short form)',
