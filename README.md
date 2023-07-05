@@ -41,7 +41,7 @@ and the WikiLambda extension.
 $wgWikiLambdaOrchestratorLocation =  "http://mediawiki-function-orchestrator-1:6254/";
 ```
 
-- From the MediaWiki root directory, run the command `docker-compose exec mediawiki php tests/phpunit/phpunit.php extensions/WikiLambda/tests/phpunit/integration/API/ApiFunctionCallTest.php`
+- From the MediaWiki root directory, run the command `docker-compose exec mediawiki composer phpunit:entrypoint -- extensions/WikiLambda/tests/phpunit/integration/API/ApiFunctionCallTest.php`
 - If your code hasn't made any breaking changes, all tests should pass.
 
 <a href='the-code'></a>
