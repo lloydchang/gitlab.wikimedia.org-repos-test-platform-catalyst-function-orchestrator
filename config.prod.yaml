@@ -1,7 +1,7 @@
 # Number of worker processes to spawn.
 # Set to 0 to run everything in a single process without clustering.
 # Use 'ncpu' to run as many workers as there are CPU units
-num_workers: ncpu
+num_workers: 0
 
 # Log error messages and gracefully restart a worker if v8 reports that it
 # uses more heap (note: not RSS) than this many mb.
@@ -10,6 +10,7 @@ worker_heap_limit_mb: 500
 # Logger info
 logging:
   level: warn
+  name: wikifunctions-orchestrator
   streams:
     # Use gelf-stream -> logstash
     - type: gelf
@@ -18,9 +19,8 @@ logging:
 
 # Statsd metrics reporter
 metrics:
-  type: statsd
-  host: statsd.eqiad.wmnet
-  port: 8125
+  port: 9090
+  type: prometheus
 
 services:
   - name: function-orchestrator
@@ -63,18 +63,3 @@ services:
       # user_agent: service-template-node
       # max JSON POST body size limit
       # max_body_size: 100kb
-      # the template used for contacting the MW API
-      mwapi_req:
-        method: post
-        uri: http://api.svc.eqiad.wmnet/w/api.php
-        headers:
-          host: "{{request.params.domain}}"
-          user-agent: "{{user-agent}}"
-        body: "{{ default(request.query, {}) }}"
-      # the template used for contacting RESTBase
-      restbase_req:
-        method: "{{request.method}}"
-        uri: http://restbase.svc.eqiad.wmnet/{{domain}}/v1/{+path}
-        query: "{{ default(request.query, {}) }}"
-        headers: "{{request.headers}}"
-        body: "{{request.body}}"
