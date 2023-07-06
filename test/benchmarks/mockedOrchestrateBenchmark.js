@@ -21,6 +21,7 @@
 
 const Benchmark = require( 'benchmark' );
 const assert = require( '../utils/assert.js' );
+const uuid = require( 'uuid' );
 const { makeMappedResultEnvelope } = require( '../../function-schemata/javascript/src/utils.js' );
 const { readJSON } = require( '../../src/fileUtils.js' );
 const { getTestInvariants, MediaWikiStub, EvaluatorStub, mockMediaWiki, mockEvaluator, mockLocalhost } = require( '../mockUtils.js' );
@@ -45,6 +46,11 @@ const defaultOptions = {
 	minSamples: 20, // ensure the result stability.
 	initCount: 2 // default is one if not set.
 };
+
+async function runOrchestration( theInput, doValidate ) {
+	const invariants = getTestInvariants( doValidate, 15, WIKI_URI, EVAL_URI, uuid.v1() );
+	return await orchestrate( theInput, invariants );
+}
 
 describe( 'Function orchestrator benchmark test', function () { // eslint-disable-line no-undef
 
@@ -77,10 +83,9 @@ describe( 'Function orchestrator benchmark test', function () { // eslint-disabl
 	 */
 	function runBenchmarkTest( name, theInput, expectedOutput, doValidate = true ) {
 		it( name, async function () { // eslint-disable-line no-undef
-			const invariants = getTestInvariants( doValidate, 15, WIKI_URI, EVAL_URI );
 			let result = { Z22K1: null };
 			try {
-				result = await orchestrate( theInput, invariants );
+				result = await runOrchestration( theInput, doValidate );
 				result = canonicalize( result ).Z22K1;
 			} catch ( err ) {
 				console.trace();
@@ -101,7 +106,7 @@ describe( 'Function orchestrator benchmark test', function () { // eslint-disabl
 				async function ( deferred ) {
 					// Orchestrate is run twice here. The original call to orchestrate
 					// can't be added to benchmark suite :-/.
-					result = await orchestrate( theInput, invariants );
+					result = await runOrchestration( theInput, doValidate );
 					result = canonicalize( result ).Z22K1;
 					deferred.resolve();
 				},

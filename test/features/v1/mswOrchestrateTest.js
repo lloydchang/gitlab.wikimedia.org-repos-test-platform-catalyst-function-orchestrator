@@ -2614,6 +2614,35 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 	}
 
 	{
+		const theStrings = [ 'Z6' ];
+		for ( let i = 0; i < 61; ++i ) {
+			theStrings.push( String( i ) );
+		}
+		const call = {
+			Z1K1: 'Z7',
+			Z7K1: 'Z873',
+			Z873K1: 'Z801',
+			Z873K2: theStrings
+		};
+		const requestId = 'some-fake-id';
+		attemptOrchestration(
+			/* testName= */ 'orchestrator rate limit: too many inputs to a map!',
+			/* functionCall= */ call,
+			/* expectedResult= */ null,
+			/* expectedResultFile= */ null,
+			/* expectedErrorState= */ true,
+			/* expectedErrorValue= */ null,
+			/* expectedErrorFile= */ testDataDir( 'orchestrator_rate_limit_expected.json' ),
+			/* expectedExtraMetadata= */ [],
+			/* expectedMissingMetadata= */ [],
+			/* implementationSelector= */ null,
+			/* doValidate= */ true,
+			/* skip= */ false,
+			requestId
+		);
+	}
+
+	{
 		const call = {
 			Z1K1: 'Z7',
 			Z7K1: 'Z876',

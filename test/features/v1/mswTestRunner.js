@@ -1,6 +1,7 @@
 'use strict';
 
 const assert = require( '../../utils/assert.js' );
+const uuid = require( 'uuid' );
 const { getZMapValue, getError, isVoid, isZMap } =
 	require( '../../../function-schemata/javascript/src/utils.js' );
 const { orchestrate } = require( '../../../src/orchestrate.js' );
@@ -39,6 +40,7 @@ function createExpectation( expectedValue, failureString, doCanonicalize = false
  * @param {Mixed} implementationSelector an ImplementationSelector subclass or null
  * @param {boolean} doValidate whether to perform static validation
  * @param {boolean} skip whether to skip this test
+ * @param {string} requestId request ID to inject for this request
  */
 const attemptOrchestrationTestMode = function (
 	testName,
@@ -50,7 +52,8 @@ const attemptOrchestrationTestMode = function (
 	expectedMissingMetadata,
 	implementationSelector,
 	doValidate,
-	skip ) {
+	skip,
+	requestId ) {
 
 	( skip ? it.skip : it )( // eslint-disable-line no-undef
 		'orchestration test: ' + testName,
@@ -63,7 +66,7 @@ const attemptOrchestrationTestMode = function (
 			let result = {};
 			let thrownError = null;
 
-			const invariants = getTestInvariants( doValidate, 15, WIKI_URI, EVAL_URI );
+			const invariants = getTestInvariants( doValidate, 15, WIKI_URI, EVAL_URI, requestId );
 
 			try {
 				result = await orchestrate( functionCall, invariants, implementationSelector );
@@ -73,6 +76,7 @@ const attemptOrchestrationTestMode = function (
 				console.log( err );
 				thrownError = err;
 			}
+			console.log( JSON.stringify( result.Z22K2 ) );
 			assert.isNull( thrownError, testName + ' should not throw an execution/validation error' );
 
 			resultExpectation( result.Z22K1 );
@@ -128,11 +132,12 @@ const attemptOrchestrationRegenerationMode = function (
 	expectedErrorFile,
 	implementationSelector,
 	doValidate,
-	skip ) {
+	skip,
+	requestId ) {
 	( skip ? it.skip : it )( // eslint-disable-line no-undef
 		'regenerating output for ' + testName,
 		async () => {
-			const invariants = getTestInvariants( doValidate, 15, WIKI_URI, EVAL_URI );
+			const invariants = getTestInvariants( doValidate, 15, WIKI_URI, EVAL_URI, requestId );
 
 			// Run the orchestrator.
 			let result;
@@ -190,6 +195,7 @@ for ( const argument of process.argv ) {
  * @param {Mixed} implementationSelector an ImplementationSelector subclass or null
  * @param {boolean} doValidate whether to perform static validation
  * @param {boolean} skip whether to skip this test
+ * @param {string} requestId request ID to inject for this request
  */
 const attemptOrchestration = function (
 	testName,
@@ -203,11 +209,15 @@ const attemptOrchestration = function (
 	expectedMissingMetadata = [],
 	implementationSelector = null,
 	doValidate = true,
-	skip = false ) {
+	skip = false,
+	requestId = null ) {
+	if ( requestId === null ) {
+		requestId = uuid.v1();
+	}
 	if ( regenerationMode ) {
 		attemptOrchestrationRegenerationMode(
 			testName, functionCall, expectedResultFile, expectedErrorFile,
-			implementationSelector, doValidate, skip );
+			implementationSelector, doValidate, skip, requestId );
 	} else {
 		if ( expectedResultFile ) {
 			expectedResult = readJSON( expectedResultFile );
@@ -225,7 +235,8 @@ const attemptOrchestration = function (
 			expectedMissingMetadata,
 			implementationSelector,
 			doValidate,
-			skip );
+			skip,
+			requestId );
 	}
 };
 

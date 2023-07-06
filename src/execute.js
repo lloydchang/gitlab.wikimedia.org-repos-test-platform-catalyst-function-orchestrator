@@ -22,6 +22,7 @@ const { error, makeErrorInNormalForm } = require( '../function-schemata/javascri
 const { convertZListToItemArray, findIdentity, getError, isString, setZMapValue } = require( '../function-schemata/javascript/src/utils.js' );
 const { validatesAsArgumentReference, validatesAsFunctionCall, validatesAsReference, validatesAsString, validatesAsType } = require( '../function-schemata/javascript/src/schema.js' );
 const { compareTypes } = require( '../function-schemata/javascript/src/compareTypes.js' );
+const { rateLimits } = require( './rateLimits.js' );
 
 let execute = null;
 
@@ -828,12 +829,24 @@ execute = async function (
 	zobject, invariants = null, doValidate = true,
 	implementationSelector = null, resolveInternals = true, topLevel = false,
 	doEagerlyEvaluate = true ) {
+	if ( invariants !== null ) {
+		const rateLimitError = rateLimits.increment( invariants.requestId );
+		if ( rateLimitError !== null ) {
+			return rateLimitError;
+		}
+	}
 	let result = await executeInternal(
 		zobject, invariants, doValidate,
 		implementationSelector, resolveInternals, topLevel, doEagerlyEvaluate );
 	if ( topLevel ) {
 		await resolveDanglingReferences( result.Z22K1, invariants );
 		result = await validateReturnType( result, zobject, invariants );
+	}
+	if ( invariants !== null ) {
+		const rateLimitError = rateLimits.decrement( invariants.requestId );
+		if ( rateLimitError !== null ) {
+			return rateLimitError;
+		}
 	}
 	return result;
 };

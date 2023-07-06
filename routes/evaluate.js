@@ -10,6 +10,7 @@ const { getLogger } = require( '../src/logger.js' );
 const { orchestrate } = require( '../src/orchestrate.js' );
 const { getEvaluatorConfigsForEnvironment, makeWrappedResultEnvelope, responseEnvelopeContainsError } = require( '../src/utils.js' );
 const { ZWrapper } = require( '../src/ZWrapper.js' );
+const { rateLimits } = require( '../src/rateLimits.js' );
 
 const wikiUri = process.env.WIKI_API_URL || null;
 
@@ -18,7 +19,9 @@ const wikiUri = process.env.WIKI_API_URL || null;
  */
 const router = sUtil.router();
 
-async function propagateResult( req, res, result, logger ) {
+async function propagateResult( requestId, res, result, logger ) {
+	rateLimits.evict( requestId );
+
 	if ( res.writableEnded ) {
 		return;
 	}
@@ -31,7 +34,7 @@ async function propagateResult( req, res, result, logger ) {
 				msg: 'propagateResult has erroneously received a ZWrapper',
 				response: result,
 				// We repeat the incoming request ID so we can match up load
-				'x-request-id': req.context.reqId
+				'x-request-id': requestId
 			} );
 		result = result.asJSON();
 	}
@@ -40,7 +43,7 @@ async function propagateResult( req, res, result, logger ) {
 			msg: 'Outgoing response',
 			response: result,
 			// We repeat the incoming request ID so we can match up load
-			'x-request-id': req.context.reqId
+			'x-request-id': requestId
 		} );
 
 	const canonicalized = canonicalize( result, /* withVoid= */ true );
@@ -92,6 +95,7 @@ router.post( '/', async function ( req, res ) {
 		return timer._idleStart + timer._idleTimeout - Date.now();
 	}
 
+	const requestId = req.context.reqId;
 	try {
 		const ZObject = req.body.zobject;
 		const useReentrance = req.body.useReentrance || false;
@@ -108,15 +112,15 @@ router.post( '/', async function ( req, res ) {
 			( evaluatorConfig ) => new Evaluator( evaluatorConfig ) );
 		const invariants = new Invariants(
 			resolver, evaluators, orchestratorConfig, getRemainingTime,
-			req.context.reqId );
+			requestId );
 		// Orchestrate!
 		const response = await orchestrate( ZObject, invariants );
 		clearTimeout( timer );
-		await propagateResult( req, res, response, logger );
+		await propagateResult( requestId, res, response, logger );
 	} catch ( error ) {
 		logger.trace( error );
 		await propagateResult(
-			req,
+			requestId,
 			res,
 			makeWrappedResultEnvelope(
 				null,

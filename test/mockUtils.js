@@ -188,7 +188,7 @@ function mockLocalhost() {
 	return rest.get( 'http://localhost:6254/*', ( req, res, ctx ) => {} );
 }
 
-function getTestInvariants( doValidate, remainingTime, wikiUri, evalUri ) {
+function getTestInvariants( doValidate, remainingTime, wikiUri, evalUri, requestId ) {
 	const resolver = new ReferenceResolver( wikiUri );
 	const evaluators = [
 		new Evaluator( {
@@ -206,7 +206,7 @@ function getTestInvariants( doValidate, remainingTime, wikiUri, evalUri ) {
 	function getRemainingTime() {
 		return remainingTime;
 	}
-	return new Invariants( resolver, evaluators, orchestratorConfig, getRemainingTime, 'fake-request-id' );
+	return new Invariants( resolver, evaluators, orchestratorConfig, getRemainingTime, requestId );
 }
 
 module.exports = {

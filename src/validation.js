@@ -245,9 +245,9 @@ async function validate( zobject, invariants ) {
 			if ( responseEnvelopeContainsError( typeEnvelope ) ) {
 				errors.push( getError( typeEnvelope ) );
 			} else {
+				// TODO (T340667): Correct this Invariants!
 				const noEvaluator = new Invariants(
-					invariants.resolver, [], invariants.orchestratorConfig,
-					invariants.requestId );
+					invariants.resolver, [], invariants.orchestratorConfig );
 				typeValidatorPromises.push( runTypeValidator(
 					Z1, typeEnvelope.Z22K1.Z2K2, noEvaluator ) );
 			}
