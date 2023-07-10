@@ -8,37 +8,23 @@ variables:
   GIT_SUBMODULE_STRATEGY: recursive
 
 stages:
-- test-test-build-and-run-image
-- publish-test-build-and-run-image
-- publish-production-build-and-publish-image
+- build-and-test-image
+- publish-production-image
 - build-coverage-report
 - publish-coverage-report
 
-test-test-build-and-run-image:
+build-and-test-image:
   extends: .kokkuri:build-and-run-image
-  rules:
-  - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH
-  stage: test-test-build-and-run-image
+  stage: build-and-test-image
   variables:
     BUILD_VARIANT: test
 
-publish-test-build-and-run-image:
-  extends: .kokkuri:build-and-run-image
-  rules:
-  - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH &&
-      $CI_COMMIT_REF_PROTECTED
-  stage: publish-test-build-and-run-image
-  tags:
-  - trusted
-  variables:
-    BUILD_VARIANT: test
-
-publish-production-build-and-publish-image:
+publish-production-image:
   extends: .kokkuri:build-and-publish-image
   rules:
   - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH &&
       $CI_COMMIT_REF_PROTECTED
-  stage: publish-production-build-and-publish-image
+  stage: publish-production-image
   tags:
   - trusted
   variables:
