@@ -1,5 +1,6 @@
 'use strict';
 
+const normalize = require( '../function-schemata/javascript/src/normalize.js' );
 const {
 	SchemaFactory,
 	validatesAsZObject,
@@ -14,6 +15,31 @@ const { EmptyFrame } = require( './frame.js' );
 const normalFactory = SchemaFactory.NORMAL();
 const Z6Validator = normalFactory.create( 'Z6_literal' );
 const Z9Validator = normalFactory.create( 'Z9_literal' );
+
+/**
+ * Accesses the quoted internals of a Z99/Quote and attempts to normalize them.
+ * Returns the envelope intact; thus, if the original object was not a valid
+ * ZObject, the envelope will contain an error.
+ *
+ * @param {Object} someQuote a Z99/Quote
+ * @return {Object} Z22 containing either the normalized quote internals or an error
+ */
+function unquoteVeryCarefully( someQuote ) {
+	return normalize( someQuote.Z99K1 );
+}
+
+/**
+ * Accesses the quoted internals of a Z99/Quote directly. This function should
+ * only be used on Quotes generated internally to the orchestrator (e.g. by
+ * validation functions), when we know that the internal object is already in
+ * normal form.
+ *
+ * @param {Object} someQuote a Z99/Quote
+ * @return {Object} the quote internals
+ */
+function unquoteBrashly( someQuote ) {
+	return someQuote.Z99K1;
+}
 
 /**
  * Determines whether argument is a Z6 or Z9. These two types' Z1K1s are
@@ -405,5 +431,7 @@ module.exports = {
 	quoteZObject,
 	returnOnFirstError,
 	setMetadataValues,
-	traverseZList
+	traverseZList,
+	unquoteBrashly,
+	unquoteVeryCarefully
 };

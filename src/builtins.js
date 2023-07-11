@@ -6,7 +6,9 @@ const {
 	createZObjectKey,
 	makeBoolean,
 	traverseZList,
-	responseEnvelopeContainsError
+	responseEnvelopeContainsError,
+	unquoteBrashly,
+	unquoteVeryCarefully
 } = require( './utils.js' );
 const { makeErrorInNormalForm, error } = require( '../function-schemata/javascript/src/error' );
 const {
@@ -340,7 +342,7 @@ function BUILTIN_SECOND_( Z882 ) {
 async function BUILTIN_GET_ENVELOPE_( QuotedZ7, invariants ) {
 	const { orchestrate } = require( './orchestrate.js' );
 	const envelope = await orchestrate(
-		QuotedZ7.Z99K1,
+		unquoteBrashly( QuotedZ7 ),
 		invariants,
 		/* implementationSelector= */ null );
 	const pairType = {
@@ -354,7 +356,11 @@ async function BUILTIN_GET_ENVELOPE_( QuotedZ7, invariants ) {
 }
 
 async function BUILTIN_FETCH_PERSISTENT_ZOBJECT_( quotedZ9, invariants ) {
-	const ZID = quotedZ9.Z99K1.Z9K1;
+	const referenceEnvelope = unquoteVeryCarefully( quotedZ9 );
+	if ( responseEnvelopeContainsError( referenceEnvelope ) ) {
+		return referenceEnvelope;
+	}
+	const ZID = referenceEnvelope.Z22K1.Z9K1;
 	// For Builtins, we cannot call dereference, because it returns a modified
 	// Z2 constructed from resolveBuiltinReference(), which is missing keys such as Z2K3
 	// and fails validation.  So we go straight to the definitions file.
@@ -596,11 +602,7 @@ async function BUILTIN_EQUALS_LIST_( list1, list2, Z8, invariants ) {
 }
 
 function BUILTIN_UNQUOTE_( Z99 ) {
-	let original = Z99.Z99K1;
-	if ( original instanceof ZWrapper ) {
-		original = Z99.asJSON();
-	}
-	return normalize( original );
+	return unquoteVeryCarefully( Z99 );
 }
 
 function makeValidatorResultEnvelope( Z1, errors ) {
@@ -634,8 +636,8 @@ async function resolveAllZ4Keys_( Z4, invariants ) {
 
 async function BUILTIN_SCHEMA_VALIDATOR_( quotedObject, quotedType, invariants ) {
 	// TODO (T290698): Use this instead of BUILTIN_EMPTY_VALIDATOR_.
-	const Z1 = quotedObject.Z99K1;
-	const Z4 = ( await ( quotedType.Z99K1.resolve(
+	const Z1 = unquoteBrashly( quotedObject );
+	const Z4 = ( await ( unquoteBrashly( quotedType ).resolve(
 		invariants, /* originalObject= */null, /* ignoreList= */null,
 		/* resolveInternals= */ false, /* doValidate= */ false ) ) ).Z22K1;
 
@@ -707,7 +709,7 @@ function arrayValidator( list, key, identity ) {
 }
 
 function BUILTIN_FUNCTION_VALIDATOR_( Z99 ) {
-	const Z1 = Z99.Z99K1;
+	const Z1 = unquoteBrashly( Z99 );
 	const errors = arrayValidator(
 		Z1.Z8K1,
 		( x ) => x.Z17K2.Z6K1,
@@ -718,7 +720,7 @@ function BUILTIN_FUNCTION_VALIDATOR_( Z99 ) {
 }
 
 function BUILTIN_Z4_TYPE_VALIDATOR_( Z99 ) {
-	const Z1 = Z99.Z99K1;
+	const Z1 = unquoteBrashly( Z99 );
 	const errors = arrayValidator(
 		Z1.Z4K2,
 		( x ) => x.Z3K2.Z6K1,
@@ -730,7 +732,7 @@ function BUILTIN_Z4_TYPE_VALIDATOR_( Z99 ) {
 
 async function BUILTIN_FUNCTION_CALL_VALIDATOR_INTERNAL_(
 	Z99, errors, invariants ) {
-	const Z1 = Z99.Z99K1;
+	const Z1 = unquoteBrashly( Z99 );
 	const { getArgumentStates } = require( './execute.js' );
 	const argumentStates = await getArgumentStates( Z1, invariants );
 	const dictDict = {};
@@ -803,7 +805,7 @@ async function BUILTIN_FUNCTION_CALL_VALIDATOR_( Z99, invariants ) {
 }
 
 async function BUILTIN_MULTILINGUAL_TEXT_VALIDATOR_( Z99, invariants ) {
-	const Z1 = Z99.Z99K1;
+	const Z1 = unquoteBrashly( Z99 );
 	const errors = [];
 	const Z11s = convertZListToItemArray( Z1.Z12K1 );
 	const languages = await Promise.all( Z11s.map( async ( Z11 ) =>
@@ -828,7 +830,7 @@ async function BUILTIN_MULTILINGUAL_TEXT_VALIDATOR_( Z99, invariants ) {
 }
 
 function BUILTIN_MULTILINGUAL_STRINGSET_VALIDATOR_( Z99 ) {
-	const Z1 = Z99.Z99K1;
+	const Z1 = unquoteBrashly( Z99 );
 	const errors = [];
 	const Z31s = convertZListToItemArray( Z1.Z32K1 );
 	const languages = Z31s.map( ( Z31 ) => Z31.Z31K1.Z60K1.Z6K1 );
