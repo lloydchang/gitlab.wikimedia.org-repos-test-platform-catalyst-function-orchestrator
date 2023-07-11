@@ -339,12 +339,10 @@ function BUILTIN_SECOND_( Z882 ) {
 
 async function BUILTIN_GET_ENVELOPE_( QuotedZ7, invariants ) {
 	const { orchestrate } = require( './orchestrate.js' );
-	// Requesting envelope in normal form avoids a validation error and unnecessary processing
 	const envelope = await orchestrate(
-		QuotedZ7.Z99K1.asJSON(),
+		QuotedZ7.Z99K1,
 		invariants,
-		/* implementationSelector= */ null
-	);
+		/* implementationSelector= */ null );
 	const pairType = {
 		Z1K1: Z9For( 'Z7' ),
 		Z7K1: Z9For( 'Z882' ),
@@ -598,7 +596,11 @@ async function BUILTIN_EQUALS_LIST_( list1, list2, Z8, invariants ) {
 }
 
 function BUILTIN_UNQUOTE_( Z99 ) {
-	return makeMappedResultEnvelope( Z99.Z99K1, null );
+	let original = Z99.Z99K1;
+	if ( original instanceof ZWrapper ) {
+		original = Z99.asJSON();
+	}
+	return normalize( original );
 }
 
 function makeValidatorResultEnvelope( Z1, errors ) {

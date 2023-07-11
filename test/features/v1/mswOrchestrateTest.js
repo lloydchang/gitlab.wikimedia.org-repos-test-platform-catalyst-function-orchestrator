@@ -3003,6 +3003,20 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* implementationSelector= */ null
 	);
 
+	// TODO (T341518): Catch this error more explicitly.
+	attemptOrchestration(
+		/* testName= */ 'function call for Z899 (unquote) with degenerate input',
+		/* functionCall= */ readJSON( testDataDir( 'Z899-degenerate.json' ) ),
+		/* expectedResult= */ null,
+		/* expectedResultFile= */ null,
+		/* expectedErrorState= */ true,
+		/* expectedErrorValue= */ null,
+		/* expectedErrorFile= */ testDataDir( 'Z899-degenerate_expected.json' ),
+		/* expectedExtraMetadata= */ [],
+		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ],
+		/* implementationSelector= */ null
+	);
+
 	attemptOrchestration(
 		/* testName= */ 'non-normalized function call with array',
 		/* functionCall= */ readJSON( testDataDir( 'Z988_different_non-normalized.json' ) ),

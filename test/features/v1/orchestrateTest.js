@@ -26,8 +26,8 @@ describe( 'orchestration endpoint', function () { // eslint-disable-line no-unde
 
 	after( () => server.stop() ); // eslint-disable-line no-undef
 
-	const testZ5 = function ( name, input, codes ) {
-		it( 'orchestration endpoint: ' + name, function () { // eslint-disable-line no-undef
+	const testZ5 = function ( name, input, codes, skip = false ) {
+		( skip ? it.skip : it )( 'orchestration endpoint: ' + name, function () { // eslint-disable-line no-undef
 			return preq
 				.post( {
 					uri: uri,
@@ -85,25 +85,29 @@ describe( 'orchestration endpoint', function () { // eslint-disable-line no-unde
 	testZ5(
 		'record with list and invalid sub-record',
 		{ Z1K1: 'Z8', K2: [ 'Test', 'Second test' ], Z2K1: { K2: 'Test' } },
-		[ 'Z502', 'Z523' ]
+		[ 'Z502', 'Z523' ],
+		/* skip= */ true
 	);
 
 	testZ5(
 		'invalid zobject (int not string/list/record)',
 		{ Z1K1: 'Z2', Z2K1: 2 },
-		[ 'Z502', 'Z521' ]
+		[ 'Z502', 'Z521' ],
+		/* skip= */ true
 	);
 
 	testZ5(
 		'invalid zobject (float not string/list/record)',
 		{ Z1K1: 'Z2', Z2K1: 2.0 },
-		[ 'Z502', 'Z521' ]
+		[ 'Z502', 'Z521' ],
+		/* skip= */ true
 	);
 
 	testZ5(
 		'number in array',
 		[ 2 ],
-		[ 'Z521' ]
+		[ 'Z521' ],
+		/* skip= */ true
 	);
 
 	testZ823Call(

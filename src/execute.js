@@ -8,7 +8,6 @@ const { Composition, Implementation, Evaluated, EvaluatorError, ZResponseError }
 const { FirstImplementationSelector } = require( './implementationSelector.js' );
 const {
 	createZObjectKey,
-	isRefOrString,
 	makeWrappedResultEnvelope,
 	returnOnFirstError,
 	responseEnvelopeContainsError,
@@ -110,7 +109,7 @@ async function resolveTypes( Z1, invariants, doValidate = true ) {
 	const objectQueue = [ Z1 ];
 	while ( objectQueue.length > 0 ) {
 		const nextObject = objectQueue.shift();
-		if ( isRefOrString( nextObject ) ) {
+		if ( !( nextObject instanceof ZWrapper ) ) {
 			continue;
 		}
 		await ( nextObject.resolveEphemeral(

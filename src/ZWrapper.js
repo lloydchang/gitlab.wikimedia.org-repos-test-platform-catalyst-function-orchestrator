@@ -68,7 +68,12 @@ class ZWrapper {
 			throw new Error( 'Unserializable input: ' + JSON.stringify( zobjectJSON ) );
 		}
 		for ( const key of Object.keys( zobjectJSON ) ) {
-			const value = ZWrapper.create( zobjectJSON[ key ], scope );
+			let value = zobjectJSON[ key ];
+			// Do not create ZWrappers for Z99/Quotes.
+			// TODO (T341522): Validate zobjectJSON against the Z99 validator.
+			if ( key !== 'Z99K1' ) {
+				value = ZWrapper.create( zobjectJSON[ key ], scope );
+			}
 			result.original_.set( key, value );
 			result.keys_.add( key );
 			Object.defineProperty( result, key, {
