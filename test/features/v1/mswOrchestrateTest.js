@@ -3158,7 +3158,19 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* expectedExtraMetadata= */ [],
 		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ],
 		/* implementationSelector= */ null
+	);
 
+	attemptOrchestration(
+		/* testName= */ 'function call with empty object in Z14K2',
+		/* functionCall= */ readJSON( testDataDir( 'function-call-with-empty-Z14K2.json' ) ),
+		/* expectedResult= */ null,
+		/* expectedResultFile= */ null,
+		/* expectedErrorState= */ true,
+		/* expectedErrorValue= */ null,
+		/* expectedErrorFile= */ testDataDir( 'empty-Z14K2_expected.json' ),
+		/* expectedExtraMetadata= */ [],
+		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ],
+		/* implementationSelector= */ null
 	);
 
 	// Same as 'function call for Z804', except with specified implementation selector
