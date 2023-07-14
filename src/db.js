@@ -9,8 +9,9 @@ const { EmptyFrame } = require( './frame' );
 
 class ReferenceResolver {
 
-	constructor( wikiUri ) {
+	constructor( wikiUri, wikifunctionsVirtualHost = null ) {
 		this.wikiUri_ = wikiUri;
+		this.wikifunctionsVirtualHost_ = wikifunctionsVirtualHost;
 		this.referenceMap = new Map();
 	}
 
@@ -55,11 +56,11 @@ class ReferenceResolver {
 			url.searchParams.append( 'format', 'json' );
 			url.searchParams.append( 'zids', [ ...unresolved ].join( '|' ) );
 
-			const fetched = await fetch(
-				url,
-				{
-					method: 'GET',
-					headers: { Host: 'wikifunctions.org' } } );
+			const fetchOptions = { method: 'GET' };
+			if ( this.wikifunctionsVirtualHost_ !== null ) {
+				fetchOptions.headers = { Host: this.wikifunctionsVirtualHost_ };
+			}
+			const fetched = await fetch( url, fetchOptions );
 			const result = await fetched.json();
 
 			await Promise.all( [ ...unresolved ].map( async ( ZID ) => {

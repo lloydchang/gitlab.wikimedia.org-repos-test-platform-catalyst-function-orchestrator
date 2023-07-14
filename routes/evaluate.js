@@ -13,6 +13,7 @@ const { ZWrapper } = require( '../src/ZWrapper.js' );
 const { rateLimits } = require( '../src/rateLimits.js' );
 
 const wikiUri = process.env.WIKI_API_URL || null;
+const wikifunctionsVirtualHost = process.env.WIKI_VIRTUAL_HOST || null;
 
 /**
  * The main router object
@@ -107,7 +108,7 @@ router.post( '/', async function ( req, res ) {
 		};
 
 		// Initialize invariants.
-		const resolver = new ReferenceResolver( wikiUri );
+		const resolver = new ReferenceResolver( wikiUri, wikifunctionsVirtualHost );
 		const evaluators = evaluatorConfigs.map(
 			( evaluatorConfig ) => new Evaluator( evaluatorConfig ) );
 		const invariants = new Invariants(
