@@ -62,6 +62,7 @@ async function propagateResult( requestId, res, result, logger ) {
 router.post( '/', async function ( req, res ) {
 
 	const logger = getLogger();
+	logger.info( 'Orchestrator configuration looks like: ' + JSON.stringify( process.env, null, 4 ) );
 	const timer = setTimeout(
 		async function () {
 			await propagateResult(
