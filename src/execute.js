@@ -9,10 +9,12 @@ const { FirstImplementationSelector } = require( './implementationSelector.js' )
 const {
 	createZObjectKey,
 	makeWrappedResultEnvelope,
+	quoteZObject,
 	returnOnFirstError,
 	responseEnvelopeContainsError,
 	responseEnvelopeContainsValue,
-	setMetadataValues
+	setMetadataValues,
+	traverseZList
 } = require( './utils.js' );
 const { MutationType, ZWrapper } = require( './ZWrapper' );
 const { resolveListType } = require( './builtins.js' );
@@ -87,7 +89,6 @@ async function validateAsType( Z1, invariants, typeZObject = null ) {
 			callTuples.push(
 				[
 					runTypeValidatorDynamic,
-					// [ Z1ToValidate, typeToValidate, invariants ],
 					[ Z1, resolvedType, invariants ],
 					'runTypeValidator' ] );
 		}
@@ -391,45 +392,113 @@ class Frame extends BaseFrame {
 }
 
 /**
- * Retrieve argument declarations and instantiations from a Z7.
+ * Resolves function eternals, particularly the Z7K1/Function and Z8K1/argument declarations.
  *
- * @param {Object} zobject
+ * @param {ZWrapper} zobject
  * @param {Invariants} invariants evaluator, resolver: invariants preserved over all function calls
  * @param {boolean} doValidate whether to validate types of arguments and return values
- * @return {Array} list of objects containing argument names
+ * @return {Object|null} either a Z22 containing an error state or null
  */
-async function getArgumentStates( zobject, invariants, doValidate = true ) {
-	const argumentStates = [];
+async function resolveFunctionInternals( zobject, invariants, doValidate ) {
 	const Z7K1Envelope = await ( zobject.resolveEphemeral(
 		[ 'Z7K1' ], invariants, /* ignoreList= */ null, /* resolveInternals= */ true, doValidate ) );
 	if ( responseEnvelopeContainsError( Z7K1Envelope ) ) {
-		// TODO (T314927): Actually return the error in Z7K1Envelope too.
-		return [ ArgumentState.ERROR( 'Could not dereference Z7K1' ) ];
+		return Z7K1Envelope;
 	}
-	const Z7K1 = Z7K1Envelope.Z22K1;
-	const Z8K1Envelope = await ( Z7K1.resolveKey(
+	const Z8K1Envelope = await ( zobject.Z7K1.resolveEphemeral(
 		[ 'Z8K1' ], invariants, /* ignoreList= */ null, /* resolveInternals= */ false, doValidate ) );
 	// This usually happens because dereferencing can't occur during validation
 	// (and is expected).
 	if ( responseEnvelopeContainsError( Z8K1Envelope ) ) {
-		// TODO (T314927): Actually return the error in Z8K1Envelope too.
-		return [ ArgumentState.ERROR( 'Could not dereference Z8K1' ) ];
+		return Z8K1Envelope;
 	}
-	const Z8K1 = Z8K1Envelope.Z22K1;
+
+	// If resolution of any Z17/Argument declaration goes badly, we should return the
+	// first error. We will return null if no error occurs.
+	let badEnvelope = null;
+	await traverseZList( zobject.Z7K1.Z8K1, async function ( tail ) {
+		// No reason to keep going if an error has already occurred.
+		if ( badEnvelope !== null ) {
+			return;
+		}
+		const Z17 = tail.K1;
+		for ( const key of [ 'Z17K1', 'Z17K2' ] ) {
+			const keyEnvelope = await ( Z17.resolveEphemeral(
+				[ key ], invariants,
+				/* ignoreList= */ null, /* resolveInternals= */ false, doValidate ) );
+			if ( responseEnvelopeContainsError( keyEnvelope ) ) {
+				badEnvelope = keyEnvelope;
+			}
+		}
+	} );
+
+	// This will be either the first error encountered when resolving Z17s or null.
+	return badEnvelope;
+}
+
+/**
+ * Validates the Z7K1/Function and the labels of argument declarations.
+ *
+ * @param {ZWrapper} zobject
+ * @param {Invariants} invariants evaluator, resolver: invariants preserved over all function calls
+ * @return {Object|null} either a Z22 containing an error state or null
+ */
+async function validateFunctionInternals( zobject, invariants ) {
+	const { runTypeValidatorDynamic } = require( './validation.js' );
+	async function runBuiltinTypeValidator( someObject ) {
+		const theTypeEnvelope = await someObject.Z1K1.resolve(
+			invariants,
+			/* ignoreList= */ null,
+			/* resolveInternals= */ false,
+			/* doValidate= */ false,
+			/* evenBuiltins= */ true );
+		if ( responseEnvelopeContainsError( theTypeEnvelope ) ) {
+			return theTypeEnvelope;
+		}
+		return await runTypeValidatorDynamic(
+			quoteZObject( someObject ), theTypeEnvelope.Z22K1, invariants );
+	}
+	const functionValidationResult = await runBuiltinTypeValidator( zobject.Z7K1 );
+	if ( responseEnvelopeContainsError( functionValidationResult ) ) {
+		return functionValidationResult;
+	}
+
+	// If validation of any Z17/Argument declaration's labels goes badly, we should
+	// return the first error. We will return null if no error occurs.
+	let badEnvelope = null;
+	await traverseZList( zobject.Z7K1.Z8K1, async function ( tail ) {
+		// No reason to keep going if an error has already occurred.
+		if ( badEnvelope !== null ) {
+			return;
+		}
+		const labels = tail.K1.Z17K3;
+		const labelsEnvelope = await runBuiltinTypeValidator( labels );
+		if ( responseEnvelopeContainsError( labelsEnvelope ) ) {
+			badEnvelope = labelsEnvelope;
+		}
+	} );
+
+	// This will be either the first error encountered when validating Labels or null.
+	return badEnvelope;
+}
+
+/**
+ * Retrieve argument declarations and instantiations from a Z7.
+ *
+ * @param {Object} zobject
+ * @return {Array} list of ArgumentStates, containing argument names or errors
+ */
+async function getArgumentStates( zobject ) {
+	const argumentStates = [];
 	const foundKeys = new Set( zobject.keys() );
 	foundKeys.delete( 'Z1K1' );
 	foundKeys.delete( 'Z7K1' );
-	for ( const Z17 of convertZListToItemArray( Z8K1 ) ) {
+	await traverseZList( zobject.Z7K1.Z8K1, function ( tail ) {
+		const Z17 = tail.K1;
 		const argumentDict = {};
-		await ( Z17.resolveKey(
-			[ 'Z17K2' ], invariants,
-			/* ignoreList= */ null, /* resolveInternals= */ false, doValidate ) );
 		const argumentName = Z17.Z17K2.Z6K1;
 		argumentDict.name = argumentName;
 		// TODO (T292787): This is flaky to rely on; find a better way to determine type.
-		await ( Z17.resolveKey(
-			[ 'Z17K1' ], invariants,
-			/* ignoreList= */ null, /* resolveInternals= */ false, doValidate ) );
 		argumentDict.declaredType = Z17.Z17K1;
 		let key = argumentName;
 		if ( zobject[ key ] === undefined ) {
@@ -446,7 +515,7 @@ async function getArgumentStates( zobject, invariants, doValidate = true ) {
 			argumentDict.argument = argument;
 			argumentStates.push( ArgumentState.UNEVALUATED( argumentDict ) );
 		}
-	}
+	} );
 
 	for ( const extraKey of foundKeys ) {
 		argumentStates.push( ArgumentState.ERROR( `Invalid key for function call: ${extraKey}.` ) );
@@ -655,8 +724,22 @@ async function executeInternal(
 		return ZWrapper.create( await resolveListType( zobject.Z881K1 ), new EmptyFrame() );
 	}
 
+	// Resolve all argument declarations.
+	const resolutionEnvelope = await resolveFunctionInternals( zobject, invariants, doValidate );
+	if ( resolutionEnvelope !== null ) {
+		return resolutionEnvelope;
+	}
+
+	// Validate Function and Labels for Argument Declarations.
+	if ( doValidate ) {
+		const validationEnvelope = await validateFunctionInternals( zobject, invariants );
+		if ( validationEnvelope !== null ) {
+			return validationEnvelope;
+		}
+	}
+
 	// Retrieve argument declarations and instantiations.
-	const argumentStates = await getArgumentStates( zobject, invariants );
+	const argumentStates = await getArgumentStates( zobject );
 	for ( const argumentState of argumentStates ) {
 		if ( argumentState.state === 'ERROR' ) {
 			return makeWrappedResultEnvelope(

@@ -1155,6 +1155,8 @@ const validatorZIDs = [
 	'Z261', 'Z280', 'Z286', 'Z299'
 ];
 
+const languageZIDs = [ 'Z1002' ];
+
 ( function setBuiltinReferences() {
 	const implementations = new Map();
 	const definitions = new Map();
@@ -1213,6 +1215,15 @@ const validatorZIDs = [
 		const definition = entry[ 1 ];
 		const normalizedDefinition = (
 			normalize( definition, /* generically= */ true, /* withVoid= */ true )
+		).Z22K1;
+		builtinReferences.set( ZID, normalizedDefinition );
+	}
+
+	// This is a little hack to make the Z823 test work.
+	for ( const ZID of languageZIDs ) {
+		const theDefinition = getDefinitionFromFile( ZID );
+		const normalizedDefinition = (
+			normalize( theDefinition, /* generically= */ true, /* withVoid= */ true )
 		).Z22K1;
 		builtinReferences.set( ZID, normalizedDefinition );
 	}

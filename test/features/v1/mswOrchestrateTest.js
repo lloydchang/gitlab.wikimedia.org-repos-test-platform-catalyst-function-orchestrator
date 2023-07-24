@@ -85,7 +85,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* expectedErrorFile= */ testDataDir( 'invalid_call_argument_type_expected.json' ),
 		/* expectedExtraMetadata= */ [],
 		// Error gets returned before implementation is selected
-		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ],
+		/* expectedMissingMetadata= */ [],
 		/* implementationSelector= */ null
 	);
 

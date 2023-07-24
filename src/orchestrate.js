@@ -5,7 +5,6 @@ const { makeMappedResultEnvelope, setMetadataValue } = require( '../function-sch
 const { validatesAsFunctionCall } = require( '../function-schemata/javascript/src/schema.js' );
 const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error' );
 const ErrorFormatter = require( '../function-schemata/javascript/src/errorFormatter' );
-const { validate } = require( './validation.js' );
 const { execute } = require( './execute.js' );
 const { isError, makeWrappedResultEnvelope, returnOnFirstError } = require( './utils.js' );
 const { Invariants } = require( './Invariants' );
@@ -14,34 +13,6 @@ const ImplementationSelector = require( './implementationSelector.js' );
 const { cpuUsage, memoryUsage } = require( 'node:process' );
 const { getLogger } = require( './logger.js' );
 const os = require( 'os' );
-
-/**
- * Decides whether to validate a function. Returns the pair
- * <original ZObject, Unit> if validation succeeds; otherwise returns the pair
- * <Unit, Z5>.
- *
- * @param {Object} zobject
- * @param {boolean} doValidate whether to run validation; succeeds trivially if false
- * @param {Invariants} invariants for resolving Z9s
- * @return {Object} a Z22
- */
-async function maybeValidate( zobject, doValidate, invariants ) {
-	if ( doValidate ) {
-		const errors = (
-			await validate( zobject, invariants )
-		).map( ( errorWrapper ) => errorWrapper.asJSON() );
-
-		if ( errors.length > 0 ) {
-			return makeMappedResultEnvelope(
-				null,
-				errors.length === 1 ?
-					errors[ 0 ] :
-					ErrorFormatter.createZErrorList( errors )
-			);
-		}
-	}
-	return makeMappedResultEnvelope( zobject, null );
-}
 
 /**
  * Returns the pair <original ZObject, Unit> if the input object is a Z7;
@@ -99,7 +70,6 @@ async function orchestrate( zobject, invariants, implementationSelector = null )
 		// TODO (T296685): Dereference top-level object if it is a Z9?
 		[ Z7OrError, [], 'Z7OrError' ],
 		[ makeWrappedResultEnvelope, [], 'wrapAsZObject' ],
-		[ maybeValidate, [ invariants.orchestratorConfig.doValidate, invariants ], 'maybeValidate' ],
 		[
 			execute, [
 				invariants, /* doValidate= */true,
