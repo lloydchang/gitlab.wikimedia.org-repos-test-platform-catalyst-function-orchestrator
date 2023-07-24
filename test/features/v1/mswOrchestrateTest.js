@@ -1,15 +1,24 @@
 'use strict';
 
-const { makeMappedResultEnvelope, makeTrue, setZMapValue } =
-	require( '../../../function-schemata/javascript/src/utils.js' );
+const {
+	getError,
+	getZMapValue,
+	isZMap,
+	makeMappedResultEnvelope,
+	makeTrue,
+	makeVoid,
+	setZMapValue
+} = require( '../../../function-schemata/javascript/src/utils.js' );
+const assert = require( '../../utils/assert.js' );
 const { setupServer } = require( 'msw/node' );
 const { readJSON } = require( '../../../src/fileUtils.js' );
 const normalize = require( '../../../function-schemata/javascript/src/normalize.js' );
 const { testDataDir, schemataDefinitionsDir } = require( '../../utils/testFileUtils.js' );
 const { makeErrorInNormalForm, error } = require( '../../../function-schemata/javascript/src/error.js' );
-const { MediaWikiStub, EvaluatorStub, mockMediaWiki, mockEvaluator, mockLocalhost } = require( '../../mockUtils.js' );
+const { getTestInvariants, MediaWikiStub, EvaluatorStub, mockMediaWiki, mockEvaluator, mockLocalhost } = require( '../../mockUtils.js' );
 const { attemptOrchestration, WIKI_URI, EVAL_URI } = require( './mswTestRunner.js' );
 const { FirstImplementationSelector, RandomImplementationSelector } = require( '../../../src/implementationSelector' );
+const { orchestrate } = require( '../../../src/orchestrate.js' );
 
 describe( 'orchestrate', function () { // eslint-disable-line no-undef
 	const wikiStub = new MediaWikiStub();
@@ -3324,5 +3333,46 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 	testBadFunctionCall( 'string empty list', '[]' );
 
 	testBadFunctionCall( 'string singleton list', '["Test"]' );
+
+	// Z823 returns TypedPair<Z1, TypedMap<Z6, Z1>>.  As Z823 is the only function whose
+	// Z22K1/result includes a metadata map (and metadata maps contain nondeterministic values),
+	// its test requires special handling; i.e., it cannot use attemptOrchestration
+	// (We could use a modified form of attemptOrchestration, but let's continue to
+	// call orchestrate() manually for this test as an example of that approach).
+	it( 'function call for Z823/Get envelope', async function () { // eslint-disable-line no-undef
+		const input = readJSON( testDataDir( 'Z823.json' ) );
+		// This will be the first element of the typed pair.
+		const expectedOutput = { Z1K1: 'Z6', Z6K1: 'arbitrary ZObject' };
+		const invariants = getTestInvariants(
+			/* doValidate= */ true,
+			/* remainingTime= */ 15,
+			/* wikiUri= */ WIKI_URI,
+			/* evaluatorUri= */ EVAL_URI,
+			/* requestId= */ 'Z823-test' );
+		const envelope = await orchestrate( input, invariants );
+		const Z9 = function ( ZID ) {
+			return {
+				Z1K1: 'Z9',
+				Z9K1: ZID
+			};
+		};
+		const pairType = {
+			Z1K1: Z9( 'Z7' ),
+			Z7K1: Z9( 'Z882' ),
+			Z882K1: Z9( 'Z1' ),
+			Z882K2: Z9( 'Z1' )
+		};
+		const resultType = envelope.Z22K1.Z1K1;
+		for ( const key of [ 'Z1K1', 'Z882K1', 'Z882K2' ] ) {
+			assert.deepEqual( pairType[ key ], resultType[ key ] );
+		}
+		assert.deepEqual( expectedOutput, envelope.Z22K1.K1 );
+		// TODO( T323402 ): Check the content of Z22K2/metadata
+		assert.isTrue( isZMap( envelope.Z22K2 ) );
+		// TODO( T323402 ): Check the content of K2/metadata
+		assert.isTrue( isZMap( envelope.Z22K1.K2 ) );
+		assert.deepEqual( makeVoid(), getError( envelope ) );
+		assert.strictEqual( undefined, getZMapValue( envelope.Z22K1.K2, 'errors' ) );
+	} );
 
 } );

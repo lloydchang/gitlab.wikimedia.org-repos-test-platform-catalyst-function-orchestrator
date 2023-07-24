@@ -44,7 +44,6 @@ function Z7OrError( zobject ) {
  * @param {Invariants} invariants encapsulates global orchestrator config and wrappers
  *      for evaluator and Wiki services
  * @param {ImplementationSelector} implementationSelector
- * @param {boolean} returnNormal return normal form if true; canonical form otherwise
  * @return {Object} a Z22 containing the result of function evaluation or a Z5 (in Z22K2/metadata)
  */
 async function orchestrate( zobject, invariants, implementationSelector = null ) {
