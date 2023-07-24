@@ -1155,7 +1155,7 @@ const validatorZIDs = [
 	'Z261', 'Z280', 'Z286', 'Z299'
 ];
 
-const languageZIDs = [ 'Z1002' ];
+const languageZIDs = [ 'Z1002' ]; // English
 
 ( function setBuiltinReferences() {
 	const implementations = new Map();
@@ -1219,7 +1219,12 @@ const languageZIDs = [ 'Z1002' ];
 		builtinReferences.set( ZID, normalizedDefinition );
 	}
 
-	// This is a little hack to make the Z823 test work.
+	// TODO (T342548): This is a little hack to make the Z823 (Get envelope from
+	// function call) test work. In order to avoid this, we could:
+	//   - move that test into mswOrchestrateTest
+	//   - treat all languages as built-ins objects
+	//   - remove the portion of the `Get envelope from function call` test that
+	//      looks at the language label
 	for ( const ZID of languageZIDs ) {
 		const theDefinition = getDefinitionFromFile( ZID );
 		const normalizedDefinition = (
