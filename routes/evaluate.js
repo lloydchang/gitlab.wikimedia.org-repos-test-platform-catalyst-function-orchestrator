@@ -8,12 +8,18 @@ const { Evaluator } = require( '../src/Evaluator.js' );
 const { Invariants } = require( '../src/Invariants.js' );
 const { getLogger } = require( '../src/logger.js' );
 const { orchestrate } = require( '../src/orchestrate.js' );
-const { getEvaluatorConfigsForEnvironment, makeWrappedResultEnvelope, responseEnvelopeContainsError } = require( '../src/utils.js' );
+const {
+	getEvaluatorConfigsForEnvironment,
+	getTimeoutForEnvironment,
+	makeWrappedResultEnvelope,
+	responseEnvelopeContainsError
+} = require( '../src/utils.js' );
 const { ZWrapper } = require( '../src/ZWrapper.js' );
 const { rateLimits } = require( '../src/rateLimits.js' );
 
 const wikiUri = process.env.WIKI_API_URL || null;
 const wikifunctionsVirtualHost = process.env.WIKI_VIRTUAL_HOST || null;
+const defaultTimeout = 20000;
 
 /**
  * The main router object
@@ -60,8 +66,8 @@ async function propagateResult( requestId, res, result, logger ) {
 
 /** ROUTE DECLARATIONS GO HERE */
 router.post( '/', async function ( req, res ) {
-
 	const logger = getLogger();
+	const timeoutInMilliseconds = getTimeoutForEnvironment( process.env, defaultTimeout, logger );
 	const timer = setTimeout(
 		async function () {
 			await propagateResult(
@@ -88,8 +94,7 @@ router.post( '/', async function ( req, res ) {
 				logger
 			);
 		},
-		// TODO (T323049): Parameterize this.
-		20000
+		timeoutInMilliseconds
 	);
 
 	function getRemainingTime() {

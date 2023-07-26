@@ -416,6 +416,23 @@ function getEvaluatorConfigsForEnvironment( environment, useReentrance ) {
 	return evaluatorConfigs;
 }
 
+function getTimeoutForEnvironment( environment, defaultTimeout, logger ) {
+	const millisecondsString = environment.ORCHESTRATOR_TIMEOUT_MS || '';
+	let timeout = Number( millisecondsString );
+	let logMessage = null;
+	if ( isNaN( timeout ) ) {
+		logMessage = `ORCHESTRATOR_TIMEOUT_MS was not a numerical value: ${millisecondsString}; `;
+	} else if ( timeout <= 0 ) {
+		logMessage = 'Timeout must be greater than 0 ms; ';
+	}
+	if ( logMessage !== null ) {
+		timeout = defaultTimeout;
+		logMessage += `setting to default of ${defaultTimeout} ms.`;
+		logger.warn( logMessage );
+	}
+	return timeout;
+}
+
 module.exports = {
 	responseEnvelopeContainsError,
 	responseEnvelopeContainsValue,
@@ -423,6 +440,7 @@ module.exports = {
 	createZObjectKey,
 	generateError,
 	getEvaluatorConfigsForEnvironment,
+	getTimeoutForEnvironment,
 	isError,
 	isGenericType,
 	isRefOrString,

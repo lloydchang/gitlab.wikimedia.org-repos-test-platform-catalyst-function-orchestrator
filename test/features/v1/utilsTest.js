@@ -6,6 +6,7 @@ const {
 	createZObjectKey,
 	generateError,
 	getEvaluatorConfigsForEnvironment,
+	getTimeoutForEnvironment,
 	isError,
 	isGenericType,
 	isRefOrString,
@@ -127,6 +128,30 @@ const objectOfSomeType = {
 		K1: createdString
 	}
 };
+
+class FakeLogger {
+
+	constructor() {
+		this.warnMessages_ = [];
+	}
+
+	static create() {
+		const result = new FakeLogger();
+		Object.defineProperty( result, 'warnMessages', {
+			get: function () {
+				return Object.freeze( this.warnMessages_ );
+			}
+		} );
+		return result;
+	}
+
+	warn( message ) {
+		this.warnMessages_.push( message );
+	}
+
+}
+
+const defaultTimeout = 20000;
 
 describe( 'utils test', function () { // eslint-disable-line no-undef
 
@@ -521,4 +546,42 @@ describe( 'utils test', function () { // eslint-disable-line no-undef
 		assert.deepEqual( actualConfigs, expectedConfigs );
 	} );
 
+	// getTimeoutForEnvironment
+
+	it( 'getTimeoutForEnvironment happy path: ORCHESTRATOR_TIMEOUT_MS is set to a good value', () => { // eslint-disable-line no-undef
+		const environment = {
+			ORCHESTRATOR_TIMEOUT_MS: '15'
+		};
+		const logger = FakeLogger.create();
+		const timeout = getTimeoutForEnvironment( environment, defaultTimeout, logger );
+		assert.deepEqual( timeout, 15 );
+	} );
+
+	it( 'getTimeoutForEnvironment sad path: ORCHESTRATOR_TIMEOUT_MS is set to a negative value', () => { // eslint-disable-line no-undef
+		const environment = {
+			ORCHESTRATOR_TIMEOUT_MS: '-15'
+		};
+		const logger = FakeLogger.create();
+		const timeout = getTimeoutForEnvironment( environment, defaultTimeout, logger );
+		assert.deepEqual( timeout, defaultTimeout );
+		assert.deepEqual( logger.warnMessages, [ 'Timeout must be greater than 0 ms; setting to default of 20000 ms.' ] );
+	} );
+
+	it( 'getTimeoutForEnvironment: ORCHESTRATOR_TIMEOUT_MS is unset', () => { // eslint-disable-line no-undef
+		const environment = {};
+		const logger = FakeLogger.create();
+		const timeout = getTimeoutForEnvironment( environment, defaultTimeout, logger );
+		assert.deepEqual( timeout, defaultTimeout );
+		assert.deepEqual( logger.warnMessages, [ 'Timeout must be greater than 0 ms; setting to default of 20000 ms.' ] );
+	} );
+
+	it( 'getTimeoutForEnvironment: ORCHESTRATOR_TIMEOUT_MS is set to a non-numeric value', () => { // eslint-disable-line no-undef
+		const environment = {
+			ORCHESTRATOR_TIMEOUT_MS: 'twenty thousand'
+		};
+		const logger = FakeLogger.create();
+		const timeout = getTimeoutForEnvironment( environment, defaultTimeout, logger );
+		assert.deepEqual( timeout, defaultTimeout );
+		assert.deepEqual( logger.warnMessages, [ 'ORCHESTRATOR_TIMEOUT_MS was not a numerical value: twenty thousand; setting to default of 20000 ms.' ] );
+	} );
 } );
