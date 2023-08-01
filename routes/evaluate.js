@@ -48,7 +48,8 @@ async function propagateResult( requestId, res, result, logger ) {
 	logger.log(
 		'trace/req', {
 			msg: 'Outgoing response',
-			response: result,
+			// (T343176) Make sure to not log the object; it'll explode in logstash
+			response: JSON.stringify( result ),
 			// We repeat the incoming request ID so we can match up load
 			'x-request-id': requestId
 		} );
