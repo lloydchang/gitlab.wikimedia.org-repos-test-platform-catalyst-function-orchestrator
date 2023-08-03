@@ -55,6 +55,9 @@ async function runValidationFunction( Z8, invariants, ...Z1s ) {
  * @return {Array} an array of Z5/Error
  */
 async function runTypeValidatorDynamic( Z1, Z4, invariants ) {
+	if ( !invariants.orchestratorConfig.doValidate ) {
+		return makeWrappedResultEnvelope( Z1, null );
+	}
 	await ( Z4.resolveEphemeral( [ 'Z4K3' ], invariants, /* ignoreList= */ null, /* resolveInternals= */ false ) );
 	const validationFunction = Z4.getNameEphemeral( 'Z4K3' );
 
