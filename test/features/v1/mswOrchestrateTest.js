@@ -99,6 +99,21 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 	);
 
 	attemptOrchestration(
+		/* testName= */ 'validation error: invalid argument type for function call but doValidate=false',
+		/* functionCall= */ readJSON( testDataDir( 'invalid_call_argument_type.json' ) ),
+		/* expectedResult= */ null,
+		/* expectedResultFile= */ null,
+		/* expectedErrorState= */ true,
+		/* expectedErrorValue= */ null,
+		/* expectedErrorFile= */ testDataDir( 'dont_validate_invalid_call_argument_type_expected.json' ),
+		/* expectedExtraMetadata= */ [],
+		// Error gets returned before implementation is selected
+		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ],
+		/* implementationSelector= */ null,
+		/* doValidate= */ false
+	);
+
+	attemptOrchestration(
 		/* testName= */ 'validation error: invalid duplicated argument key in function definition',
 		/* functionCall= */ readJSON( testDataDir( 'invalid_key_duplicated.json' ) ),
 		/* expectedResult= */ null,
@@ -124,6 +139,21 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		// Error gets returned before implementation is selected
 		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ],
 		/* implementationSelector= */ null
+	);
+
+	attemptOrchestration(
+		/* testName= */ 'validation error: invalid key for first argument in function definition but doValidate=false',
+		/* functionCall= */ readJSON( testDataDir( 'invalid_key_first_name.json' ) ),
+		/* expectedResult= */ null,
+		/* expectedResultFile= */ null,
+		/* expectedErrorState= */ true,
+		/* expectedErrorValue= */ null,
+		/* expectedErrorFile= */ testDataDir( 'dont_validate_invalid_key_first_name_expected.json' ),
+		/* expectedExtraMetadata= */ [],
+		// Error gets returned before implementation is selected
+		/* expectedMissingMetadata= */ [],
+		/* implementationSelector= */ null,
+		/* doValidate= */ false
 	);
 
 	attemptOrchestration(

@@ -71,7 +71,7 @@ async function orchestrate( zobject, invariants, implementationSelector = null )
 		[ makeWrappedResultEnvelope, [], 'wrapAsZObject' ],
 		[
 			execute, [
-				invariants, /* doValidate= */true,
+				invariants, /* doValidate= */invariants.orchestratorConfig.doValidate,
 				/* implementationSelector= */implementationSelector,
 				/* resolveInternals= */true, /* topLevel= */true ],
 			'execute'
