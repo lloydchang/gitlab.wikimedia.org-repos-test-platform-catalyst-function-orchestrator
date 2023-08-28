@@ -27,6 +27,13 @@ variants:
     runs:
       # Allow the application to write to the filesystem so we can generate coverage reports
       insecurely: true
+  benchmark:
+    includes: [build]
+    apt: { packages: [ca-certificates] }
+    entrypoint: [npm, run, benchmark]
+    runs:
+      # Allow the application to write to the filesystem so we can generate benchmark reports
+      insecurely: true
   prep:
     includes: [build]
     node: { env: production }

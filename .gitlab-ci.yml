@@ -9,6 +9,7 @@ variables:
 
 stages:
 - build-and-test-image
+- benchmark-image
 - publish-images
 - build-coverage-report
 - publish-coverage-report
@@ -66,3 +67,11 @@ publish-coverage-report:
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_REF_PROTECTED
 
+benchmark-image:
+  stage: benchmark-image
+  extends: .kokkuri:build-and-run-image
+  rules:
+  - if: $CI_PIPELINE_SOURCE == "push"
+  variables:
+    BUILD_VARIANT: benchmark
+    BUILD_TARGET_PLATFORMS: linux/amd64,linux/arm64
