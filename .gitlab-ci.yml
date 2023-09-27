@@ -23,6 +23,8 @@ build-and-test-image:
 
 publish-dev-image:
   extends: .kokkuri:build-and-publish-image
+  rules:
+  - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == 'nonesuchbranch'
   stage: publish-images
   tags:
   - trusted
