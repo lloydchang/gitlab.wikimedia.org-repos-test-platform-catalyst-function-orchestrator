@@ -1037,7 +1037,6 @@ builtinFunctions.set( 'Z206', BUILTIN_EMPTY_VALIDATOR_ );
 builtinFunctions.set( 'Z207', BUILTIN_FUNCTION_CALL_VALIDATOR_ );
 builtinFunctions.set( 'Z208', BUILTIN_FUNCTION_VALIDATOR_ );
 builtinFunctions.set( 'Z209', BUILTIN_EMPTY_VALIDATOR_ );
-builtinFunctions.set( 'Z210', BUILTIN_EMPTY_VALIDATOR_ );
 builtinFunctions.set( 'Z211', BUILTIN_EMPTY_VALIDATOR_ );
 builtinFunctions.set( 'Z212', BUILTIN_MULTILINGUAL_TEXT_VALIDATOR_ );
 builtinFunctions.set( 'Z213', BUILTIN_EMPTY_VALIDATOR_ );
@@ -1149,11 +1148,11 @@ const functionZIDs = [
 
 // Validators for core types.
 const validatorZIDs = [
-	'Z110', 'Z101', 'Z102', 'Z103', 'Z104', 'Z105', 'Z106', 'Z107', 'Z108',
+	'Z101', 'Z102', 'Z103', 'Z104', 'Z105', 'Z106', 'Z107', 'Z108',
 	'Z109', 'Z111', 'Z112', 'Z114', 'Z116', 'Z117', 'Z118', 'Z120',
 	'Z121', 'Z122', 'Z123', 'Z139', 'Z140', 'Z150', 'Z160',
 	'Z161', 'Z180', 'Z186', 'Z199',
-	'Z210', 'Z201', 'Z202', 'Z203', 'Z204', 'Z205', 'Z206', 'Z207', 'Z208',
+	'Z201', 'Z202', 'Z203', 'Z204', 'Z205', 'Z206', 'Z207', 'Z208',
 	'Z209', 'Z211', 'Z212', 'Z214', 'Z216', 'Z217', 'Z218', 'Z220',
 	'Z221', 'Z222', 'Z223', 'Z239', 'Z240', 'Z250', 'Z260',
 	'Z261', 'Z280', 'Z286', 'Z299'
