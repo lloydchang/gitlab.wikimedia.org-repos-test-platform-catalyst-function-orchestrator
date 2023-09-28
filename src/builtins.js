@@ -402,8 +402,8 @@ async function BUILTIN_LANGUAGE_CODE_TO_LANGUAGE_( Z6, invariants ) {
 
 	if ( !( languageCode in languages ) ) {
 		result = makeErrorInNormalForm(
-			error.invalid_key,
-			[ `Invalid language code: ${languageCode}` ]
+			error.language_code_not_found,
+			[ { Z1K1: 'Z6', Z6K1: languageCode } ]
 		);
 		return makeMappedResultEnvelope( result );
 	}
@@ -588,8 +588,11 @@ async function BUILTIN_EQUALS_LIST_( list1, list2, Z8, invariants ) {
 			return makeMappedResultEnvelope(
 				null,
 				makeErrorInNormalForm(
-					error.argument_value_error,
-					[ 'Provided equality function did not return Boolean.' ] ) );
+					// Provided equality function did not return Boolean
+					error.return_type_mismatch,
+					[ { Z1K1: 'Z9', Z9K1: 'Z40' }, headEqualityZ22.Z22K1.Z1K1.asJSON(), headEqualityZ22.Z22K1.asJSON() ]
+				)
+			);
 		} else if ( !isTrue( headEqualityZ22.Z22K1 ) ) {
 			return makeMappedResultEnvelope( makeFalse() );
 		}
@@ -760,8 +763,9 @@ async function BUILTIN_FUNCTION_CALL_VALIDATOR_INTERNAL_(
 		if ( argumentDict === undefined ) {
 			errors.push(
 				makeErrorInNormalForm(
+					// Invalid key for function call
 					error.invalid_key,
-					[ `Invalid key for function call: ${key}` ]
+					[ { Z1K1: 'Z6', Z6K1: key } ]
 				)
 			);
 			continue;
@@ -790,7 +794,7 @@ async function BUILTIN_FUNCTION_CALL_VALIDATOR_INTERNAL_(
 			errors.push(
 				makeErrorInNormalForm(
 					error.argument_type_mismatch,
-					[ `Invalid argument type: expected ${declaredType}, got ${type}` ]
+					[ declaredType, type, Z1[ key ].asJSON() ]
 				)
 			);
 		}
