@@ -23,6 +23,8 @@ const {
 	kidFromGlobalKey,
 	makeMappedResultEnvelope,
 	setMetadataValue,
+	wrapInKeyReference,
+	wrapInQuote,
 	makeTrue,
 	makeFalse
 } = require( '../function-schemata/javascript/src/utils.js' );
@@ -166,7 +168,7 @@ function BUILTIN_VALUE_BY_KEY_( Z39, Z1 ) {
 	let goodResult = null, badResult = null;
 	const key = Z39.Z39K1.Z6K1;
 	if ( Z1[ key ] === undefined ) {
-		const quotedValue = { Z1K1: { Z1K1: 'Z9', Z9K1: 'Z99' }, Z99K1: Z1.asJSON() };
+		const quotedValue = wrapInQuote( Z1.asJSON() );
 		badResult = makeErrorInNormalForm( error.key_not_found, [ Z39.asJSON(), quotedValue ] );
 	} else {
 		goodResult = Z1[ key ];
@@ -305,8 +307,8 @@ function BUILTIN_CONS_( Z1, list ) {
 
 function BUILTIN_HEAD_( list ) {
 	if ( isEmptyZList( list ) ) {
-		const argument = { Z1K1: { Z1K1: 'Z9', Z9K1: 'Z39' }, Z39K1: { Z1K1: 'Z6', Z6K1: 'Z811K1' } };
-		const quote = { Z1K1: { Z1K1: 'Z9', Z9K1: 'Z99' }, Z99K1: list };
+		const argument = wrapInKeyReference( 'Z811K1' );
+		const quote = wrapInQuote( list );
 		return makeMappedResultEnvelope(
 			null,
 			makeErrorInNormalForm(
@@ -318,8 +320,8 @@ function BUILTIN_HEAD_( list ) {
 
 function BUILTIN_TAIL_( list ) {
 	if ( isEmptyZList( list ) ) {
-		const argument = { Z1K1: { Z1K1: 'Z9', Z9K1: 'Z39' }, Z39K1: { Z1K1: 'Z6', Z6K1: 'Z812K1' } };
-		const quote = { Z1K1: { Z1K1: 'Z9', Z9K1: 'Z99' }, Z99K1: list };
+		const argument = wrapInKeyReference( 'Z812K1' );
+		const quote = wrapInQuote( list );
 		return makeMappedResultEnvelope(
 			null,
 			makeErrorInNormalForm(
@@ -503,8 +505,8 @@ async function BUILTIN_FILTER_FUNCTION_( someFunction, someList, invariants ) {
 		}
 		if ( !validatesAsBoolean( result.Z22K1.asJSON() ).isValid() ) {
 			// Provided equality function did not return Boolean
-			const argument = { Z1K1: { Z1K1: 'Z9', Z9K1: 'Z39' }, Z39K1: { Z1K1: 'Z6', Z6K1: 'Z872K1' } };
-			const quotedValue = { Z1K1: { Z1K1: 'Z9', Z9K1: 'Z99' }, Z99K1: someFunction.asJSON() };
+			const argument = wrapInKeyReference( 'Z872K1' );
+			const quotedValue = wrapInQuote( someFunction.asJSON() );
 			return makeMappedResultEnvelope(
 				null,
 				makeErrorInNormalForm( error.argument_value_error, [ argument, quotedValue ] ) );
@@ -595,8 +597,8 @@ async function BUILTIN_EQUALS_LIST_( list1, list2, Z8, invariants ) {
 			return headEqualityZ22;
 		} else if ( !validatesAsBoolean( headEqualityZ22.Z22K1.asJSON() ).isValid() ) {
 			// Provided equality function did not return Boolean
-			const argument = { Z1K1: { Z1K1: 'Z9', Z9K1: 'Z39' }, Z39K1: { Z1K1: 'Z6', Z6K1: 'Z889K3' } };
-			const quotedValue = { Z1K1: { Z1K1: 'Z9', Z9K1: 'Z99' }, Z99K1: Z8.asJSON() };
+			const argument = wrapInKeyReference( 'Z889K3' );
+			const quotedValue = wrapInQuote( Z8.asJSON() );
 			return makeMappedResultEnvelope(
 				null,
 				makeErrorInNormalForm( error.argument_value_error, [ argument, quotedValue ] )
@@ -832,7 +834,7 @@ async function BUILTIN_MULTILINGUAL_TEXT_VALIDATOR_( Z99, invariants ) {
 	const seen = new Set();
 	for ( let i = 0; i < languages.length; ++i ) {
 		if ( seen.has( languages[ i ] ) ) {
-			const argument = { Z1K1: { Z1K1: 'Z9', Z9K1: 'Z39' }, Z39K1: { Z1K1: 'Z6', Z6K1: 'Z112K1' } };
+			const argument = wrapInKeyReference( 'Z112K1' );
 			errors.push(
 				makeErrorInNormalForm( error.argument_value_error, [ argument, Z99 ] )
 			);
@@ -853,7 +855,7 @@ function BUILTIN_MULTILINGUAL_STRINGSET_VALIDATOR_( Z99 ) {
 	const seen = new Set();
 	for ( let i = 0; i < languages.length; ++i ) {
 		if ( seen.has( languages[ i ] ) ) {
-			const argument = { Z1K1: { Z1K1: 'Z9', Z9K1: 'Z39' }, Z39K1: { Z1K1: 'Z6', Z6K1: 'Z132K1' } };
+			const argument = wrapInKeyReference( 'Z132K1' );
 			errors.push(
 				makeErrorInNormalForm( error.argument_value_error, [ argument, Z99 ] )
 			);
@@ -949,8 +951,8 @@ function BUILTIN_GENERIC_MAP_TYPE_( keyType, valueType, invariants ) {
 		identity = identity.Z4K1;
 	}
 	if ( !allowedKeyTypes.includes( identity.Z9K1 ) ) {
-		const argument = { Z1K1: { Z1K1: 'Z9', Z9K1: 'Z39' }, Z39K1: { Z1K1: 'Z6', Z6K1: 'Z883K1' } };
-		const quotedValue = { Z1K1: { Z1K1: 'Z9', Z9K1: 'Z99' }, Z99K1: keyType.asJSON() };
+		const argument = wrapInKeyReference( 'Z883K1' );
+		const quotedValue = wrapInQuote( keyType.asJSON() );
 		const newError = makeErrorInNormalForm(
 			error.argument_value_error,
 			[ argument, quotedValue ]
