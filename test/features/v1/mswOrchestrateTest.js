@@ -2024,8 +2024,8 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* expectedResult= */ null,
 		/* expectedResultFile= */ null,
 		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ { Z1K1: 'Z5', Z5K1: 'Z507', Z5K2: { Z1K1: { Z1K1: 'Z7', Z7K1: 'Z885', Z885K1: 'Z507' }, Z507K1: 'Object did not contain key "Z10000K5"' } },
-		/* expectedErrorFile= */ null,
+		/* expectedErrorValue= */ null,
+		/* expectedErrorFile= */ testDataDir( 'Z903_bad_key_expected.json' ),
 		/* expectedExtraMetadata= */ [],
 		/* expectedMissingMetadata= */ [],
 		/* implementationSelector= */ null

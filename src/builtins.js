@@ -166,9 +166,8 @@ function BUILTIN_VALUE_BY_KEY_( Z39, Z1 ) {
 	let goodResult = null, badResult = null;
 	const key = Z39.Z39K1.Z6K1;
 	if ( Z1[ key ] === undefined ) {
-		badResult = makeErrorInNormalForm(
-			error.error_in_evaluation,
-			[ 'Object did not contain key "' + key + '"' ] );
+		const quotedValue = { Z1K1: { Z1K1: 'Z9', Z9K1: 'Z99' }, Z99K1: Z1.asJSON() };
+		badResult = makeErrorInNormalForm( error.key_not_found, [ Z39.asJSON(), quotedValue ] );
 	} else {
 		goodResult = Z1[ key ];
 	}
@@ -494,11 +493,12 @@ async function BUILTIN_FILTER_FUNCTION_( someFunction, someList, invariants ) {
 			return result;
 		}
 		if ( !validatesAsBoolean( result.Z22K1.asJSON() ).isValid() ) {
+			// Provided equality function did not return Boolean
+			const argument = { Z1K1: { Z1K1: 'Z9', Z9K1: 'Z39' }, Z39K1: { Z1K1: 'Z6', Z6K1: 'Z872K1' } };
+			const quotedValue = { Z1K1: { Z1K1: 'Z9', Z9K1: 'Z99' }, Z99K1: someFunction.asJSON() };
 			return makeMappedResultEnvelope(
 				null,
-				makeErrorInNormalForm(
-					error.argument_value_error,
-					[ 'Provided equality function did not return Boolean.' ] ) );
+				makeErrorInNormalForm( error.argument_value_error, [ argument, quotedValue ] ) );
 		}
 		if ( isTrue( result.Z22K1 ) ) {
 			goodResults.push( itemArray[ i ] );
@@ -585,13 +585,12 @@ async function BUILTIN_EQUALS_LIST_( list1, list2, Z8, invariants ) {
 		if ( responseEnvelopeContainsError( headEqualityZ22 ) ) {
 			return headEqualityZ22;
 		} else if ( !validatesAsBoolean( headEqualityZ22.Z22K1.asJSON() ).isValid() ) {
+			// Provided equality function did not return Boolean
+			const argument = { Z1K1: { Z1K1: 'Z9', Z9K1: 'Z39' }, Z39K1: { Z1K1: 'Z6', Z6K1: 'Z889K3' } };
+			const quotedValue = { Z1K1: { Z1K1: 'Z9', Z9K1: 'Z99' }, Z99K1: Z8.asJSON() };
 			return makeMappedResultEnvelope(
 				null,
-				makeErrorInNormalForm(
-					// Provided equality function did not return Boolean
-					error.return_type_mismatch,
-					[ { Z1K1: 'Z9', Z9K1: 'Z40' }, headEqualityZ22.Z22K1.Z1K1.asJSON(), headEqualityZ22.Z22K1.asJSON() ]
-				)
+				makeErrorInNormalForm( error.argument_value_error, [ argument, quotedValue ] )
 			);
 		} else if ( !isTrue( headEqualityZ22.Z22K1 ) ) {
 			return makeMappedResultEnvelope( makeFalse() );
@@ -819,11 +818,9 @@ async function BUILTIN_MULTILINGUAL_TEXT_VALIDATOR_( Z99, invariants ) {
 	const seen = new Set();
 	for ( let i = 0; i < languages.length; ++i ) {
 		if ( seen.has( languages[ i ] ) ) {
+			const argument = { Z1K1: { Z1K1: 'Z9', Z9K1: 'Z39' }, Z39K1: { Z1K1: 'Z6', Z6K1: 'Z112K1' } };
 			errors.push(
-				makeErrorInNormalForm(
-					error.array_element_not_well_formed,
-					[ `Duplicate Z11K1/language element in Z12/Multilingual text: '${languages[ i ]}'` ]
-				)
+				makeErrorInNormalForm( error.argument_value_error, [ argument, Z99 ] )
 			);
 		}
 
@@ -842,11 +839,9 @@ function BUILTIN_MULTILINGUAL_STRINGSET_VALIDATOR_( Z99 ) {
 	const seen = new Set();
 	for ( let i = 0; i < languages.length; ++i ) {
 		if ( seen.has( languages[ i ] ) ) {
+			const argument = { Z1K1: { Z1K1: 'Z9', Z9K1: 'Z39' }, Z39K1: { Z1K1: 'Z6', Z6K1: 'Z132K1' } };
 			errors.push(
-				makeErrorInNormalForm(
-					error.array_element_not_well_formed,
-					[ `Duplicate Z31K1/language element in Z32/Multilingual stringset: '${languages[ i ]}'` ]
-				)
+				makeErrorInNormalForm( error.argument_value_error, [ argument, Z99 ] )
 			);
 		}
 
@@ -940,9 +935,11 @@ function BUILTIN_GENERIC_MAP_TYPE_( keyType, valueType, invariants ) {
 		identity = identity.Z4K1;
 	}
 	if ( !allowedKeyTypes.includes( identity.Z9K1 ) ) {
+		const argument = { Z1K1: { Z1K1: 'Z9', Z9K1: 'Z39' }, Z39K1: { Z1K1: 'Z6', Z6K1: 'Z883K1' } };
+		const quotedValue = { Z1K1: { Z1K1: 'Z9', Z9K1: 'Z99' }, Z99K1: keyType.asJSON() };
 		const newError = makeErrorInNormalForm(
 			error.argument_value_error,
-			[ 'Z883K1', keyType ]
+			[ argument, quotedValue ]
 		);
 		return makeMappedResultEnvelope( null, newError );
 	}
