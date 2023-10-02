@@ -23,6 +23,7 @@ const {
 	kidFromGlobalKey,
 	makeMappedResultEnvelope,
 	setMetadataValue,
+	wrapInZ9,
 	wrapInKeyReference,
 	wrapInQuote,
 	makeTrue,
@@ -100,19 +101,6 @@ function Z3For( typeZ4, nameZ6, labelZ12 = undefined ) {
 }
 
 /**
- * Constructs a Z9 object for the given ZID.
- *
- * @param {string} typeZID A Zobject identifier
- * @return {Object} Constructed Z9 / Reference object (in JSON form, not ZWrapper)
- */
-function Z9For( typeZID ) {
-	return {
-		Z1K1: 'Z9',
-		Z9K1: typeZID
-	};
-}
-
-/**
  * Wraps English label in a Z12/Multilingual String object.
  *
  * @param {string} name The English label.
@@ -179,10 +167,10 @@ function BUILTIN_VALUE_BY_KEY_( Z39, Z1 ) {
 function BUILTIN_VALUES_BY_KEYS_( Z39s, Z1 ) {
 	const keyrefs = convertZListToItemArray( Z39s );
 	const pairType = {
-		Z1K1: Z9For( 'Z7' ),
-		Z7K1: Z9For( 'Z882' ),
-		Z882K1: Z9For( 'Z39' ),
-		Z882K2: Z9For( 'Z1' )
+		Z1K1: wrapInZ9( 'Z7' ),
+		Z7K1: wrapInZ9( 'Z882' ),
+		Z882K1: wrapInZ9( 'Z39' ),
+		Z882K2: wrapInZ9( 'Z1' )
 	};
 	const pairArray = [];
 	const missing = [];
@@ -216,10 +204,10 @@ function BUILTIN_VALUES_BY_KEYS_( Z39s, Z1 ) {
 	} else {
 		const pairList = convertArrayToKnownTypedList( pairArray, pairType );
 		const mapType = {
-			Z1K1: Z9For( 'Z7' ),
-			Z7K1: Z9For( 'Z883' ),
-			Z883K1: Z9For( 'Z39' ),
-			Z883K2: Z9For( 'Z1' )
+			Z1K1: wrapInZ9( 'Z7' ),
+			Z7K1: wrapInZ9( 'Z883' ),
+			Z883K1: wrapInZ9( 'Z39' ),
+			Z883K2: wrapInZ9( 'Z1' )
 		};
 		const goodResult = {
 			Z1K1: mapType,
@@ -237,10 +225,10 @@ function reifyRecursive( Z1 ) {
 		};
 	}
 	const pairType = {
-		Z1K1: Z9For( 'Z7' ),
-		Z7K1: Z9For( 'Z882' ),
-		Z882K1: Z9For( 'Z39' ),
-		Z882K2: Z9For( 'Z1' )
+		Z1K1: wrapInZ9( 'Z7' ),
+		Z7K1: wrapInZ9( 'Z882' ),
+		Z882K1: wrapInZ9( 'Z39' ),
+		Z882K2: wrapInZ9( 'Z1' )
 	};
 	const result = [];
 	for ( const key of Z1.keys() ) {
@@ -356,10 +344,10 @@ async function BUILTIN_GET_ENVELOPE_( QuotedZ7, invariants ) {
 		invariants,
 		/* implementationSelector= */ null );
 	const pairType = {
-		Z1K1: Z9For( 'Z7' ),
-		Z7K1: Z9For( 'Z882' ),
-		Z882K1: Z9For( 'Z1' ),
-		Z882K2: Z9For( 'Z1' )
+		Z1K1: wrapInZ9( 'Z7' ),
+		Z7K1: wrapInZ9( 'Z882' ),
+		Z882K1: wrapInZ9( 'Z1' ),
+		Z882K2: wrapInZ9( 'Z1' )
 	};
 	const pair = { Z1K1: pairType, K1: envelope.Z22K1, K2: envelope.Z22K2 };
 	return makeMappedResultEnvelope( pair, null );
@@ -960,8 +948,8 @@ function BUILTIN_GENERIC_MAP_TYPE_( keyType, valueType, invariants ) {
 		return makeMappedResultEnvelope( null, newError );
 	}
 	const itsMe = {
-		Z1K1: Z9For( 'Z7' ),
-		Z7K1: Z9For( 'Z883' ),
+		Z1K1: wrapInZ9( 'Z7' ),
+		Z7K1: wrapInZ9( 'Z883' ),
 		Z883K1: keyType,
 		Z883K2: valueType
 	};
@@ -993,15 +981,15 @@ async function BUILTIN_ERRORTYPE_TO_TYPE_( errorType, invariants ) {
 		/* doValidate= */ false );
 	const theKeys = resolutionEnvelope.Z22K1;
 	const itsMe = {
-		Z1K1: Z9For( 'Z7' ),
-		Z7K1: Z9For( 'Z885' ),
+		Z1K1: wrapInZ9( 'Z7' ),
+		Z7K1: wrapInZ9( 'Z885' ),
 		Z885K1: errorType
 	};
 	const theType = {
-		Z1K1: Z9For( 'Z4' ),
+		Z1K1: wrapInZ9( 'Z4' ),
 		Z4K1: itsMe,
 		Z4K2: theKeys,
-		Z4K3: Z9For( 'Z101' )
+		Z4K3: wrapInZ9( 'Z101' )
 	};
 	return makeMappedResultEnvelope( theType, null );
 }
