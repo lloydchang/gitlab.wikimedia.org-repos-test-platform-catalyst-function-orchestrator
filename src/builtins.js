@@ -198,9 +198,18 @@ function BUILTIN_VALUES_BY_KEYS_( Z39s, Z1 ) {
 		}
 	}
 	if ( missing.length > 0 ) {
-		const badResult = makeErrorInNormalForm(
-			error.error_in_evaluation,
-			[ 'Object did not contain key(s): ' + missing ] );
+		const quote = { Z1K1: { Z1K1: 'Z9', Z9K1: 'Z99' }, Z99K1: Z1.asJSON() };
+		const notFoundErrors = [];
+		for ( const key of missing ) {
+			const keyRef = { Z1K1: { Z1K1: 'Z9', Z9K1: 'Z39' }, Z39K1: { Z1K1: 'Z6', Z6K1: key } };
+			notFoundErrors.push( makeErrorInNormalForm( error.key_not_found, [ keyRef, quote ] ) );
+		}
+		let badResult;
+		if ( missing.length === 1 ) {
+			badResult = notFoundErrors[ 0 ];
+		} else {
+			badResult = ErrorFormatter.createZErrorList( notFoundErrors );
+		}
 		return makeMappedResultEnvelope( null, badResult );
 	} else {
 		const pairList = convertArrayToKnownTypedList( pairArray, pairType );
@@ -676,7 +685,7 @@ function BUILTIN_EMPTY_VALIDATOR_( Z1 ) {
  */
 function arrayValidator( list, key, identity ) {
 	const keys = convertZListToItemArray( list ).map( key );
-	const messages = [];
+	const errorInfo = [];
 
 	const seen = new Set();
 	for ( let i = 0; i < keys.length; ++i ) {
@@ -684,29 +693,34 @@ function arrayValidator( list, key, identity ) {
 		let key = originalKey;
 		if ( isGlobalKey( key ) ) {
 			if ( !originalKey.startsWith( identity ) ) {
-				messages.push( `Invalid key at index ${i}: string should start with ${identity}` );
+				errorInfo.push( { indexInt: i, key: originalKey } );
+				continue;
 			}
 			key = kidFromGlobalKey( key );
 		}
 		const expectedIndex = i + 1;
 		const actualIndex = Number( key.replace( 'K', '' ) );
 		if ( seen.has( originalKey ) ) {
-			messages.push( `Duplicated key at index ${i}: ${originalKey}` );
+			errorInfo.push( { indexInt: i, key: originalKey } );
+			continue;
 		} else {
 			seen.add( originalKey );
 		}
 
 		if ( actualIndex !== expectedIndex ) {
-			if ( i === 0 ) {
-				messages.push( `Invalid key at index ${i}: ${originalKey} (should be K1 or ${identity}K1)` );
-			} else {
-				messages.push( `Non-sequential key at index ${i}: ${originalKey}` );
-			}
+			errorInfo.push( { indexInt: i, key: originalKey } );
 		}
 	}
 
-	return messages.map(
-		( message ) => makeErrorInNormalForm( error.array_element_not_well_formed, [ message ] )
+	return errorInfo.map(
+		( info ) => {
+			const index = { Z1K1: 'Z6', Z6K1: info.indexInt.toString() };
+			const innerError = makeErrorInNormalForm( error.invalid_key, [ { Z1K1: 'Z6', Z6K1: info.key } ] );
+			return makeErrorInNormalForm(
+				error.array_element_not_well_formed,
+				[ index, innerError ]
+			);
+		}
 	);
 }
 
