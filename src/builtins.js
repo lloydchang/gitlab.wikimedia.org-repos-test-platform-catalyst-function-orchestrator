@@ -23,6 +23,7 @@ const {
 	kidFromGlobalKey,
 	makeMappedResultEnvelope,
 	setMetadataValue,
+	wrapInZ6,
 	wrapInZ9,
 	wrapInKeyReference,
 	wrapInQuote,
@@ -401,7 +402,7 @@ async function BUILTIN_LANGUAGE_CODE_TO_LANGUAGE_( Z6, invariants ) {
 	if ( !( languageCode in languages ) ) {
 		result = makeErrorInNormalForm(
 			error.language_code_not_found,
-			[ { Z1K1: 'Z6', Z6K1: languageCode } ]
+			[ wrapInZ6( languageCode ) ]
 		);
 		return makeMappedResultEnvelope( result );
 	}
@@ -432,7 +433,7 @@ function stringToCharsInternal( characterArray ) {
 	for ( const character of characterArray ) {
 		Z86Array.push( {
 			Z1K1: { Z1K1: 'Z9', Z9K1: 'Z86' },
-			Z86K1: { Z1K1: 'Z6', Z6K1: character }
+			Z86K1: wrapInZ6( character )
 		} );
 	}
 	return convertArrayToKnownTypedList( Z86Array, typeZ86 );
@@ -768,7 +769,7 @@ async function BUILTIN_FUNCTION_CALL_VALIDATOR_INTERNAL_(
 				makeErrorInNormalForm(
 					// Invalid key for function call
 					error.invalid_key,
-					[ { Z1K1: 'Z6', Z6K1: key } ]
+					[ wrapInZ6( key ) ]
 				)
 			);
 			continue;
@@ -882,8 +883,8 @@ function resolveListType( typeZ4 ) {
 		},
 		Z4K1: itsMe,
 		Z4K2: convertArrayToKnownTypedList( [
-			Z3For( typeZ4, { Z1K1: 'Z6', Z6K1: 'K1' }, Z12For( 'head' ) ),
-			Z3For( itsMe, { Z1K1: 'Z6', Z6K1: 'K2' }, Z12For( 'tail' ) )
+			Z3For( typeZ4, wrapInZ6( 'K1' ), Z12For( 'head' ) ),
+			Z3For( itsMe, wrapInZ6( 'K2' ), Z12For( 'tail' ) )
 		], typeZ3 ),
 		Z4K3: {
 			Z1K1: 'Z9',
@@ -918,8 +919,8 @@ function BUILTIN_GENERIC_PAIR_TYPE_( firstType, secondType ) {
 		},
 		Z4K1: itsMe,
 		Z4K2: convertArrayToKnownTypedList( [
-			Z3For( firstType, { Z1K1: 'Z6', Z6K1: 'K1' }, Z12For( 'first' ) ),
-			Z3For( secondType, { Z1K1: 'Z6', Z6K1: 'K2' }, Z12For( 'second' ) )
+			Z3For( firstType, wrapInZ6( 'K1' ), Z12For( 'first' ) ),
+			Z3For( secondType, wrapInZ6( 'K2' ), Z12For( 'second' ) )
 		], typeZ3 ),
 		Z4K3: {
 			Z1K1: 'Z9',
@@ -963,7 +964,7 @@ function BUILTIN_GENERIC_MAP_TYPE_( keyType, valueType, invariants ) {
 		},
 		Z4K1: itsMe,
 		Z4K2: convertArrayToKnownTypedList( [
-			Z3For( listType, { Z1K1: 'Z6', Z6K1: 'K1' }, Z12For( 'elements' ) )
+			Z3For( listType, wrapInZ6( 'K1' ), Z12For( 'elements' ) )
 		], typeZ3 ),
 		Z4K3: {
 			Z1K1: 'Z9',
