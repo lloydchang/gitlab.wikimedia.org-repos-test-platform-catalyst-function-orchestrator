@@ -152,10 +152,10 @@ function BUILTIN_VALUES_BY_KEYS_( ZKeyReferences, ZObject ) {
 		}
 	}
 	if ( missing.length > 0 ) {
-		const quote = { Z1K1: { Z1K1: 'Z9', Z9K1: 'Z99' }, Z99K1: Z1.asJSON() };
+		const quote = wrapInQuote( ZObject.asJSON() );
 		const notFoundErrors = [];
 		for ( const key of missing ) {
-			const keyRef = { Z1K1: { Z1K1: 'Z9', Z9K1: 'Z39' }, Z39K1: { Z1K1: 'Z6', Z6K1: key } };
+			const keyRef = wrapInKeyReference( key );
 			notFoundErrors.push( makeErrorInNormalForm( error.key_not_found, [ keyRef, quote ] ) );
 		}
 		let badResult;
@@ -642,8 +642,8 @@ function arrayValidator( list, key, identity ) {
 
 	return errorInfo.map(
 		( info ) => {
-			const index = { Z1K1: 'Z6', Z6K1: info.indexInt.toString() };
-			const innerError = makeErrorInNormalForm( error.invalid_key, [ { Z1K1: 'Z6', Z6K1: info.key } ] );
+			const index = wrapInZ6( info.indexInt.toString() );
+			const innerError = makeErrorInNormalForm( error.invalid_key, [ wrapInZ6( info.key ) ] );
 			return makeErrorInNormalForm(
 				error.array_element_not_well_formed,
 				[ index, innerError ]
