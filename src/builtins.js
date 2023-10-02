@@ -50,11 +50,11 @@ const fs = require( 'fs' );
 /**
  * Returns true if the input is equivalent to the builtin true value.
  *
- * @param {Object} Z40 A Z40
- * @return {boolean} whether Z40 corresponds to Z41 (true) or not
+ * @param {Object} ZBoolean A Z40/Boolean
+ * @return {boolean} Whether the input corresponds to Z41 (true) or not
  */
-function isTrue( Z40 ) {
-	return Z40.Z40K1.Z9K1 === makeTrue().Z40K1.Z9K1;
+function isTrue( ZBoolean ) {
+	return ZBoolean.Z40K1.Z9K1 === makeTrue().Z40K1.Z9K1;
 }
 
 /**
@@ -113,21 +113,23 @@ function BUILTIN_IF_( antecedent, trueConsequent, falseConsequent ) {
 	return makeMappedResultEnvelope( result, null );
 }
 
-function BUILTIN_VALUE_BY_KEY_( Z39, Z1 ) {
+function BUILTIN_VALUE_BY_KEY_( ZKeyReference, ZObject ) {
 	// TODO (T296667): Add test for error case.
 	let goodResult = null, badResult = null;
-	const key = Z39.Z39K1.Z6K1;
-	if ( Z1[ key ] === undefined ) {
-		const quotedValue = wrapInQuote( Z1.asJSON() );
-		badResult = makeErrorInNormalForm( error.key_not_found, [ Z39.asJSON(), quotedValue ] );
+	const key = ZKeyReference.Z39K1.Z6K1;
+	if ( ZObject[ key ] === undefined ) {
+		badResult = makeErrorInNormalForm(
+			error.key_not_found,
+			[ ZKeyReference.asJSON(), wrapInQuote( ZObject.asJSON() ) ]
+		);
 	} else {
-		goodResult = Z1[ key ];
+		goodResult = ZObject[ key ];
 	}
 	return makeMappedResultEnvelope( goodResult, badResult );
 }
 
-function BUILTIN_VALUES_BY_KEYS_( Z39s, Z1 ) {
-	const keyrefs = convertZListToItemArray( Z39s );
+function BUILTIN_VALUES_BY_KEYS_( ZKeyReferences, ZObject ) {
+	const keyrefs = convertZListToItemArray( ZKeyReferences );
 	const pairType = {
 		Z1K1: wrapInZ9( 'Z7' ),
 		Z7K1: wrapInZ9( 'Z882' ),
@@ -138,7 +140,7 @@ function BUILTIN_VALUES_BY_KEYS_( Z39s, Z1 ) {
 	const missing = [];
 	for ( const keyref of keyrefs ) {
 		const key = keyref.Z39K1.Z6K1;
-		const value = Z1[ key ];
+		const value = ZObject[ key ];
 		if ( value === undefined ) {
 			missing.push( key );
 		} else {
@@ -179,9 +181,9 @@ function BUILTIN_VALUES_BY_KEYS_( Z39s, Z1 ) {
 	}
 }
 
-function reifyRecursive( Z1 ) {
-	if ( isString( Z1 ) ) {
-		return wrapInZ6( Z1 );
+function reifyRecursive( targetZObject ) {
+	if ( isString( targetZObject ) ) {
+		return wrapInZ6( targetZObject );
 	}
 	const pairType = {
 		Z1K1: wrapInZ9( 'Z7' ),
@@ -190,8 +192,8 @@ function reifyRecursive( Z1 ) {
 		Z882K2: wrapInZ9( 'Z1' )
 	};
 	const result = [];
-	for ( const key of Z1.keys() ) {
-		const value = reifyRecursive( Z1.getName( key ) );
+	for ( const key of targetZObject.keys() ) {
+		const value = reifyRecursive( targetZObject.getName( key ) );
 		result.push( {
 			Z1K1: pairType,
 			K1: wrapInKeyReference( key ),
@@ -201,8 +203,8 @@ function reifyRecursive( Z1 ) {
 	return convertArrayToKnownTypedList( result, pairType );
 }
 
-function BUILTIN_REIFY_( Z1 ) {
-	return makeMappedResultEnvelope( reifyRecursive( Z1 ), null );
+function BUILTIN_REIFY_( targetZObject ) {
+	return makeMappedResultEnvelope( reifyRecursive( targetZObject ), null );
 }
 
 function abstractRecursive( ZList ) {
@@ -212,8 +214,8 @@ function abstractRecursive( ZList ) {
 	const result = {};
 	const arrayOfPairs = convertZListToItemArray( ZList );
 	for ( const pair of arrayOfPairs ) {
-		const Z39 = pair.K1;
-		result[ Z39.Z39K1.Z6K1 ] = abstractRecursive( pair.K2 );
+		const ZKeyReference = pair.K1;
+		result[ ZKeyReference.Z39K1.Z6K1 ] = abstractRecursive( pair.K2 );
 	}
 	return result;
 }
@@ -224,7 +226,7 @@ function BUILTIN_ABSTRACT_( ZList ) {
 	return makeMappedResultEnvelope( abstractRecursive( ZList ), null );
 }
 
-function BUILTIN_CONS_( Z1, list ) {
+function BUILTIN_CONS_( ZObject, list ) {
 	let itemType = wrapInZ9( 'Z1' );
 
 	// if validates as type, type is expanded, itemType is at list.Z1K1.Z4K1.Z881K1
@@ -237,7 +239,7 @@ function BUILTIN_CONS_( Z1, list ) {
 		itemType = list.Z1K1.Z881K1;
 	}
 
-	const typedList = convertArrayToKnownTypedList( [ Z1 ], itemType );
+	const typedList = convertArrayToKnownTypedList( [ ZObject ], itemType );
 	typedList.K2 = list;
 
 	return makeMappedResultEnvelope( typedList, null );
@@ -279,12 +281,12 @@ function BUILTIN_EMPTY_( list ) {
 	return makeMappedResultEnvelope( result, null );
 }
 
-function BUILTIN_FIRST_( Z882 ) {
-	return makeMappedResultEnvelope( Z882.K1, null );
+function BUILTIN_FIRST_( ZTypedPair ) {
+	return makeMappedResultEnvelope( ZTypedPair.K1, null );
 }
 
-function BUILTIN_SECOND_( Z882 ) {
-	return makeMappedResultEnvelope( Z882.K2, null );
+function BUILTIN_SECOND_( ZTypedPair ) {
+	return makeMappedResultEnvelope( ZTypedPair.K2, null );
 }
 
 async function BUILTIN_GET_ENVELOPE_( QuotedZ7, invariants ) {
@@ -329,9 +331,9 @@ async function BUILTIN_FETCH_PERSISTENT_ZOBJECT_( quotedZ9, invariants ) {
 	return envelope.asJSON();
 }
 
-function BUILTIN_EQUALS_BOOLEAN_( Z40_1, Z40_2 ) {
+function BUILTIN_EQUALS_BOOLEAN_( firstBoolean, secondBoolean ) {
 	return makeMappedResultEnvelope(
-		makeBoolean( ( Z40_1.Z40K1.Z9K1 === Z40_2.Z40K1.Z9K1 ) ),
+		makeBoolean( ( firstBoolean.Z40K1.Z9K1 === secondBoolean.Z40K1.Z9K1 ) ),
 		null
 	);
 }
@@ -342,9 +344,9 @@ function getLanguageMap() {
 	return JSON.parse( fs.readFileSync( path, { encoding: 'utf8' } ) );
 }
 
-async function BUILTIN_LANGUAGE_CODE_TO_LANGUAGE_( Z6, invariants ) {
+async function BUILTIN_LANGUAGE_CODE_TO_LANGUAGE_( ZString, invariants ) {
 	const languages = getLanguageMap();
-	const languageCode = Z6.Z6K1;
+	const languageCode = ZString.Z6K1;
 
 	let result = null;
 
@@ -366,9 +368,9 @@ async function BUILTIN_LANGUAGE_CODE_TO_LANGUAGE_( Z6, invariants ) {
 		/* doValidate= */ false );
 }
 
-function BUILTIN_EQUALS_STRING_( Z6_1, Z6_2 ) {
+function BUILTIN_EQUALS_STRING_( firstZString, secondZString ) {
 	return makeMappedResultEnvelope(
-		makeBoolean( ( Z6_1.Z6K1 === Z6_2.Z6K1 ) ),
+		makeBoolean( ( firstZString.Z6K1 === secondZString.Z6K1 ) ),
 		null
 	);
 }
@@ -385,17 +387,18 @@ function stringToCharsInternal( characterArray ) {
 	return convertArrayToKnownTypedList( Z86Array, typeZ86 );
 }
 
-function BUILTIN_STRING_TO_CHARS_( Z6 ) {
+function BUILTIN_STRING_TO_CHARS_( ZString ) {
 	return makeMappedResultEnvelope(
-		stringToCharsInternal( Array.from( Z6.Z6K1 ) ),
-		null );
+		stringToCharsInternal( Array.from( ZString.Z6K1 ) ),
+		null
+	);
 }
 
 function charsToStringInternal( list ) {
-	const Z86Array = convertZListToItemArray( list );
+	const ZCodePoints = convertZListToItemArray( list );
 	const result = [];
-	for ( const Z86 of Z86Array ) {
-		result.push( Z86.Z6K1 || Z86.Z86K1.Z6K1 );
+	for ( const ZCodePoint of ZCodePoints ) {
+		result.push( ZCodePoint.Z6K1 || ZCodePoint.Z86K1.Z6K1 );
 	}
 	return result;
 }
@@ -412,13 +415,13 @@ async function applyFunctionToList( someFunction, itemArray, invariants ) {
 	const { execute } = require( './execute.js' );
 	const promises = [];
 	for ( const item of itemArray ) {
-		const Z7 = {
+		const ZFunctionCall = {
 			Z1K1: wrapInZ9( 'Z7' ),
 			Z7K1: someFunction,
 			K1: item
 		};
-		const wrappedZ7 = ZWrapper.create( Z7, item.getScope() );
-		promises.push( execute( wrappedZ7, invariants ) );
+		const wrappedZFunctionCall = ZWrapper.create( ZFunctionCall, item.getScope() );
+		promises.push( execute( wrappedZFunctionCall, invariants ) );
 	}
 	return await Promise.all( promises );
 }
@@ -469,14 +472,14 @@ async function BUILTIN_REDUCE_FUNCTION_( someFunction, someList, someObject, inv
 	const itemArray = convertZListToItemArray( someList );
 	let resultSoFar = someObject;
 	for ( const otherParameter of itemArray ) {
-		const Z7 = {
+		const ZFunctionCall = {
 			Z1K1: wrapInZ9( 'Z7' ),
 			Z7K1: someFunction,
 			K1: resultSoFar,
 			K2: otherParameter
 		};
-		const wrappedZ7 = ZWrapper.create( Z7, resultSoFar.getScope() );
-		const resultEnvelope = await execute( wrappedZ7, invariants );
+		const wrappedZFunctionCall = ZWrapper.create( ZFunctionCall, resultSoFar.getScope() );
+		const resultEnvelope = await execute( wrappedZFunctionCall, invariants );
 		if ( responseEnvelopeContainsError( resultSoFar ) ) {
 			return resultSoFar;
 		}
@@ -491,9 +494,9 @@ function BUILTIN_TRIGGER_METADATA_( keyZ6, valueZ1 ) {
 	return response;
 }
 
-function BUILTIN_SAME_( Z86_1, Z86_2 ) {
+function BUILTIN_SAME_( firstZCodePoint, secondZCodePoint ) {
 	let result;
-	if ( Z86_1.Z86K1.Z6K1 === Z86_2.Z86K1.Z6K1 ) {
+	if ( firstZCodePoint.Z86K1.Z6K1 === secondZCodePoint.Z86K1.Z6K1 ) {
 		result = makeTrue();
 	} else {
 		result = makeFalse();
@@ -501,14 +504,14 @@ function BUILTIN_SAME_( Z86_1, Z86_2 ) {
 	return makeMappedResultEnvelope( result, null );
 }
 
-async function BUILTIN_EQUALS_LIST_( list1, list2, Z8, invariants ) {
+async function BUILTIN_EQUALS_LIST_( list1, list2, ZFunction, invariants ) {
 	const { execute } = require( './execute.js' );
 	while ( !isEmptyZList( list1 ) && !isEmptyZList( list2 ) ) {
 		const headEqualityZ22 = await execute(
 			ZWrapper.create(
 				{
 					Z1K1: wrapInZ9( 'Z7' ),
-					Z7K1: Z8,
+					Z7K1: ZFunction,
 					K1: getHead( list1 ),
 					K2: getHead( list2 )
 				},
@@ -521,7 +524,7 @@ async function BUILTIN_EQUALS_LIST_( list1, list2, Z8, invariants ) {
 		} else if ( !validatesAsBoolean( headEqualityZ22.Z22K1.asJSON() ).isValid() ) {
 			// Provided equality function did not return Boolean
 			const argument = wrapInKeyReference( 'Z889K3' );
-			const quotedValue = wrapInQuote( Z8.asJSON() );
+			const quotedValue = wrapInQuote( ZFunction.asJSON() );
 			return makeMappedResultEnvelope(
 				null,
 				makeErrorInNormalForm( error.argument_value_error, [ argument, quotedValue ] )
@@ -537,13 +540,13 @@ async function BUILTIN_EQUALS_LIST_( list1, list2, Z8, invariants ) {
 	);
 }
 
-function BUILTIN_UNQUOTE_( Z99 ) {
-	return unquoteVeryCarefully( Z99 );
+function BUILTIN_UNQUOTE_( ZQuote ) {
+	return unquoteVeryCarefully( ZQuote );
 }
 
-function makeValidatorResultEnvelope( Z1, errors ) {
+function makeValidatorResultEnvelope( ZObject, errors ) {
 	if ( errors.length === 0 ) {
-		return makeMappedResultEnvelope( Z1.asJSON(), null );
+		return makeMappedResultEnvelope( ZObject.asJSON(), null );
 	} else if ( errors.length === 1 ) {
 		return makeMappedResultEnvelope( null, errors[ 0 ] );
 	} else {
@@ -551,10 +554,10 @@ function makeValidatorResultEnvelope( Z1, errors ) {
 	}
 }
 
-async function resolveAllZ4Keys_( Z4, invariants ) {
+async function resolveAllZ4Keys_( ZType, invariants ) {
 	const resolvedKeys = new Set();
 	const typesToResolve = [];
-	typesToResolve.push( Z4 );
+	typesToResolve.push( ZType );
 	while ( typesToResolve.length > 0 ) {
 		const toResolve = typesToResolve.pop( 0 );
 		await traverseZList( toResolve.Z4K2, async function ( Z3Tail ) {
@@ -572,18 +575,18 @@ async function resolveAllZ4Keys_( Z4, invariants ) {
 
 async function BUILTIN_SCHEMA_VALIDATOR_( quotedObject, quotedType, invariants ) {
 	// TODO (T290698): Use this instead of BUILTIN_EMPTY_VALIDATOR_.
-	const Z1 = unquoteBrashly( quotedObject );
-	const Z4 = ( await ( unquoteBrashly( quotedType ).resolve(
+	const ZObject = unquoteBrashly( quotedObject );
+	const ZType = ( await ( unquoteBrashly( quotedType ).resolve(
 		invariants, /* originalObject= */null, /* ignoreList= */null,
 		/* resolveInternals= */ false, /* doValidate= */ false ) ) ).Z22K1;
 
 	// Ensure all internal type references are resolved.
 	// TODO (T297904): Also need to resolve generic types.
-	await resolveAllZ4Keys_( Z4, invariants );
-	const theSchema = createSchema( { Z1K1: Z4.asJSONEphemeral() } );
+	await resolveAllZ4Keys_( ZType, invariants );
+	const theSchema = createSchema( { Z1K1: ZType.asJSONEphemeral() } );
 
 	// TODO (T294289): Return validationStatus Z5s as Z22K2.
-	const theStatus = theSchema.validateStatus( Z1.asJSON() );
+	const theStatus = theSchema.validateStatus( ZObject.asJSON() );
 	let errors;
 	if ( theStatus.isValid() ) {
 		errors = [];
@@ -591,11 +594,11 @@ async function BUILTIN_SCHEMA_VALIDATOR_( quotedObject, quotedType, invariants )
 		errors = [ theStatus.getZ5() ];
 	}
 
-	return makeValidatorResultEnvelope( Z1, errors );
+	return makeValidatorResultEnvelope( ZObject, errors );
 }
 
-function BUILTIN_EMPTY_VALIDATOR_( Z1 ) {
-	return makeMappedResultEnvelope( Z1, null );
+function BUILTIN_EMPTY_VALIDATOR_( targetZObject ) {
+	return makeMappedResultEnvelope( targetZObject, null );
 }
 
 /**
@@ -649,33 +652,32 @@ function arrayValidator( list, key, identity ) {
 	);
 }
 
-function BUILTIN_FUNCTION_VALIDATOR_( Z99 ) {
-	const Z1 = unquoteBrashly( Z99 );
+function BUILTIN_FUNCTION_VALIDATOR_( ZQuote ) {
+	const ZObject = unquoteBrashly( ZQuote );
 	const errors = arrayValidator(
-		Z1.Z8K1,
+		ZObject.Z8K1,
 		( x ) => x.Z17K2.Z6K1,
-		Z1.Z8K5.Z9K1
+		ZObject.Z8K5.Z9K1
 	);
 
-	return makeValidatorResultEnvelope( Z99, errors );
+	return makeValidatorResultEnvelope( ZQuote, errors );
 }
 
-function BUILTIN_Z4_TYPE_VALIDATOR_( Z99 ) {
-	const Z1 = unquoteBrashly( Z99 );
+function BUILTIN_Z4_TYPE_VALIDATOR_( ZQuote ) {
+	const ZObject = unquoteBrashly( ZQuote );
 	const errors = arrayValidator(
-		Z1.Z4K2,
+		ZObject.Z4K2,
 		( x ) => x.Z3K2.Z6K1,
-		Z1.Z4K1.Z9K1
+		ZObject.Z4K1.Z9K1
 	);
 
-	return makeValidatorResultEnvelope( Z99, errors );
+	return makeValidatorResultEnvelope( ZQuote, errors );
 }
 
-async function BUILTIN_FUNCTION_CALL_VALIDATOR_INTERNAL_(
-	Z99, errors, invariants ) {
-	const Z1 = unquoteBrashly( Z99 );
+async function BUILTIN_FUNCTION_CALL_VALIDATOR_INTERNAL_( ZQuote, errors, invariants ) {
+	const ZObject = unquoteBrashly( ZQuote );
 	const { getArgumentStates } = require( './execute.js' );
-	const argumentStates = await getArgumentStates( Z1, invariants );
+	const argumentStates = await getArgumentStates( ZObject, invariants );
 	const dictDict = {};
 	for ( const argumentState of argumentStates ) {
 		if ( argumentState.state === 'ERROR' ) {
@@ -693,7 +695,7 @@ async function BUILTIN_FUNCTION_CALL_VALIDATOR_INTERNAL_(
 
 	// TODO (T296668): Also check declared arguments that are absent from the Z7.
 	// TODO (T296668): Also check local keys.
-	for ( const key of Z1.keys() ) {
+	for ( const key of ZObject.keys() ) {
 		if ( keysToSkip.has( key ) ) {
 			continue;
 		}
@@ -708,7 +710,7 @@ async function BUILTIN_FUNCTION_CALL_VALIDATOR_INTERNAL_(
 			);
 			continue;
 		}
-		let type = Z1[ key ].Z1K1.Z9K1 || Z1[ key ].Z1K1;
+		let type = ZObject[ key ].Z1K1.Z9K1 || ZObject[ key ].Z1K1;
 		if ( type instanceof ZWrapper ) {
 			type = type.asJSON();
 		}
@@ -732,26 +734,26 @@ async function BUILTIN_FUNCTION_CALL_VALIDATOR_INTERNAL_(
 			errors.push(
 				makeErrorInNormalForm(
 					error.argument_type_mismatch,
-					[ declaredType, type, Z1[ key ].asJSON() ]
+					[ declaredType, type, ZObject[ key ].asJSON() ]
 				)
 			);
 		}
 	}
 }
 
-async function BUILTIN_FUNCTION_CALL_VALIDATOR_( Z99, invariants ) {
+async function BUILTIN_FUNCTION_CALL_VALIDATOR_( ZQuote, invariants ) {
 	const errors = [];
-	await BUILTIN_FUNCTION_CALL_VALIDATOR_INTERNAL_( Z99, errors, invariants );
+	await BUILTIN_FUNCTION_CALL_VALIDATOR_INTERNAL_( ZQuote, errors, invariants );
 
-	return makeValidatorResultEnvelope( Z99, errors );
+	return makeValidatorResultEnvelope( ZQuote, errors );
 }
 
-async function BUILTIN_MULTILINGUAL_TEXT_VALIDATOR_( Z99, invariants ) {
-	const Z1 = unquoteBrashly( Z99 );
+async function BUILTIN_MULTILINGUAL_TEXT_VALIDATOR_( ZQuote, invariants ) {
+	const ZObject = unquoteBrashly( ZQuote );
 	const errors = [];
-	const Z11s = convertZListToItemArray( Z1.Z12K1 );
-	const languages = await Promise.all( Z11s.map( async ( Z11 ) =>
-		( await Z11.resolveKey( [ 'Z11K1', 'Z60K1', 'Z6K1' ], invariants ) ).Z22K1.Z6K1
+	const ZMonolingualStrings = convertZListToItemArray( ZObject.Z12K1 );
+	const languages = await Promise.all( ZMonolingualStrings.map( async ( ZMonolingualString ) =>
+		( await ZMonolingualString.resolveKey( [ 'Z11K1', 'Z60K1', 'Z6K1' ], invariants ) ).Z22K1.Z6K1
 	) );
 
 	const seen = new Set();
@@ -759,39 +761,41 @@ async function BUILTIN_MULTILINGUAL_TEXT_VALIDATOR_( Z99, invariants ) {
 		if ( seen.has( languages[ i ] ) ) {
 			const argument = wrapInKeyReference( 'Z112K1' );
 			errors.push(
-				makeErrorInNormalForm( error.argument_value_error, [ argument, Z99 ] )
+				makeErrorInNormalForm( error.argument_value_error, [ argument, ZQuote ] )
 			);
 		}
 
 		seen.add( languages[ i ] );
 	}
 
-	return makeValidatorResultEnvelope( Z99, errors );
+	return makeValidatorResultEnvelope( ZQuote, errors );
 }
 
-function BUILTIN_MULTILINGUAL_STRINGSET_VALIDATOR_( Z99 ) {
-	const Z1 = unquoteBrashly( Z99 );
+function BUILTIN_MULTILINGUAL_STRINGSET_VALIDATOR_( ZQuote ) {
+	const ZObject = unquoteBrashly( ZQuote );
 	const errors = [];
-	const Z31s = convertZListToItemArray( Z1.Z32K1 );
-	const languages = Z31s.map( ( Z31 ) => Z31.Z31K1.Z60K1.Z6K1 );
+	const ZMonolingualStringSets = convertZListToItemArray( ZObject.Z32K1 );
+	const languages = ZMonolingualStringSets.map(
+		( ZMonolingualStringSet ) => ZMonolingualStringSet.Z31K1.Z60K1.Z6K1
+	);
 
 	const seen = new Set();
 	for ( let i = 0; i < languages.length; ++i ) {
 		if ( seen.has( languages[ i ] ) ) {
 			const argument = wrapInKeyReference( 'Z132K1' );
 			errors.push(
-				makeErrorInNormalForm( error.argument_value_error, [ argument, Z99 ] )
+				makeErrorInNormalForm( error.argument_value_error, [ argument, ZQuote ] )
 			);
 		}
 
 		seen.add( languages[ i ] );
 	}
 
-	return makeValidatorResultEnvelope( Z99, errors );
+	return makeValidatorResultEnvelope( ZQuote, errors );
 }
 
-function BUILTIN_ERROR_TYPE_VALIDATOR_( Z99 ) {
-	return makeValidatorResultEnvelope( Z99, [] );
+function BUILTIN_ERROR_TYPE_VALIDATOR_( ZQuote ) {
+	return makeValidatorResultEnvelope( ZQuote, [] );
 }
 
 function resolveListType( typeZ4 ) {
@@ -803,7 +807,7 @@ function resolveListType( typeZ4 ) {
 		Z7K1: wrapInZ9( 'Z881' ),
 		Z881K1: typeZ4
 	};
-	const Z4 = {
+	const ZType = {
 		Z1K1: wrapInZ9( 'Z4' ),
 		Z4K1: itsMe,
 		Z4K2: convertArrayToKnownTypedList(
@@ -815,7 +819,7 @@ function resolveListType( typeZ4 ) {
 		),
 		Z4K3: wrapInZ9( 'Z831' )
 	};
-	return makeMappedResultEnvelope( Z4, null );
+	return makeMappedResultEnvelope( ZType, null );
 }
 
 function BUILTIN_GENERIC_LIST_TYPE_( typeZ4 ) {
@@ -829,7 +833,7 @@ function BUILTIN_GENERIC_PAIR_TYPE_( firstType, secondType ) {
 		Z882K1: firstType,
 		Z882K2: secondType
 	};
-	const Z4 = {
+	const ZType = {
 		Z1K1: wrapInZ9( 'Z4' ),
 		Z4K1: itsMe,
 		Z4K2: convertArrayToKnownTypedList( [
@@ -838,7 +842,7 @@ function BUILTIN_GENERIC_PAIR_TYPE_( firstType, secondType ) {
 		], wrapInZ9( 'Z3' ) ),
 		Z4K3: wrapInZ9( 'Z831' )
 	};
-	return makeMappedResultEnvelope( Z4, null );
+	return makeMappedResultEnvelope( ZType, null );
 }
 
 function BUILTIN_GENERIC_MAP_TYPE_( keyType, valueType, invariants ) {
@@ -867,7 +871,7 @@ function BUILTIN_GENERIC_MAP_TYPE_( keyType, valueType, invariants ) {
 	};
 	const pairType = BUILTIN_GENERIC_PAIR_TYPE_( keyType, valueType ).Z22K1;
 	const listType = BUILTIN_GENERIC_LIST_TYPE_( pairType ).Z22K1;
-	const Z4 = {
+	const ZType = {
 		Z1K1: wrapInZ9( 'Z4' ),
 		Z4K1: itsMe,
 		Z4K2: convertArrayToKnownTypedList(
@@ -876,7 +880,7 @@ function BUILTIN_GENERIC_MAP_TYPE_( keyType, valueType, invariants ) {
 		),
 		Z4K3: wrapInZ9( 'Z831' )
 	};
-	return makeMappedResultEnvelope( Z4, null );
+	return makeMappedResultEnvelope( ZType, null );
 }
 
 async function BUILTIN_ERRORTYPE_TO_TYPE_( errorType, invariants ) {
