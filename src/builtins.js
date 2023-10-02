@@ -66,38 +66,11 @@ function isTrue( Z40 ) {
  * @return {Object} Constructed Z3 / Key object (in JSON form, not ZWrapper)
  */
 function Z3For( typeZ4, nameZ6, labelZ12 = undefined ) {
-	if ( labelZ12 === undefined ) {
-		labelZ12 = {
-			Z1K1: {
-				Z1K1: 'Z9',
-				Z9K1: 'Z12'
-			},
-			Z12K1: {
-				Z1K1: {
-					Z1K1: {
-						Z1K1: 'Z9',
-						Z9K1: 'Z7'
-					},
-					Z7K1: {
-						Z1K1: 'Z9',
-						Z9K1: 'Z881'
-					},
-					Z881K1: {
-						Z1K1: 'Z9',
-						Z9K1: 'Z11'
-					}
-				}
-			}
-		};
-	}
 	return {
-		Z1K1: {
-			Z1K1: 'Z9',
-			Z9K1: 'Z3'
-		},
+		Z1K1: wrapInZ9( 'Z3' ),
 		Z3K1: typeZ4,
 		Z3K2: nameZ6,
-		Z3K3: labelZ12
+		Z3K3: labelZ12 === undefined ? Z12For( labelZ12 ) : labelZ12
 	};
 }
 
@@ -109,28 +82,16 @@ function Z3For( typeZ4, nameZ6, labelZ12 = undefined ) {
  * wrapping the label (in JSON form, not ZWrapper)
  */
 function Z12For( name ) {
-	const typeZ11 = { Z1K1: 'Z9', Z9K1: 'Z11' };
 	return {
-		Z1K1: {
-			Z1K1: 'Z9',
-			Z9K1: 'Z12'
-		},
-		Z12K1: convertArrayToKnownTypedList( [
-			{
-				Z1K1: {
-					Z1K1: 'Z9',
-					Z9K1: 'Z11'
-				},
-				Z11K1: {
-					Z1K1: 'Z9',
-					Z9K1: 'Z1002'
-				},
-				Z11K2: {
-					Z1K1: 'Z6',
-					Z6K1: name
-				}
-			}
-		], typeZ11 )
+		Z1K1: wrapInZ9( 'Z12' ),
+		Z12K1: convertArrayToKnownTypedList(
+			[ {
+				Z1K1: wrapInZ9( 'Z11' ),
+				Z11K1: wrapInZ9( 'Z1002' ),
+				Z11K2: wrapInZ6( name )
+			} ],
+			wrapInZ9( 'Z11' )
+		)
 	};
 }
 
@@ -220,10 +181,7 @@ function BUILTIN_VALUES_BY_KEYS_( Z39s, Z1 ) {
 
 function reifyRecursive( Z1 ) {
 	if ( isString( Z1 ) ) {
-		return {
-			Z1K1: 'Z6',
-			Z6K1: Z1
-		};
+		return wrapInZ6( Z1 );
 	}
 	const pairType = {
 		Z1K1: wrapInZ9( 'Z7' ),
@@ -236,16 +194,7 @@ function reifyRecursive( Z1 ) {
 		const value = reifyRecursive( Z1.getName( key ) );
 		result.push( {
 			Z1K1: pairType,
-			K1: {
-				Z1K1: {
-					Z1K1: 'Z9',
-					Z9K1: 'Z39'
-				},
-				Z39K1: {
-					Z1K1: 'Z6',
-					Z6K1: key
-				}
-			},
+			K1: wrapInKeyReference( key ),
 			K2: value
 		} );
 	}
@@ -276,7 +225,7 @@ function BUILTIN_ABSTRACT_( ZList ) {
 }
 
 function BUILTIN_CONS_( Z1, list ) {
-	let itemType = { Z1K1: 'Z9', Z9K1: 'Z1' };
+	let itemType = wrapInZ9( 'Z1' );
 
 	// if validates as type, type is expanded, itemType is at list.Z1K1.Z4K1.Z881K1
 	if ( validatesAsType( list.Z1K1.asJSON() ).isValid() && ( list.Z1K1.Z4K1.Z7K1.Z9K1 === 'Z881' ) ) {
@@ -407,10 +356,7 @@ async function BUILTIN_LANGUAGE_CODE_TO_LANGUAGE_( Z6, invariants ) {
 		return makeMappedResultEnvelope( result );
 	}
 	const zid = languages[ languageCode ];
-	result = {
-		Z1K1: 'Z9',
-		Z9K1: zid
-	};
+	result = wrapInZ9( zid );
 
 	const wrappedResult = ZWrapper.create( result, new EmptyFrame() );
 	return await wrappedResult.resolve(
@@ -429,10 +375,10 @@ function BUILTIN_EQUALS_STRING_( Z6_1, Z6_2 ) {
 
 function stringToCharsInternal( characterArray ) {
 	const Z86Array = [];
-	const typeZ86 = { Z1K1: 'Z9', Z9K1: 'Z86' };
+	const typeZ86 = wrapInZ9( 'Z86' );
 	for ( const character of characterArray ) {
 		Z86Array.push( {
-			Z1K1: { Z1K1: 'Z9', Z9K1: 'Z86' },
+			Z1K1: wrapInZ9( 'Z86' ),
 			Z86K1: wrapInZ6( character )
 		} );
 	}
@@ -457,10 +403,7 @@ function charsToStringInternal( list ) {
 function BUILTIN_CHARS_TO_STRING_( list ) {
 	// TODO (T294482): Validate input is a List(Z86).
 	return makeMappedResultEnvelope(
-		{
-			Z1K1: 'Z6',
-			Z6K1: charsToStringInternal( list ).join( '' )
-		},
+		wrapInZ6( charsToStringInternal( list ).join( '' ) ),
 		null
 	);
 }
@@ -470,10 +413,7 @@ async function applyFunctionToList( someFunction, itemArray, invariants ) {
 	const promises = [];
 	for ( const item of itemArray ) {
 		const Z7 = {
-			Z1K1: {
-				Z1K1: 'Z9',
-				Z9K1: 'Z7'
-			},
+			Z1K1: wrapInZ9( 'Z7' ),
 			Z7K1: someFunction,
 			K1: item
 		};
@@ -505,10 +445,7 @@ async function BUILTIN_FILTER_FUNCTION_( someFunction, someList, invariants ) {
 		}
 	}
 	// TODO (T338407): Create a list of the same type as the input.
-	const resultList = convertArrayToKnownTypedList( goodResults, {
-		Z1K1: 'Z9',
-		Z9K1: 'Z1'
-	} );
+	const resultList = convertArrayToKnownTypedList( goodResults, wrapInZ9( 'Z1' ) );
 	return makeMappedResultEnvelope( resultList );
 }
 
@@ -523,10 +460,7 @@ async function BUILTIN_MAP_FUNCTION_( someFunction, someList, invariants ) {
 		goodResults.push( result.Z22K1 );
 	}
 	// TODO (T338407): Constrain list's type by return type of someFunction.
-	const resultList = convertArrayToKnownTypedList( goodResults, {
-		Z1K1: 'Z9',
-		Z9K1: 'Z1'
-	} );
+	const resultList = convertArrayToKnownTypedList( goodResults, wrapInZ9( 'Z1' ) );
 	return makeMappedResultEnvelope( resultList );
 }
 
@@ -536,10 +470,7 @@ async function BUILTIN_REDUCE_FUNCTION_( someFunction, someList, someObject, inv
 	let resultSoFar = someObject;
 	for ( const otherParameter of itemArray ) {
 		const Z7 = {
-			Z1K1: {
-				Z1K1: 'Z9',
-				Z9K1: 'Z7'
-			},
+			Z1K1: wrapInZ9( 'Z7' ),
 			Z7K1: someFunction,
 			K1: resultSoFar,
 			K2: otherParameter
@@ -573,15 +504,18 @@ function BUILTIN_SAME_( Z86_1, Z86_2 ) {
 async function BUILTIN_EQUALS_LIST_( list1, list2, Z8, invariants ) {
 	const { execute } = require( './execute.js' );
 	while ( !isEmptyZList( list1 ) && !isEmptyZList( list2 ) ) {
-		const headEqualityZ22 = await execute( ZWrapper.create( {
-			Z1K1: {
-				Z1K1: 'Z9',
-				Z9K1: 'Z7'
-			},
-			Z7K1: Z8,
-			K1: getHead( list1 ),
-			K2: getHead( list2 )
-		}, new EmptyFrame() ), invariants );
+		const headEqualityZ22 = await execute(
+			ZWrapper.create(
+				{
+					Z1K1: wrapInZ9( 'Z7' ),
+					Z7K1: Z8,
+					K1: getHead( list1 ),
+					K2: getHead( list2 )
+				},
+				new EmptyFrame()
+			),
+			invariants
+		);
 		if ( responseEnvelopeContainsError( headEqualityZ22 ) ) {
 			return headEqualityZ22;
 		} else if ( !validatesAsBoolean( headEqualityZ22.Z22K1.asJSON() ).isValid() ) {
@@ -864,32 +798,22 @@ function resolveListType( typeZ4 ) {
 	if ( typeZ4 instanceof ZWrapper ) {
 		typeZ4 = typeZ4.asJSON();
 	}
-	const typeZ3 = { Z1K1: 'Z9', Z9K1: 'Z3' };
 	const itsMe = {
-		Z1K1: {
-			Z1K1: 'Z9',
-			Z9K1: 'Z7'
-		},
-		Z7K1: {
-			Z1K1: 'Z9',
-			Z9K1: 'Z881'
-		},
+		Z1K1: wrapInZ9( 'Z7' ),
+		Z7K1: wrapInZ9( 'Z881' ),
 		Z881K1: typeZ4
 	};
 	const Z4 = {
-		Z1K1: {
-			Z1K1: 'Z9',
-			Z9K1: 'Z4'
-		},
+		Z1K1: wrapInZ9( 'Z4' ),
 		Z4K1: itsMe,
-		Z4K2: convertArrayToKnownTypedList( [
-			Z3For( typeZ4, wrapInZ6( 'K1' ), Z12For( 'head' ) ),
-			Z3For( itsMe, wrapInZ6( 'K2' ), Z12For( 'tail' ) )
-		], typeZ3 ),
-		Z4K3: {
-			Z1K1: 'Z9',
-			Z9K1: 'Z831'
-		}
+		Z4K2: convertArrayToKnownTypedList(
+			[
+				Z3For( typeZ4, wrapInZ6( 'K1' ), Z12For( 'head' ) ),
+				Z3For( itsMe, wrapInZ6( 'K2' ), Z12For( 'tail' ) )
+			],
+			wrapInZ9( 'Z3' )
+		),
+		Z4K3: wrapInZ9( 'Z831' )
 	};
 	return makeMappedResultEnvelope( Z4, null );
 }
@@ -899,33 +823,20 @@ function BUILTIN_GENERIC_LIST_TYPE_( typeZ4 ) {
 }
 
 function BUILTIN_GENERIC_PAIR_TYPE_( firstType, secondType ) {
-	const typeZ3 = { Z1K1: 'Z9', Z9K1: 'Z3' };
 	const itsMe = {
-		Z1K1: {
-			Z1K1: 'Z9',
-			Z9K1: 'Z7'
-		},
-		Z7K1: {
-			Z1K1: 'Z9',
-			Z9K1: 'Z882'
-		},
+		Z1K1: wrapInZ9( 'Z7' ),
+		Z7K1: wrapInZ9( 'Z882' ),
 		Z882K1: firstType,
 		Z882K2: secondType
 	};
 	const Z4 = {
-		Z1K1: {
-			Z1K1: 'Z9',
-			Z9K1: 'Z4'
-		},
+		Z1K1: wrapInZ9( 'Z4' ),
 		Z4K1: itsMe,
 		Z4K2: convertArrayToKnownTypedList( [
 			Z3For( firstType, wrapInZ6( 'K1' ), Z12For( 'first' ) ),
 			Z3For( secondType, wrapInZ6( 'K2' ), Z12For( 'second' ) )
-		], typeZ3 ),
-		Z4K3: {
-			Z1K1: 'Z9',
-			Z9K1: 'Z831'
-		}
+		], wrapInZ9( 'Z3' ) ),
+		Z4K3: wrapInZ9( 'Z831' )
 	};
 	return makeMappedResultEnvelope( Z4, null );
 }
@@ -956,20 +867,14 @@ function BUILTIN_GENERIC_MAP_TYPE_( keyType, valueType, invariants ) {
 	};
 	const pairType = BUILTIN_GENERIC_PAIR_TYPE_( keyType, valueType ).Z22K1;
 	const listType = BUILTIN_GENERIC_LIST_TYPE_( pairType ).Z22K1;
-	const typeZ3 = { Z1K1: 'Z9', Z9K1: 'Z3' };
 	const Z4 = {
-		Z1K1: {
-			Z1K1: 'Z9',
-			Z9K1: 'Z4'
-		},
+		Z1K1: wrapInZ9( 'Z4' ),
 		Z4K1: itsMe,
-		Z4K2: convertArrayToKnownTypedList( [
-			Z3For( listType, wrapInZ6( 'K1' ), Z12For( 'elements' ) )
-		], typeZ3 ),
-		Z4K3: {
-			Z1K1: 'Z9',
-			Z9K1: 'Z831'
-		}
+		Z4K2: convertArrayToKnownTypedList(
+			[ Z3For( listType, wrapInZ6( 'K1' ), Z12For( 'elements' ) ) ],
+			wrapInZ9( 'Z3' )
+		),
+		Z4K3: wrapInZ9( 'Z831' )
 	};
 	return makeMappedResultEnvelope( Z4, null );
 }
@@ -1182,10 +1087,7 @@ const validatorZIDs = [
 		const theImplementation = {
 			Z1K1: 'Z14',
 			Z14K1: functionZID,
-			Z14K4: {
-				Z1K1: 'Z6',
-				Z6K1: implementationZID
-			}
+			Z14K4: wrapInZ6( implementationZID )
 		};
 		implementations.set( implementationZID, theImplementation );
 		definitions.set( implementationZID, theImplementation );
