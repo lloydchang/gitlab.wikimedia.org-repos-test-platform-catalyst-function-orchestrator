@@ -33,32 +33,27 @@ async function propagateResult( requestId, res, result, logger ) {
 		return;
 	}
 
+	const logData = {
+		// We repeat the incoming request ID so we can match up load
+		'x-request-id': requestId
+	};
+
 	// result should be bare JSON (never a ZWrapper), so convert to JSON and log
 	// an error if it is a ZWrapper.
 	if ( result instanceof ZWrapper ) {
-		logger.error(
-			'trace/req', {
-				msg: 'propagateResult has erroneously received a ZWrapper',
-				response: result,
-				// We repeat the incoming request ID so we can match up load
-				'x-request-id': requestId
-			} );
+		logData.response = result;
+		logger.error( 'propagateResult has erroneously received a ZWrapper', logData );
 		result = result.asJSON();
 	}
-	logger.log(
-		'trace/req', {
-			msg: 'Outgoing response',
-			// (T343176) Make sure to not log the object; it'll explode in logstash
-			response: JSON.stringify( result ),
-			// We repeat the incoming request ID so we can match up load
-			'x-request-id': requestId
-		} );
+	// (T343176) Make sure to not log the object; it'll explode in logstash
+	logData.response = JSON.stringify( result );
+	logger.trace( 'Outgoing response', logData );
 
 	const canonicalized = canonicalize( result, /* withVoid= */ true );
 
 	if ( responseEnvelopeContainsError( canonicalized ) ) {
 		// If canonicalization fails, return normalized form instead.
-		logger.info( 'Could not canonicalize; outputting in normal form.' );
+		logger.info( 'Could not canonicalize; outputting in normal form.', logData );
 	} else {
 		result = canonicalized.Z22K1;
 	}
@@ -68,11 +63,13 @@ async function propagateResult( requestId, res, result, logger ) {
 /** ROUTE DECLARATIONS GO HERE */
 router.post( '/', async function ( req, res ) {
 	const logger = getLogger();
+	const requestId = req.context.reqId;
+
 	const timeoutInMilliseconds = getTimeoutForEnvironment( process.env, defaultTimeout, logger );
 	const timer = setTimeout(
 		async function () {
 			await propagateResult(
-				req,
+				requestId,
 				res,
 				makeWrappedResultEnvelope(
 					null,
@@ -102,7 +99,6 @@ router.post( '/', async function ( req, res ) {
 		return timer._idleStart + timer._idleTimeout - Date.now();
 	}
 
-	const requestId = req.context.reqId;
 	try {
 		const ZObject = req.body.zobject;
 		const useReentrance = req.body.useReentrance || false;
@@ -125,7 +121,7 @@ router.post( '/', async function ( req, res ) {
 		clearTimeout( timer );
 		await propagateResult( requestId, res, response, logger );
 	} catch ( error ) {
-		logger.trace( error );
+		logger.trace( error, { 'x-request-id': requestId } );
 		await propagateResult(
 			requestId,
 			res,
