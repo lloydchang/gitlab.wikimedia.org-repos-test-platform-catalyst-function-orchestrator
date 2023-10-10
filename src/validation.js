@@ -72,13 +72,7 @@ async function runTypeValidatorDynamic( Z1, Z4, invariants ) {
 		return await runValidationFunction( validationFunction, invariants, Z1 );
 	} catch ( err ) {
 		const logger = getLogger();
-		logger.error(
-			'trace/req',
-			{
-				msg: 'Error dynmically running built-in type validator',
-				err: err
-			}
-		);
+		logger.error( 'Error dynmically running built-in type validator', { err: err } );
 		return makeWrappedResultEnvelope(
 			null,
 			makeErrorInNormalForm(

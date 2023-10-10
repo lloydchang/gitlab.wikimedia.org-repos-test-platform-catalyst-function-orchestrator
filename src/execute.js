@@ -783,13 +783,7 @@ async function executeInternal(
 			implementations.push( impl );
 		} else {
 			const logger = getLogger();
-			logger.error(
-				'trace/req',
-				{
-					msg: 'Could not create implementation from Z14',
-					Z14: JSON.stringify( Z14 )
-				}
-			);
+			logger.error( 'Could not create implementation from Z14', { Z14: JSON.stringify( Z14 ) } );
 		}
 	}
 

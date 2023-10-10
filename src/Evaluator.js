@@ -18,9 +18,8 @@ class Evaluator {
 		const logger = getLogger();
 		if ( this.evaluatorWs_ === null && this.useReentrance_ ) {
 			logger.warn(
-				'trace/req',
+				'useReentrance was specified but no websocket location was supplied; setting useReentrance to false',
 				{
-					msg: 'useReentrance was specified but no websocket location was supplied; setting useReentrance to false',
 					evaluatorConfig: evaluatorConfig
 				}
 			);
@@ -74,20 +73,11 @@ class Evaluator {
 		const client = new WebSocket( this.evaluatorWs_ );
 		const logger = getLogger();
 		client.on( 'open', () => {
-			logger.debug(
-				'trace/req',
-				{ msg: 'WS connection opened' }
-			);
+			logger.trace( 'WS connection opened', {} );
 		} );
 		client.on( 'message', async ( theMessage ) => {
 			theMessage = theMessage.toString();
-			logger.debug(
-				'trace/req',
-				{
-					msg: 'message received',
-					message: theMessage
-				}
-			);
+			logger.trace( 'WS message received', { message: theMessage } );
 			if ( theMessage.startsWith( 'call' ) ) {
 				const { orchestrate } = require( './orchestrate' );
 				theMessage = theMessage.replace( /^call\s*/, '' );
@@ -103,10 +93,7 @@ class Evaluator {
 			}
 		} );
 		client.on( 'close', () => {
-			logger.debug(
-				'trace/req',
-				{ msg: 'WS connection closed' }
-			);
+			logger.trace( 'WS connection closed', {} );
 		} );
 		const result = await evaluatePromise;
 		// TODO: How to wait until connection opens?
