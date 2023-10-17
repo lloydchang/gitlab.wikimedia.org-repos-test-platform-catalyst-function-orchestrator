@@ -3319,22 +3319,28 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* implementationSelector= */ new FirstImplementationSelector()
 	);
 
-	const testBadFunctionCall = function ( name, zobject ) {
+	const testBadFunctionCall = function ( name, zobject, zobjectExpected = null ) {
+		// Every case generates the same error, except the zobject appears twice in the error,
+		// once in canonical form and once in normal form.  In most cases, zobject works fine
+		// as the canonical form, but in a couple edge cases, we use zobjectExpected for that.
+		const expectedError = readJSON( testDataDir( 'error-not-fn.json' ) );
+		expectedError.Z5K2.Z518K2 = zobjectExpected === null ? zobject : zobjectExpected;
+		expectedError.Z5K2.Z518K3.Z5K2.Z502K2.Z5K2.Z511K2.Z99K1 = normalize( zobject ).Z22K1;
 		return attemptOrchestration(
 			/* testName= */ name,
 			/* functionCall= */ zobject,
 			/* expectedResult= */ null,
 			/* expectedResultFile= */ null,
 			/* expectedErrorState= */ true,
-			/* expectedErrorValue= */ null,
-			/* expectedErrorFile= */ testDataDir( 'error-not-fn.json' ),
+			/* expectedErrorValue= */ expectedError,
+			/* expectedErrorFile= */ null,
 			/* expectedExtraMetadata= */ [],
 			/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ],
 			/* implementationSelector= */ null
 		);
 	};
 
-	testBadFunctionCall( 'well-formed empty Z6 string', { Z1K1: 'Z6', Z6K1: '' } );
+	testBadFunctionCall( 'well-formed empty Z6 string', { Z1K1: 'Z6', Z6K1: '' }, '' );
 
 	testBadFunctionCall( 'return string literal', 'Hello' );
 
@@ -3344,7 +3350,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 
 	testBadFunctionCall( 'messy string', 'This is a [basic] complicated test {string}!' );
 
-	testBadFunctionCall( 'empty list', [] );
+	testBadFunctionCall( 'empty list', [], [ 'Z1' ] );
 
 	testBadFunctionCall( 'string singleton list', [ 'Test' ] );
 

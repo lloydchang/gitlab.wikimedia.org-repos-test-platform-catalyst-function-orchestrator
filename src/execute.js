@@ -20,7 +20,7 @@ const { MutationType, ZWrapper } = require( './ZWrapper' );
 const { resolveListType } = require( './builtins.js' );
 const { getLogger } = require( './logger.js' );
 const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error.js' );
-const { convertZListToItemArray, findIdentity, getError, isString, setZMapValue } = require( '../function-schemata/javascript/src/utils.js' );
+const { convertZListToItemArray, findIdentity, getError, isString, setZMapValue, wrapInQuote, wrapInKeyReference } = require( '../function-schemata/javascript/src/utils.js' );
 const { validatesAsArgumentReference, validatesAsFunctionCall, validatesAsReference, validatesAsString, validatesAsType } = require( '../function-schemata/javascript/src/schema.js' );
 const { compareTypes } = require( '../function-schemata/javascript/src/compareTypes.js' );
 const { rateLimits } = require( './rateLimits.js' );
@@ -64,8 +64,10 @@ async function validateAsType( Z1, invariants, typeZObject = null ) {
 				return makeWrappedResultEnvelope(
 					null,
 					makeErrorInNormalForm(
-						error.object_type_mismatch,
-						[ Z1.getNameEphemeral( 'Z1K1' ) ] ) );
+						error.unexpected_zobject_type,
+						[ comparator, comparand ]
+					)
+				);
 			}
 		};
 		callTuples.push(
@@ -509,7 +511,11 @@ async function getArgumentStates( zobject ) {
 		const argument = zobject[ key ];
 
 		if ( argument === undefined ) {
-			argumentStates.push( ArgumentState.ERROR( `Could not find argument ${argumentName}.` ) );
+			const subError = makeErrorInNormalForm(
+				error.key_not_found,
+				[ wrapInKeyReference( argumentName ), wrapInQuote( zobject.asJSON() ) ]
+			);
+			argumentStates.push( ArgumentState.ERROR( subError ) );
 		} else {
 			foundKeys.delete( key );
 			argumentDict.argument = argument;
@@ -518,7 +524,11 @@ async function getArgumentStates( zobject ) {
 	} );
 
 	for ( const extraKey of foundKeys ) {
-		argumentStates.push( ArgumentState.ERROR( `Invalid key for function call: ${extraKey}.` ) );
+		const subError = makeErrorInNormalForm(
+			error.invalid_key,
+			[ wrapInKeyReference( extraKey ) ]
+		);
+		argumentStates.push( ArgumentState.ERROR( subError ) );
 	}
 
 	return argumentStates;
@@ -646,10 +656,7 @@ async function runThatImplementation(
 	if ( implementation === null ) {
 		return makeWrappedResultEnvelope(
 			null,
-			makeErrorInNormalForm(
-				error.error_in_evaluation,
-				[ 'Could not create an implementation for ' + zobject.Z7K1.Z8K5.Z9K1 + '.' ]
-			)
+			makeErrorInNormalForm( error.not_implemented_yet, [ zobject.Z7K1.Z8K5 ] )
 		);
 	}
 
@@ -746,7 +753,7 @@ async function executeInternal(
 				null,
 				makeErrorInNormalForm(
 					error.error_in_evaluation,
-					[ argumentState.error ]
+					[ zobject.asJSON(), argumentState.error ]
 				)
 			);
 		}
@@ -790,10 +797,7 @@ async function executeInternal(
 	if ( implementations.length === 0 ) {
 		return makeWrappedResultEnvelope(
 			null,
-			makeErrorInNormalForm(
-				error.error_in_evaluation,
-				[ 'Could not find any implementations for ' + zobject.Z7K1.Z8K5.Z9K1 + '.' ]
-			)
+			makeErrorInNormalForm( error.not_implemented_yet, [ zobject.Z7K1.Z8K5 ] )
 		);
 	}
 
@@ -825,7 +829,9 @@ async function executeInternal(
 			null,
 			makeErrorInNormalForm(
 				error.error_in_evaluation,
-				[ lastError.message ] ) );
+				[ zobject.asJSONEphemeral(), lastError ]
+			)
+		);
 	}
 
 	// Execute result if implementation is lazily evaluated.
