@@ -85,7 +85,7 @@ router.post( '/', async function ( req, res ) {
 						},
 						Z5K2: {
 							Z1K1: 'Z6',
-							Z6K1: 'Function call timed out'
+							Z6K1: 'Call to the evaluator service timed out'
 						}
 					}
 				).asJSON(),
