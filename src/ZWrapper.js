@@ -8,11 +8,14 @@ const {
 	isZArgumentReference,
 	isZFunctionCall,
 	isZReference,
-	isZType
+	isZType,
+	wrapInZ9,
+	wrapInKeyReference
 } = require( '../function-schemata/javascript/src/utils' );
 const canonicalize = require( '../function-schemata/javascript/src/canonicalize.js' );
 const util = require( 'util' );
 const { Invariants } = require( './Invariants.js' );
+const ErrorFormatter = require( '../function-schemata/javascript/src/errorFormatter' );
 
 const MutationType = Object.freeze( {
 	REFERENCE: Symbol( 'REFERENCE' ),
@@ -246,12 +249,15 @@ class ZWrapper {
 				}
 				const Z4 = nextObject.Z1K1;
 				if ( !isZType( Z4 ) ) {
+					const subError = ErrorFormatter.createZErrorInstance(
+						error.unknown_error,
+						{ errorInformation: 'Generic type function did not return a Z4' } );
 					// TODO (T2966681): Return typeStatus.getZ5() as part of this result.
 					return makeWrappedResultEnvelope(
 						null,
 						makeErrorInNormalForm(
-							error.argument_type_mismatch,
-							[ 'Generic type function did not return a Z4: ' + JSON.stringify( Z4.asJSON() ) ] ) );
+							error.return_type_mismatch,
+							[ wrapInZ9( 'Z4' ), Z4.asJSON(), nextObject.asJSON(), subError ] ) );
 				}
 				continue;
 			}
@@ -304,7 +310,7 @@ class ZWrapper {
 						null,
 						makeErrorInNormalForm(
 							error.invalid_key,
-							[ `ZObject does not have the key ${key}` ] ) );
+							[ wrapInKeyReference( key ) ] ) );
 				}
 
 				let toValidate;

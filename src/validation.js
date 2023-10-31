@@ -72,13 +72,10 @@ async function runTypeValidatorDynamic( Z1, Z4, invariants ) {
 		return await runValidationFunction( validationFunction, invariants, Z1 );
 	} catch ( err ) {
 		const logger = getLogger();
-		logger.error( 'Error dynmically running built-in type validator', { err: err } );
+		logger.error( 'Error dynamically running built-in type validator', { err: err } );
 		return makeWrappedResultEnvelope(
 			null,
-			makeErrorInNormalForm(
-				error.zid_not_found,
-				[ `Builtin validator "${validationFunction.Z8K5.Z9K1}" not found for "${Z4.Z4K1.Z9K1}"` ]
-			)
+			makeErrorInNormalForm( error.zid_not_found, [ validationFunction.Z8K5.Z9K1 ] )
 		);
 	}
 }

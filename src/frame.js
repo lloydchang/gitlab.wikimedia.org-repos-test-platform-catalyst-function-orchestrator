@@ -2,6 +2,7 @@
 
 const { ArgumentState } = require( './argumentState.js' );
 const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error.js' );
+const { wrapInKeyReference } = require( '../function-schemata/javascript/src/utils' );
 
 class BaseFrame {
 
@@ -45,7 +46,7 @@ class EmptyFrame extends BaseFrame {
 			makeErrorInNormalForm(
 				// TODO (T287919): Reconsider error type.
 				error.invalid_key,
-				[ 'No argument called ' + argumentName + ' in scope.' ] ) );
+				[ wrapInKeyReference( argumentName ) ] ) );
 	}
 
 	isEmpty() {
