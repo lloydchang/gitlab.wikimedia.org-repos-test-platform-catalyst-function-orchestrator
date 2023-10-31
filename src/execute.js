@@ -20,7 +20,7 @@ const { MutationType, ZWrapper } = require( './ZWrapper' );
 const { resolveListType } = require( './builtins.js' );
 const { getLogger } = require( './logger.js' );
 const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error.js' );
-const { convertZListToItemArray, findIdentity, getError, isString, setZMapValue, wrapInQuote, wrapInKeyReference } = require( '../function-schemata/javascript/src/utils.js' );
+const { convertZListToItemArray, findIdentity, getError, isString, wrapInQuote, wrapInKeyReference } = require( '../function-schemata/javascript/src/utils.js' );
 const { validatesAsArgumentReference, validatesAsFunctionCall, validatesAsReference, validatesAsString, validatesAsType } = require( '../function-schemata/javascript/src/schema.js' );
 const { compareTypes } = require( '../function-schemata/javascript/src/compareTypes.js' );
 const { rateLimits } = require( './rateLimits.js' );
@@ -546,22 +546,16 @@ async function getArgumentStates( zobject ) {
  */
 async function validateReturnType( result, zobject, invariants ) {
 	if ( !responseEnvelopeContainsError( result ) ) {
-		if ( !responseEnvelopeContainsValue( result ) ) {
+		const emptyResponseEnvelopeOk = ( zobject.Z7K1.Z8K5.Z9K1 === 'Z820' );
+		if ( !responseEnvelopeContainsValue( result ) && !emptyResponseEnvelopeOk ) {
 			// Neither value nor error.
 			// TODO (T318293): Can we add modification of the Z22 internals to the ZWrapper concept?
-			const modifiableResult = result.asJSON();
-			const metadataResponse = modifiableResult.Z22K2;
-			setZMapValue(
-				metadataResponse,
-				{ Z1K1: 'Z6', Z6K1: 'errors' },
-				makeErrorInNormalForm(
-					error.not_wellformed_value,
-					[ 'Function evaluation returned an empty object.' ]
-				)
+			const resultJSON = result.asJSON();
+			return makeWrappedResultEnvelope(
+				null,
+				// TODO (T349785, T349784): Use a more specific error here.
+				makeErrorInNormalForm( error.invalid_format, [ resultJSON ] )
 			);
-			modifiableResult.Z22K2 = metadataResponse;
-			result = ZWrapper.create( modifiableResult );
-			return modifiableResult;
 		}
 
 		// Value returned; validate its return type..
@@ -591,12 +585,11 @@ async function validateReturnType( result, zobject, invariants ) {
 
 	if ( responseEnvelopeContainsValue( result ) ) {
 		// Both value and error.
+		const resultJSON = result.asJSON();
 		return makeWrappedResultEnvelope(
 			null,
-			makeErrorInNormalForm(
-				error.not_wellformed_value,
-				[ 'Function evaluation returned both a value and an error.' ]
-			)
+			// TODO (T349785, T349784): Use a more specific error here.
+			makeErrorInNormalForm( error.invalid_format, [ resultJSON ] )
 		);
 	}
 
