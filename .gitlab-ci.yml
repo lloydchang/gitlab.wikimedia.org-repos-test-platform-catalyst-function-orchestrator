@@ -3,11 +3,17 @@ include:
     file: includes/images.yaml
   - project: repos/releng/docpub
     file: includes/publish.yml
+  - project: repos/ci-tools/commit-message-validator
+    file: /templates/lint-merge-request.yml
+    inputs:
+      stage: lint
+      git-fetch-depth: "10"
 
 variables:
   GIT_SUBMODULE_STRATEGY: recursive
 
 stages:
+- lint
 - build-and-test-image
 - benchmark-image
 - publish-images
