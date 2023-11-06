@@ -5,7 +5,7 @@ const { getLogger } = require( '../src/logger.js' );
 const { convertWrappedZObjectToVersionedBinary } = require( '../function-schemata/javascript/src/serialize.js' );
 const WebSocket = require( 'ws' );
 
-const AVRO_SCHEMA_VERSION_ = '0.0.5';
+const AVRO_SCHEMA_VERSION_ = '0.1.0';
 
 /**
  * Function evaluator. Wraps API calls to the function-evaluator service, which

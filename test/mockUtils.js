@@ -171,7 +171,7 @@ function mockEvaluator( evaluatorUri, evaluatorStub ) {
 	return rest.post( evaluatorUri, ( req, res, ctx ) => {
 		const buffer = Buffer.from( req.body );
 		const functionCall = getWrappedZObjectFromVersionedBinary( buffer );
-		const ZID = functionCall.functionName;
+		const ZID = functionCall.function.functionName;
 		const { statusCode, callback } = evaluatorStub.getZId( ZID );
 		const value = callback( functionCall );
 		return res( ctx.status( statusCode ), ctx.json( value ) );

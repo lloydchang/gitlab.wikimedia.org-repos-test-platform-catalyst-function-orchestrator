@@ -57,12 +57,12 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		evaluatorStub.setZId(
 			'Z40002',
 			( zobject ) => makeMappedResultEnvelope(
-				( parseInt( zobject.functionArguments.Z40002K1.Z6K1 ) + 1 ).toString() ) );
+				( parseInt( zobject.functionArguments.Z40002K1.object.Z6K1 ) + 1 ).toString() ) );
 		// Set evaluator response for test "Test with many on-wiki custom types."
 		evaluatorStub.setZId(
 			'Z10143',
 			( zobject ) => makeMappedResultEnvelope(
-				JSON.stringify( zobject.functionArguments.Z10143K1 ) ) );
+				JSON.stringify( zobject.functionArguments.Z10143K1.object ) ) );
 		return mockServiceWorker.listen();
 	} );
 
