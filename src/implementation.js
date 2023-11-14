@@ -244,6 +244,20 @@ class Evaluated extends Implementation {
 		if ( evaluator === null ) {
 			throw new EvaluatorError( `No evaluator is available for ${programmingLanguage}` );
 		}
+		if ( evaluator.allowCustomDerializers ) {
+			for ( const argumentDict of argumentList ) {
+				const typeResult = await argumentDict.argument.Z1K1.resolve();
+				if ( responseEnvelopeContainsError( typeResult ) ) {
+					return typeResult;
+				}
+				Z7[ argumentDict.name ].Z1K1 = typeResult.Z22K1.asJSON();
+			}
+			const serializerResult = await Z7K1.Z8K2.Z1K1.resolve();
+			if ( responseEnvelopeContainsError( serializerResult ) ) {
+				return serializerResult;
+			}
+			Z7.Z7K1.Z8K2.Z1K1 = serializerResult.Z22K1.asJSON();
+		}
 		let fetchedResult;
 		try {
 			fetchedResult = await evaluator.evaluate( Z7 );

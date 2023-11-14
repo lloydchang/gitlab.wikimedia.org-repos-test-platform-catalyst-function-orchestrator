@@ -7,6 +7,19 @@ const WebSocket = require( 'ws' );
 
 const AVRO_SCHEMA_VERSION_ = '0.1.0';
 
+function convertWrappedZObjectToCurrentVersionedBinary(
+	functionCall, useReentrance, remainingTime, requestId, useCustomDerializers ) {
+	return convertWrappedZObjectToVersionedBinary(
+		{
+			zobject: functionCall,
+			reentrant: useReentrance,
+			remainingTime: remainingTime,
+			requestId: requestId
+		},
+		/* version= */ AVRO_SCHEMA_VERSION_,
+		/* useCustomDerializers= */ useCustomDerializers );
+}
+
 /**
  * Function evaluator. Wraps API calls to the function-evaluator service, which
  * runs native code implementations.
@@ -34,6 +47,12 @@ class Evaluator {
 				return this.programmingLanguages_;
 			}
 		} );
+		this.allowCustomDerializers_ = evaluatorConfig.allowCustomDerializers || false;
+		Object.defineProperty( this, 'allowCustomDerializers', {
+			get: function () {
+				return this.allowCustomDerializers_;
+			}
+		} );
 	}
 
 	async evaluate( functionCall ) {
@@ -45,12 +64,12 @@ class Evaluator {
 	}
 
 	async evaluate_( functionCall ) {
-		const serialized = convertWrappedZObjectToVersionedBinary( {
-			zobject: functionCall,
-			reentrant: this.useReentrance_,
-			remainingTime: this.invariants_.getRemainingTime(),
-			requestId: this.invariants_.requestId
-		}, /* version= */ AVRO_SCHEMA_VERSION_ );
+		const serialized = convertWrappedZObjectToCurrentVersionedBinary(
+			functionCall,
+			this.useReentrance_,
+			this.invariants_.getRemainingTime(),
+			this.invariants_.requestId,
+			/* useCustomDerializers= */ this.allowCustomDerializers );
 		return await fetch(
 			this.evaluatorUri_, {
 				method: 'POST',
@@ -106,4 +125,7 @@ class Evaluator {
 	}
 }
 
-module.exports = { Evaluator };
+module.exports = {
+	convertWrappedZObjectToCurrentVersionedBinary,
+	Evaluator
+};

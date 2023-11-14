@@ -7,7 +7,8 @@
 
 const fs = require( 'fs' );
 const { readJSON } = require( '../src/fileUtils.js' );
-const { Evaluator } = require( '../src/Evaluator.js' );
+const fetch = require( '../lib/fetch.js' );
+const { convertWrappedZObjectToCurrentVersionedBinary, Evaluator } = require( '../src/Evaluator.js' );
 const { EvaluatorError } = require( '../src/implementation.js' );
 const { Invariants } = require( '../src/Invariants.js' );
 const { ReferenceResolver } = require( '../src/db.js' );
@@ -15,6 +16,25 @@ const path = require( 'path' );
 const { rest } = require( 'msw' );
 const normalize = require( '../function-schemata/javascript/src/normalize.js' );
 const { getWrappedZObjectFromVersionedBinary } = require( '../function-schemata/javascript/src/serialize.js' );
+
+class TestEvaluator extends Evaluator {
+	async evaluate_( functionCall ) {
+		let serialized = convertWrappedZObjectToCurrentVersionedBinary(
+			functionCall,
+			this.useReentrance_,
+			this.invariants_.getRemainingTime(),
+			this.invariants_.requestId,
+			this.allowCustomDerializers_ );
+		serialized = serialized.toString( 'base64' );
+		return await fetch(
+			this.evaluatorUri_, {
+				method: 'POST',
+				body: serialized,
+				headers: { 'Content-type': 'application/octet-stream' }
+			}
+		);
+	}
+}
 
 /**
  * A simple stub for mediaWiki API that holds fake ZObjects. When fake
@@ -169,7 +189,7 @@ function mockMediaWiki( mediaWikiUri, mediaWikiStub ) {
  */
 function mockEvaluator( evaluatorUri, evaluatorStub ) {
 	return rest.post( evaluatorUri, ( req, res, ctx ) => {
-		const buffer = Buffer.from( req.body );
+		const buffer = Buffer.from( req.body, 'base64' );
 		const functionCall = getWrappedZObjectFromVersionedBinary( buffer );
 		const ZID = functionCall.function.functionName;
 		const { statusCode, callback } = evaluatorStub.getZId( ZID );
@@ -188,10 +208,12 @@ function mockLocalhost() {
 	return rest.get( 'http://localhost:6254/*', ( req, res, ctx ) => {} );
 }
 
-function getTestInvariants( doValidate, remainingTime, wikiUri, evalUri, requestId ) {
+function getTestInvariants(
+	doValidate, remainingTime, wikiUri, evalUri, requestId, allowCustomDerializers = false
+) {
 	const resolver = new ReferenceResolver( wikiUri );
 	const evaluators = [
-		new Evaluator( {
+		new TestEvaluator( {
 			programmingLanguages: [
 				'javascript-es2020', 'javascript-es2019', 'javascript-es2018',
 				'javascript-es2017', 'javascript-es2016', 'javascript-es2015',
@@ -200,7 +222,8 @@ function getTestInvariants( doValidate, remainingTime, wikiUri, evalUri, request
 			],
 			evaluatorUri: evalUri,
 			evaluatorWs: null,
-			useReentrance: false } )
+			useReentrance: false,
+			allowCustomDerializers: allowCustomDerializers } )
 	];
 	const orchestratorConfig = { doValidate: doValidate };
 	function getRemainingTime() {

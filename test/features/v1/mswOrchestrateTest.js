@@ -63,6 +63,30 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			'Z10143',
 			( zobject ) => makeMappedResultEnvelope(
 				JSON.stringify( zobject.functionArguments.Z10143K1.object ) ) );
+		// Set evaluator response for test "Test with custom (de)serializers"
+		evaluatorStub.setZId(
+			'Z7999',
+			( zobject ) => {
+				const resultObject = {
+					deserializer: zobject.functionArguments.Z7999K1.deserializer,
+					serializer: zobject.serializer
+				};
+				// The goal of this test is simply to verify that deserializer/
+				// serializer fields are populated. To effect that end, we create
+				// a (hopefully deterministically sorted) string containin that
+				// information. Note that the code snippets in Z7999 are all lies
+				// and are not used in this test.
+				return makeMappedResultEnvelope( {
+					Z1K1: {
+						Z1K1: 'Z9',
+						Z9K1: 'Z8000'
+					},
+					Z8000K1: {
+						Z1K1: 'Z6',
+						Z6K1: JSON.stringify( resultObject )
+					}
+				} );
+			} );
 		return mockServiceWorker.listen();
 	} );
 
@@ -3318,6 +3342,33 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* expectedMissingMetadata= */ [ 'implementationId' ],
 		/* implementationSelector= */ new FirstImplementationSelector()
 	);
+
+	{
+		// Set evaluator response for test "Test with custom (de)serializers"
+		const Z8000 = readJSON( testDataDir( 'Z8000_type.json' ) );
+		wikiStub.setZId( 'Z8000', {
+			Z1K1: 'Z2',
+			Z2K1: { Z1K1: 'Z6', Z6K1: 'Z8000' },
+			Z2K2: Z8000
+		} );
+		const theFunctionCall = readJSON( testDataDir( 'Z7999_function_call.json' ) );
+		attemptOrchestration(
+			/* testName= */ 'Test with custom (de)serializers',
+			/* functionCall= */ theFunctionCall,
+			/* expectedResult= */ null,
+			/* expectedResultFile= */ testDataDir( 'custom_derializers_expected.json' ),
+			/* expectedErrorState= */ false,
+			/* expectedErrorValue= */ null,
+			/* expectedErrorFile= */ null,
+			/* expectedExtraMetadata= */ [],
+			/* expectedMissingMetadata= */ [ 'implementationId' ],
+			/* implementationSelector= */ null,
+			/* doValidate= */ true,
+			/* skip= */ false,
+			/* requestId= */ null,
+			/* allowCustomDerializers= */ true
+		);
+	}
 
 	const testBadFunctionCall = function ( name, zobject, zobjectExpected = null ) {
 		// Every case generates the same error, except the zobject appears twice in the error,

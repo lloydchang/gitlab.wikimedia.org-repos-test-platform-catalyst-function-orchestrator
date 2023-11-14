@@ -41,6 +41,8 @@ function createExpectation( expectedValue, failureString, doCanonicalize = false
  * @param {boolean} doValidate whether to perform static validation
  * @param {boolean} skip whether to skip this test
  * @param {string} requestId request ID to inject for this request
+ * @param {boolean} allowCustomDerializers whether the Evaluator should allow custom
+ *      serialization
  */
 const attemptOrchestrationTestMode = function (
 	testName,
@@ -53,7 +55,8 @@ const attemptOrchestrationTestMode = function (
 	implementationSelector,
 	doValidate,
 	skip,
-	requestId ) {
+	requestId,
+	allowCustomDerializers ) {
 
 	( skip ? it.skip : it )( // eslint-disable-line no-undef
 		'orchestration test: ' + testName,
@@ -66,7 +69,8 @@ const attemptOrchestrationTestMode = function (
 			let result = {};
 			let thrownError = null;
 
-			const invariants = getTestInvariants( doValidate, 15, WIKI_URI, EVAL_URI, requestId );
+			const invariants = getTestInvariants(
+				doValidate, 15, WIKI_URI, EVAL_URI, requestId, allowCustomDerializers );
 
 			try {
 				result = await orchestrate( functionCall, invariants, implementationSelector );
@@ -133,11 +137,13 @@ const attemptOrchestrationRegenerationMode = function (
 	implementationSelector,
 	doValidate,
 	skip,
-	requestId ) {
+	requestId,
+	allowCustomDerializers ) {
 	( skip ? it.skip : it )( // eslint-disable-line no-undef
 		'regenerating output for ' + testName,
 		async () => {
-			const invariants = getTestInvariants( doValidate, 15, WIKI_URI, EVAL_URI, requestId );
+			const invariants = getTestInvariants(
+				doValidate, 15, WIKI_URI, EVAL_URI, requestId, allowCustomDerializers );
 
 			// Run the orchestrator.
 			let result;
@@ -196,6 +202,8 @@ for ( const argument of process.argv ) {
  * @param {boolean} doValidate whether to perform static validation
  * @param {boolean} skip whether to skip this test
  * @param {string} requestId request ID to inject for this request
+ * @param {boolean} allowCustomDerializers whether the Evaluator should allow custom
+ *      serialization
  */
 const attemptOrchestration = function (
 	testName,
@@ -210,14 +218,15 @@ const attemptOrchestration = function (
 	implementationSelector = null,
 	doValidate = true,
 	skip = false,
-	requestId = null ) {
+	requestId = null,
+	allowCustomDerializers = false ) {
 	if ( requestId === null ) {
 		requestId = uuid.v1();
 	}
 	if ( regenerationMode ) {
 		attemptOrchestrationRegenerationMode(
 			testName, functionCall, expectedResultFile, expectedErrorFile,
-			implementationSelector, doValidate, skip, requestId );
+			implementationSelector, doValidate, skip, requestId, allowCustomDerializers );
 	} else {
 		if ( expectedResultFile ) {
 			expectedResult = readJSON( expectedResultFile );
@@ -236,7 +245,8 @@ const attemptOrchestration = function (
 			implementationSelector,
 			doValidate,
 			skip,
-			requestId );
+			requestId,
+			allowCustomDerializers );
 	}
 };
 
