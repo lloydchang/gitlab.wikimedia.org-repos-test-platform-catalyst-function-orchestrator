@@ -215,10 +215,8 @@ async function eagerlyEvaluate(
 				return makeWrappedResultEnvelope(
 					null,
 					makeErrorInNormalForm(
-						error.argument_value_error,
-						[
-							'Aborting because argument resolution contains cyclical references:',
-							keyList.getAllKeys().join( ',' ) ] ) );
+						error.orchestrator_recursion_limit,
+						[ '20', 'eagerlyEvaluate' ] ) );
 			}
 		}
 		const nextKeyList = new KeyList( key, keyList, typeIdentity );
