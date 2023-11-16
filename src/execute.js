@@ -553,8 +553,10 @@ async function validateReturnType( result, zobject, invariants ) {
 			const resultJSON = result.asJSON();
 			return makeWrappedResultEnvelope(
 				null,
-				// TODO (T349785, T349784): Use a more specific error here.
-				makeErrorInNormalForm( error.invalid_format, [ resultJSON ] )
+				makeErrorInNormalForm(
+					error.invalid_evaluation_result,
+					[ wrapInQuote( resultJSON ) ]
+				)
 			);
 		}
 
@@ -588,8 +590,7 @@ async function validateReturnType( result, zobject, invariants ) {
 		const resultJSON = result.asJSON();
 		return makeWrappedResultEnvelope(
 			null,
-			// TODO (T349785, T349784): Use a more specific error here.
-			makeErrorInNormalForm( error.invalid_format, [ resultJSON ] )
+			makeErrorInNormalForm( error.invalid_evaluation_result, [ wrapInQuote( resultJSON ) ] )
 		);
 	}
 
