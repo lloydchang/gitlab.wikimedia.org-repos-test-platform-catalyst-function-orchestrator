@@ -3,13 +3,14 @@
 const NodeCache = require( 'node-cache' );
 const { makeWrappedResultEnvelope } = require( './utils.js' );
 const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error.js' );
+const { wrapInZ6 } = require( '../function-schemata/javascript/src/utils' );
 
-function rateLimitErrorFor( requestId ) {
+function rateLimitErrorFor( limit ) {
 	return makeWrappedResultEnvelope(
 		null,
 		makeErrorInNormalForm(
 			error.orchestrator_rate_limit,
-			[ requestId ] ) );
+			[ wrapInZ6( limit.toString() ) ] ) );
 }
 
 /**
@@ -53,7 +54,7 @@ class RateLimitCache {
 		const newValue = this.idCounter_.get( requestId ) + 1;
 		this.idCounter_.set( requestId, newValue );
 		if ( newValue > this.limit_ ) {
-			return rateLimitErrorFor( requestId );
+			return rateLimitErrorFor( this.limit_ );
 		}
 		return null;
 	}
@@ -75,7 +76,7 @@ class RateLimitCache {
 		const newValue = this.idCounter_.get( requestId ) - 1;
 		this.idCounter_.set( requestId, newValue );
 		if ( newValue > this.limit_ ) {
-			return rateLimitErrorFor( requestId );
+			return rateLimitErrorFor( this.limit_ );
 		}
 		return null;
 	}
