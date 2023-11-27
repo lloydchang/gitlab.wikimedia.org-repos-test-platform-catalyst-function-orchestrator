@@ -17,7 +17,6 @@ const { testDataDir, schemataDefinitionsDir } = require( '../../utils/testFileUt
 const { makeErrorInNormalForm, error } = require( '../../../function-schemata/javascript/src/error.js' );
 const { getTestInvariants, MediaWikiStub, EvaluatorStub, mockMediaWiki, mockEvaluator, mockLocalhost } = require( '../../mockUtils.js' );
 const { attemptOrchestration, WIKI_URI, EVAL_URI } = require( './mswTestRunner.js' );
-const { FirstImplementationSelector, RandomImplementationSelector } = require( '../../../src/implementationSelector' );
 const { orchestrate } = require( '../../../src/orchestrate.js' );
 
 describe( 'orchestrate', function () { // eslint-disable-line no-undef
@@ -101,10 +100,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* expectedResultFile= */ null,
 		/* expectedErrorState= */ true,
 		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ testDataDir( 'Z804_missing_keys_expected.json' ),
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorFile= */ testDataDir( 'Z804_missing_keys_expected.json' )
 	);
 
 	{
@@ -127,8 +123,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* expectedErrorValue= */ null,
 			/* expectedErrorFile= */ null,
 			/* expectedExtraMetadata= */ [],
-			/* expectedMissingMetadata= */ [ 'implementationId' ],
-			/* implementationSelector= */ null
+			/* expectedMissingMetadata= */ [ 'implementationId' ]
 		);
 	}
 
@@ -203,8 +198,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* expectedErrorValue= */ null,
 			/* expectedErrorFile= */ null,
 			/* expectedExtraMetadata= */ [],
-			/* expectedMissingMetadata= */ [ 'implementationId' ],
-			/* implementationSelector= */ null
+			/* expectedMissingMetadata= */ [ 'implementationId' ]
 		);
 	}
 
@@ -280,7 +274,6 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* expectedErrorFile= */ testDataDir( 'bad_generic_composition_expected.json' ),
 			/* expectedExtraMetadata= */ [],
 			/* expectedMissingMetadata= */ [ 'implementationId' ],
-			/* implementationSelector= */ null,
 			/* implementationSelector= */ null,
 			/* doValidate= */ true,
 			// TODO (T327412): Re-enable this test once type comparison is stricter.
@@ -407,8 +400,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* expectedErrorValue= */ null,
 			/* expectedErrorFile= */ null,
 			/* expectedExtraMetadata= */ [],
-			/* expectedMissingMetadata= */ [ 'implementationId' ],
-			/* implementationSelector= */ null
+			/* expectedMissingMetadata= */ [ 'implementationId' ]
 		);
 	}
 
@@ -425,8 +417,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* expectedErrorFile= */ testDataDir( 'evaluated-with-1099_expected.json' ),
 			/* expectedExtraMetadata= */ [],
 			// Error gets returned before implementation metadata is recorded
-			/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ],
-			/* implementationSelector= */ null
+			/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
 		);
 	}
 
@@ -440,8 +431,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* expectedErrorValue= */ null,
 			/* expectedErrorFile= */ testDataDir( 'evaluated-failed_expected.json' ),
 			/* expectedExtraMetadata= */ [],
-			/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ],
-			/* implementationSelector= */ null
+			/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
 		);
 	}
 
@@ -455,8 +445,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* expectedErrorValue= */ null,
 			/* expectedErrorFile= */ null,
 			/* expectedExtraMetadata= */ [],
-			/* expectedMissingMetadata= */ [ 'implementationId' ],
-			/* implementationSelector= */ null
+			/* expectedMissingMetadata= */ [ 'implementationId' ]
 		);
 	}
 
@@ -470,8 +459,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* expectedErrorValue= */ null,
 			/* expectedErrorFile= */ null,
 			/* expectedExtraMetadata= */ [],
-			/* expectedMissingMetadata= */ [ 'implementationId' ],
-			/* implementationSelector= */ null
+			/* expectedMissingMetadata= */ [ 'implementationId' ]
 		);
 	}
 
@@ -485,8 +473,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* expectedErrorValue= */ null,
 			/* expectedErrorFile= */ testDataDir( 'evaluated-map-error_expected.json' ),
 			/* expectedExtraMetadata= */ [],
-			/* expectedMissingMetadata= */ [ 'implementationId' ],
-			/* implementationSelector= */ null
+			/* expectedMissingMetadata= */ [ 'implementationId' ]
 		);
 	}
 
@@ -500,8 +487,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* expectedErrorValue= */ null,
 			/* expectedErrorFile= */ testDataDir( 'evaluated-returns-degenerate_expected.json' ),
 			/* expectedExtraMetadata= */ [],
-			/* expectedMissingMetadata= */ [ 'implementationId' ],
-			/* implementationSelector= */ null
+			/* expectedMissingMetadata= */ [ 'implementationId' ]
 		);
 	}
 
@@ -516,8 +502,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* expectedErrorValue= */ null,
 			/* expectedErrorFile= */ null,
 			/* expectedExtraMetadata= */ [],
-			/* expectedMissingMetadata= */ [ 'implementationId' ],
-			/* implementationSelector= */ null
+			/* expectedMissingMetadata= */ [ 'implementationId' ]
 		);
 	}
 
@@ -532,8 +517,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* expectedErrorValue= */ null,
 			/* expectedErrorFile= */ null,
 			/* expectedExtraMetadata= */ [],
-			/* expectedMissingMetadata= */ [ 'implementationId' ],
-			/* implementationSelector= */ null
+			/* expectedMissingMetadata= */ [ 'implementationId' ]
 		);
 	}
 
@@ -548,8 +532,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* expectedErrorValue= */ null,
 			/* expectedErrorFile= */ null,
 			/* expectedExtraMetadata= */ [],
-			/* expectedMissingMetadata= */ [ 'implementationId' ],
-			/* implementationSelector= */ null
+			/* expectedMissingMetadata= */ [ 'implementationId' ]
 		);
 	}
 
@@ -570,8 +553,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* expectedErrorValue= */ null,
 			/* expectedErrorFile= */ null,
 			/* expectedExtraMetadata= */ [],
-			/* expectedMissingMetadata= */ [ 'implementationId' ],
-			/* implementationSelector= */ null
+			/* expectedMissingMetadata= */ [ 'implementationId' ]
 		);
 	}
 
@@ -592,8 +574,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* expectedErrorValue= */ null,
 			/* expectedErrorFile= */ null,
 			/* expectedExtraMetadata= */ [],
-			/* expectedMissingMetadata= */ [ 'implementationId' ],
-			/* implementationSelector= */ null
+			/* expectedMissingMetadata= */ [ 'implementationId' ]
 		);
 	}
 
@@ -614,8 +595,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* expectedErrorValue= */ null,
 			/* expectedErrorFile= */ null,
 			/* expectedExtraMetadata= */ [],
-			/* expectedMissingMetadata= */ [ 'implementationId' ],
-			/* implementationSelector= */ null
+			/* expectedMissingMetadata= */ [ 'implementationId' ]
 		);
 	}
 
@@ -636,8 +616,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* testName= */ 'generic if',
 			/* functionCall= */ genericIf,
 			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'Z10103-expanded.json' ),
-			/* expectedErrorState= */ false
+			/* expectedResultFile= */ testDataDir( 'Z10103-expanded.json' )
 		);
 	}
 
@@ -658,8 +637,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* testName= */ 'generic pair',
 			/* functionCall= */ genericPair,
 			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'Z88203-expanded.json' ),
-			/* expectedErrorState= */ false
+			/* expectedResultFile= */ testDataDir( 'Z88203-expanded.json' )
 		);
 	}
 
@@ -690,8 +668,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* testName= */ 'generic map',
 			/* functionCall= */ genericMap,
 			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'Z88303-expanded.json' ),
-			/* expectedErrorState= */ false
+			/* expectedResultFile= */ testDataDir( 'Z88303-expanded.json' )
 		);
 	}
 
@@ -702,8 +679,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* testName= */ 'map key can be Z6/String',
 			/* functionCall= */ mapCall,
 			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'map-key-z6-expected.json' ),
-			/* expectedErrorState= */ false
+			/* expectedResultFile= */ testDataDir( 'map-key-z6-expected.json' )
 		);
 	}
 
@@ -723,8 +699,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* expectedErrorValue= */ null,
 			/* expectedErrorFile= */ null,
 			/* expectedExtraMetadata= */ [],
-			/* expectedMissingMetadata= */ [ 'implementationId' ],
-			/* implementationSelector= */ null
+			/* expectedMissingMetadata= */ [ 'implementationId' ]
 		);
 	}
 
@@ -735,8 +710,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* testName= */ 'map key can be Z39/Key Reference',
 			/* functionCall= */ mapCall,
 			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'map-key-z39-expected.json' ),
-			/* expectedErrorState= */ false
+			/* expectedResultFile= */ testDataDir( 'map-key-z39-expected.json' )
 		);
 	}
 
@@ -762,8 +736,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* testName= */ 'good user-defined type',
 			/* functionCall= */ userDefinedIf,
 			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'Z88403-expected.json' ),
-			/* expectedErrorState= */ false
+			/* expectedResultFile= */ testDataDir( 'Z88403-expected.json' )
 		);
 	}
 
@@ -816,8 +789,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* testName= */ 'reference to user-defined type',
 			/* functionCall= */ userDefinedEcho,
 			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'type-only_expected.json' ),
-			/* expectedErrorState= */ false
+			/* expectedResultFile= */ testDataDir( 'type-only_expected.json' )
 		);
 	}
 
@@ -843,9 +815,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* expectedErrorState= */ true,
 			/* expectedErrorValue= */ null,
 			/* expectedErrorFile= */ null,
-			/* expectedExtraMetadata= */ [ 'test' ],
-			/* expectedMissingMetadata= */ [],
-			/* implementationSelector= */ null
+			/* expectedExtraMetadata= */ [ 'test' ]
 		);
 	}
 
@@ -878,8 +848,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* expectedErrorFile= */ testDataDir( 'bad-reference_expected.json' ),
 			/* expectedExtraMetadata= */ [],
 			// Error gets returned before implementation is selected
-			/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ],
-			/* implementationSelector= */ null
+			/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
 		);
 	}
 
@@ -921,8 +890,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* testName= */ 'Nonempty string with Z10084 validator',
 			/* functionCall= */ validateNonempty,
 			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'Z10084_nonempty_string_expected.json' ),
-			/* expectedErrorState= */ false
+			/* expectedResultFile= */ testDataDir( 'Z10084_nonempty_string_expected.json' )
 		);
 	}
 
@@ -1053,8 +1021,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* testName= */ 'wrap type',
 			/* functionCall= */ wrapCall,
 			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'wrap_expected.json' ),
-			/* expectedErrorState= */ false
+			/* expectedResultFile= */ testDataDir( 'wrap_expected.json' )
 		);
 	}
 
@@ -1077,8 +1044,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* testName= */ 'construct positive integer from string',
 			/* functionCall= */ naturalNumberCall,
 			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'positive-integer-15.json' ),
-			/* expectedErrorState= */ false
+			/* expectedResultFile= */ testDataDir( 'positive-integer-15.json' )
 		);
 	}
 
@@ -1108,8 +1074,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* testName= */ 'bind binary function',
 			/* functionCall= */ binaryBindCall,
 			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'bind-binary-expected.json' ),
-			/* expectedErrorState= */ false
+			/* expectedResultFile= */ testDataDir( 'bind-binary-expected.json' )
 		);
 	}
 
@@ -1125,8 +1090,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* expectedErrorFile= */ testDataDir( 'no-implementations-expected.json' ),
 			/* expectedExtraMetadata= */ [],
 			// Error gets returned before implementation is selected
-			/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ],
-			/* implementationSelector= */ null
+			/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
 		);
 	}
 
@@ -1286,8 +1250,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* testName= */ 'Built-ins are resolved when they are an argument to a function.',
 			/* functionCall= */ call,
 			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'expected-Z140.json' ),
-			/* expectedErrorState= */ false
+			/* expectedResultFile= */ testDataDir( 'expected-Z140.json' )
 		);
 	}
 
@@ -1308,8 +1271,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* testName= */ 'Built-ins are still resolved when they are an argument to a function.',
 			/* functionCall= */ call,
 			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'expected-Z40-Z4K2.json' ),
-			/* expectedErrorState= */ false
+			/* expectedResultFile= */ testDataDir( 'expected-Z40-Z4K2.json' )
 		);
 	}
 
@@ -1343,8 +1305,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* testName= */ 'Test with many on-wiki custom types',
 			/* functionCall= */ call,
 			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'expected-on-wiki-types.json' ),
-			/* expectedErrorState= */ false
+			/* expectedResultFile= */ testDataDir( 'expected-on-wiki-types.json' )
 		);
 	}
 
@@ -1363,8 +1324,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* testName= */ 'Test that non-top-level argument values are resolved',
 			/* functionCall= */ call,
 			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'expected-non-top-level-reference.json' ),
-			/* expectedErrorState= */ false
+			/* expectedResultFile= */ testDataDir( 'expected-non-top-level-reference.json' )
 		);
 	}
 
@@ -1509,8 +1469,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* testName= */ 'Test that reify avoids infinite expansions',
 			/* functionCall= */ call,
 			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'expected-reified-integer.json' ),
-			/* expectedErrorState= */ false
+			/* expectedResultFile= */ testDataDir( 'expected-reified-integer.json' )
 		);
 	}
 
@@ -1743,65 +1702,33 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* testName= */ 'function call for Z802 with reference to Z902',
 		/* functionCall= */ readJSON( testDataDir( 'Z802_false.json' ) ),
 		/* expectedResult= */ null,
-		/* expectedResultFile= */ testDataDir( 'Z902_false_expected.json' ),
-		/* expectedErrorState= */ false,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedResultFile= */ testDataDir( 'Z902_false_expected.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for the false Z902 (if), the dissembler',
 		/* functionCall= */ readJSON( testDataDir( 'Z902_false.json' ) ),
 		/* expectedResult= */ null,
-		/* expectedResultFile= */ testDataDir( 'Z902_false_expected.json' ),
-		/* expectedErrorState= */ false,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedResultFile= */ testDataDir( 'Z902_false_expected.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for the true Z902 (if), the good if',
 		/* functionCall= */ readJSON( testDataDir( 'Z902_true.json' ) ),
 		/* expectedResult= */ null,
-		/* expectedResultFile= */ testDataDir( 'Z902_true_expected.json' ),
-		/* expectedErrorState= */ false,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedResultFile= */ testDataDir( 'Z902_true_expected.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z803 with reference to Z903',
 		/* functionCall= */ readJSON( testDataDir( 'Z903.json' ) ),
-		/* expectedResult= */ 'funicle',
-		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ false,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedResult= */ 'funicle'
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z903 (value by key)',
 		/* functionCall= */ readJSON( testDataDir( 'Z903.json' ) ),
-		/* expectedResult= */ 'funicle',
-		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ false,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedResult= */ 'funicle'
 	);
 
 	attemptOrchestration(
@@ -1811,10 +1738,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* expectedResultFile= */ null,
 		/* expectedErrorState= */ true,
 		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ testDataDir( 'Z903_bad_key_expected.json' ),
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorFile= */ testDataDir( 'Z903_bad_key_expected.json' )
 	);
 
 	attemptOrchestration(
@@ -1822,12 +1746,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z804.json' ) ),
 		/* expectedResult= */ null,
 		/* expectedResultFile= */ testDataDir( 'Z804_expected.json' ),
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -1835,12 +1754,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z805.json' ) ),
 		/* expectedResult= */ null,
 		/* expectedResultFile= */ testDataDir( 'Z905_expected.json' ),
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -1848,12 +1762,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z905.json' ) ),
 		/* expectedResult= */ null,
 		/* expectedResultFile= */ testDataDir( 'Z905_expected.json' ),
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -1861,12 +1770,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z808.json' ) ),
 		/* expectedResult= */ null,
 		/* expectedResultFile= */ testDataDir( 'Z908_expected.json' ),
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -1874,12 +1778,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z908.json' ) ),
 		/* expectedResult= */ null,
 		/* expectedResultFile= */ testDataDir( 'Z908_expected.json' ),
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -1887,12 +1786,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z810.json' ) ),
 		/* expectedResult= */ null,
 		/* expectedResultFile= */ testDataDir( 'Z910_expected.json' ),
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -1900,12 +1794,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z810_empty_Z881.json' ) ),
 		/* expectedResult= */ null,
 		/* expectedResultFile= */ testDataDir( 'Z910_empty_Z881_expected.json' ),
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -1913,12 +1802,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z810_full_Z881.json' ) ),
 		/* expectedResult= */ null,
 		/* expectedResultFile= */ testDataDir( 'Z910_full_Z881_expected.json' ),
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -1926,12 +1810,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z910.json' ) ),
 		/* expectedResult= */ null,
 		/* expectedResultFile= */ testDataDir( 'Z910_expected.json' ),
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -1939,12 +1818,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z910_empty_Z881.json' ) ),
 		/* expectedResult= */ null,
 		/* expectedResultFile= */ testDataDir( 'Z910_empty_Z881_expected.json' ),
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -1952,12 +1826,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z910_full_Z881.json' ) ),
 		/* expectedResult= */ null,
 		/* expectedResultFile= */ testDataDir( 'Z910_full_Z881_expected.json' ),
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -1965,12 +1834,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z811.json' ) ),
 		/* expectedResult= */ 'arbitrary ZObject',
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -1978,12 +1842,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z811_full_Z881.json' ) ),
 		/* expectedResult= */ 'i met a traveler from an antique land',
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -1993,10 +1852,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* expectedResultFile= */ null,
 		/* expectedErrorState= */ true,
 		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ testDataDir( 'Z811-short-form-empty-Z881_expected-error.json' ),
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorFile= */ testDataDir( 'Z811-short-form-empty-Z881_expected-error.json' )
 	);
 
 	attemptOrchestration(
@@ -2004,12 +1860,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z911.json' ) ),
 		/* expectedResult= */ 'arbitrary ZObject',
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -2017,12 +1868,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z911_full_Z881.json' ) ),
 		/* expectedResult= */ 'i met a traveler from an antique land',
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -2032,10 +1878,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* expectedResultFile= */ null,
 		/* expectedErrorState= */ true,
 		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ testDataDir( 'Z911_empty_Z881_expected_error.json' ),
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorFile= */ testDataDir( 'Z911_empty_Z881_expected_error.json' )
 	);
 
 	attemptOrchestration(
@@ -2045,10 +1888,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* expectedResultFile= */ null,
 		/* expectedErrorState= */ true,
 		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ testDataDir( 'Z811-reference-to-Z911-empty-Z881_expected-error.json' ),
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorFile= */ testDataDir( 'Z811-reference-to-Z911-empty-Z881_expected-error.json' )
 	);
 
 	attemptOrchestration(
@@ -2056,12 +1896,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z812.json' ) ),
 		/* expectedResult= */ [ 'Z6', 'specific ZObject' ],
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -2069,12 +1904,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z812_full_Z881.json' ) ),
 		/* expectedResult= */ null,
 		/* expectedResultFile= */ testDataDir( 'Z912_full_Z881_expected.json' ),
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -2084,10 +1914,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* expectedResultFile= */ null,
 		/* expectedErrorState= */ true,
 		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ testDataDir( 'Z812-short-form-empty-Z881_expected-error.json' ),
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorFile= */ testDataDir( 'Z812-short-form-empty-Z881_expected-error.json' )
 	);
 
 	attemptOrchestration(
@@ -2095,12 +1922,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z912.json' ) ),
 		/* expectedResult= */ [ 'Z6', 'specific ZObject' ],
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -2108,12 +1930,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z912_full_Z881.json' ) ),
 		/* expectedResult= */ null,
 		/* expectedResultFile= */ testDataDir( 'Z912_full_Z881_expected.json' ),
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -2123,10 +1940,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* expectedResultFile= */ null,
 		/* expectedErrorState= */ true,
 		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ testDataDir( 'Z912_empty_Z881_expected_error.json' ),
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorFile= */ testDataDir( 'Z912_empty_Z881_expected_error.json' )
 	);
 
 	attemptOrchestration(
@@ -2136,10 +1950,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* expectedResultFile= */ null,
 		/* expectedErrorState= */ true,
 		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ testDataDir( 'Z812-reference-to-Z912-empty-Z881_expected-error.json' ),
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorFile= */ testDataDir( 'Z812-reference-to-Z912-empty-Z881_expected-error.json' )
 	);
 
 	attemptOrchestration(
@@ -2147,12 +1958,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z813_empty_benjamin.json' ) ),
 		/* expectedResult= */ { Z1K1: 'Z40', Z40K1: 'Z41' },
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -2160,12 +1966,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z813_empty_Z881.json' ) ),
 		/* expectedResult= */ { Z1K1: 'Z40', Z40K1: 'Z41' },
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -2173,12 +1974,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z813_full_Z881.json' ) ),
 		/* expectedResult= */ { Z1K1: 'Z40', Z40K1: 'Z42' },
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -2186,12 +1982,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z813_full_Z881.json' ) ),
 		/* expectedResult= */ { Z1K1: 'Z40', Z40K1: 'Z42' },
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -2199,12 +1990,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z913_empty_benjamin.json' ) ),
 		/* expectedResult= */ { Z1K1: 'Z40', Z40K1: 'Z41' },
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -2212,12 +1998,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z913_empty_Z881.json' ) ),
 		/* expectedResult= */ { Z1K1: 'Z40', Z40K1: 'Z41' },
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -2225,12 +2006,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z913_full_benjamin.json' ) ),
 		/* expectedResult= */ { Z1K1: 'Z40', Z40K1: 'Z42' },
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -2238,12 +2014,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z913_full_Z881.json' ) ),
 		/* expectedResult= */ { Z1K1: 'Z40', Z40K1: 'Z42' },
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -2251,12 +2022,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z821.json' ) ),
 		/* expectedResult= */ 'first element of pair',
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -2264,12 +2030,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z921.json' ) ),
 		/* expectedResult= */ 'first element of pair',
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -2277,12 +2038,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z822.json' ) ),
 		/* expectedResult= */ '2nd element of pair',
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -2290,12 +2046,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z922.json' ) ),
 		/* expectedResult= */ '2nd element of pair',
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -2303,12 +2054,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z868.json' ) ),
 		/* expectedResult= */ null,
 		/* expectedResultFile= */ testDataDir( 'Z968_expected.json' ),
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -2316,12 +2062,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z968.json' ) ),
 		/* expectedResult= */ null,
 		/* expectedResultFile= */ testDataDir( 'Z968_expected.json' ),
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -2329,12 +2070,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z968_emoji.json' ) ),
 		/* expectedResult= */ null,
 		/* expectedResultFile= */ testDataDir( 'Z968_emoji_expected.json' ),
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	{
@@ -2663,12 +2399,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z883.json' ) ),
 		/* expectedResult= */ null,
 		/* expectedResultFile= */ testDataDir( 'Z883_expected.json' ),
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	{
@@ -2690,12 +2421,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z886.json' ) ),
 		/* expectedResult= */ 'mus',
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -2703,12 +2429,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z886_with_Z881.json' ) ),
 		/* expectedResult= */ 'mus',
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -2716,12 +2437,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z986.json' ) ),
 		/* expectedResult= */ 'mus',
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -2729,12 +2445,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z986_with_Z881.json' ) ),
 		/* expectedResult= */ 'mus',
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -2742,12 +2453,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z986_emoji.json' ) ),
 		/* expectedResult= */ null,
 		/* expectedResultFile= */ testDataDir( 'Z986_emoji_expected.json' ),
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -2755,12 +2461,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z986_emoji_with_Z881.json' ) ),
 		/* expectedResult= */ null,
 		/* expectedResultFile= */ testDataDir( 'Z986_emoji_expected.json' ),
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -2768,12 +2469,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z888_same.json' ) ),
 		/* expectedResult= */ { Z1K1: 'Z40', Z40K1: 'Z41' },
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -2781,12 +2477,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z988_same.json' ) ),
 		/* expectedResult= */ { Z1K1: 'Z40', Z40K1: 'Z41' },
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -2794,12 +2485,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z988_different.json' ) ),
 		/* expectedResult= */ { Z1K1: 'Z40', Z40K1: 'Z42' },
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -2807,12 +2493,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z899.json' ) ),
 		/* expectedResult= */ 'Z11',
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -2820,12 +2501,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z999.json' ) ),
 		/* expectedResult= */ 'Z11',
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	// TODO (T341518): Catch this error more explicitly.
@@ -2838,8 +2514,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* expectedErrorValue= */ null,
 		/* expectedErrorFile= */ testDataDir( 'Z899-degenerate_expected.json' ),
 		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ],
-		/* implementationSelector= */ null
+		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
 	);
 
 	attemptOrchestration(
@@ -2847,12 +2522,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z988_different_non-normalized.json' ) ),
 		/* expectedResult= */ { Z1K1: 'Z40', Z40K1: 'Z42' },
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -2864,8 +2534,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* expectedErrorValue= */ null,
 		/* expectedErrorFile= */ null,
 		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [ 'implementationId' ],
-		/* implementationSelector= */ null
+		/* expectedMissingMetadata= */ [ 'implementationId' ]
 	);
 
 	attemptOrchestration(
@@ -2877,8 +2546,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* expectedErrorValue= */ null,
 		/* expectedErrorFile= */ null,
 		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [ 'implementationId' ],
-		/* implementationSelector= */ null
+		/* expectedMissingMetadata= */ [ 'implementationId' ]
 	);
 
 	attemptOrchestration(
@@ -2890,8 +2558,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* expectedErrorValue= */ null,
 		/* expectedErrorFile= */ null,
 		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [ 'implementationId' ],
-		/* implementationSelector= */ null
+		/* expectedMissingMetadata= */ [ 'implementationId' ]
 	);
 
 	attemptOrchestration(
@@ -2899,12 +2566,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z6_english.json' ) ),
 		/* expectedResult= */ { Z1K1: 'Z60', Z60K1: 'en' },
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -2912,12 +2574,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z989_different_length.json' ) ),
 		/* expectedResult= */ { Z1K1: 'Z40', Z40K1: 'Z42' },
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -2925,12 +2582,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z989_different_elements.json' ) ),
 		/* expectedResult= */ { Z1K1: 'Z40', Z40K1: 'Z42' },
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -2938,12 +2590,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* functionCall= */ readJSON( testDataDir( 'Z989_equal.json' ) ),
 		/* expectedResult= */ { Z1K1: 'Z40', Z40K1: 'Z41' },
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorState= */ true
 	);
 
 	attemptOrchestration(
@@ -2955,8 +2602,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* expectedErrorValue= */ null,
 		/* expectedErrorFile= */ null,
 		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [ 'implementationId' ],
-		/* implementationSelector= */ null
+		/* expectedMissingMetadata= */ [ 'implementationId' ]
 	);
 
 	attemptOrchestration(
@@ -2968,8 +2614,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* expectedErrorValue= */ null,
 		/* expectedErrorFile= */ testDataDir( 'multilingual-text-duplicate-langs-error.json' ),
 		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ],
-		/* implementationSelector= */ null
+		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
 	);
 
 	attemptOrchestration(
@@ -2981,8 +2626,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* expectedErrorValue= */ null,
 		/* expectedErrorFile= */ testDataDir( 'wrong-typed-implementation-expected.json' ),
 		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ],
-		/* implementationSelector= */ null
+		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
 	);
 
 	attemptOrchestration(
@@ -2994,115 +2638,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		/* expectedErrorValue= */ null,
 		/* expectedErrorFile= */ testDataDir( 'empty-Z14K2_expected.json' ),
 		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ],
-		/* implementationSelector= */ null
-	);
-
-	// Same as 'function call for Z804', except with specified implementation selector
-	attemptOrchestration(
-		/* testName= */ 'function call for Z804, with FirstImplementationSelector',
-		/* functionCall= */ readJSON( testDataDir( 'Z804.json' ) ),
-		/* expectedResult= */ null,
-		/* expectedResultFile= */ testDataDir( 'Z804_expected.json' ),
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ new FirstImplementationSelector()
-	);
-
-	// Same as 'function call for Z804', except with specified implementation selector
-	attemptOrchestration(
-		/* testName= */ 'function call for Z804, with RandomImplementationSelector',
-		/* functionCall= */ readJSON( testDataDir( 'Z804.json' ) ),
-		/* expectedResult= */ null,
-		/* expectedResultFile= */ testDataDir( 'Z804_expected.json' ),
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ new RandomImplementationSelector()
-	);
-
-	// Same as 'evaluated function call', except with specified implementation selector
-	attemptOrchestration(
-		/* testName= */ 'evaluated function call, with FirstImplementationSelector',
-		/* functionCall= */ readJSON( testDataDir( 'evaluated.json' ) ),
-		/* expectedResult= */ null,
-		/* expectedResultFile= */ testDataDir( 'evaluated-13.json' ),
-		/* expectedErrorState= */ false,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [ 'implementationId' ],
-		/* implementationSelector= */ new FirstImplementationSelector()
-	);
-
-	// Same as 'evaluated function call', except with specified implementation selector
-	attemptOrchestration(
-		/* testName= */ 'evaluated function call, with RandomImplementationSelector',
-		/* functionCall= */ readJSON( testDataDir( 'evaluated.json' ) ),
-		/* expectedResult= */ null,
-		/* expectedResultFile= */ testDataDir( 'evaluated-13.json' ),
-		/* expectedErrorState= */ false,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [ 'implementationId' ],
-		/* implementationSelector= */ new RandomImplementationSelector()
-	);
-
-	{
-		class SecondImplementationSelector {
-			* generate( implementations ) {
-				yield implementations[ 1 ];
-				yield implementations[ 0 ];
-				for ( let i = 2; i < implementations.length; ++i ) {
-					yield implementations[ i ];
-				}
-			}
-		}
-
-		attemptOrchestration(
-			/* testName= */ 'multiple implementations',
-			/* functionCall= */ readJSON( testDataDir( 'multiple-implementations.json' ) ),
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'multiple-implementations_expected.json' ),
-			/* expectedErrorState= */ false,
-			/* expectedErrorValue= */ null,
-			/* expectedErrorFile= */ null,
-			/* expectedExtraMetadata= */ [],
-			/* expectedMissingMetadata= */ [ 'implementationId' ],
-			/* implementationSelector= */ new SecondImplementationSelector()
-		);
-	}
-
-	attemptOrchestration(
-		/* testName= */ 'first implementation\'s programming language is nonexistent',
-		/* functionCall= */ readJSON( testDataDir( 'first-implementation-programming-language-nonexistent.json' ) ),
-		/* expectedResult= */ null,
-		/* expectedResultFile= */ testDataDir( 'first-implementation-nonexistent_expected.json' ),
-		/* expectedErrorState= */ false,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [ 'implementationId' ],
-		/* implementationSelector= */ new FirstImplementationSelector()
-	);
-
-	attemptOrchestration(
-		/* testName= */ 'first implementation\'s evaluator is down',
-		/* functionCall= */ readJSON( testDataDir( 'first-implementation-evaluator-down.json' ) ),
-		/* expectedResult= */ null,
-		/* expectedResultFile= */ testDataDir( 'first-implementation-evaluator-down_expected.json' ),
-		/* expectedErrorState= */ false,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [ 'implementationId' ],
-		/* implementationSelector= */ new FirstImplementationSelector()
+		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
 	);
 
 	{
@@ -3131,57 +2667,6 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* allowCustomDerializers= */ true
 		);
 	}
-
-	const testBadFunctionCall = function ( name, zobject, zobjectExpected = null ) {
-		// Every case generates the same error, except the zobject appears twice in the error,
-		// once in canonical form and once in normal form.  In most cases, zobject works fine
-		// as the canonical form, but in a couple edge cases, we use zobjectExpected for that.
-		const expectedError = readJSON( testDataDir( 'error-not-fn.json' ) );
-		expectedError.Z5K2.Z518K2 = zobjectExpected === null ? zobject : zobjectExpected;
-		expectedError.Z5K2.Z518K3.Z5K2.Z502K2.Z5K2.Z511K2.Z99K1 = normalize( zobject ).Z22K1;
-		return attemptOrchestration(
-			/* testName= */ name,
-			/* functionCall= */ zobject,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ null,
-			/* expectedErrorState= */ true,
-			/* expectedErrorValue= */ expectedError,
-			/* expectedErrorFile= */ null,
-			/* expectedExtraMetadata= */ [],
-			/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ],
-			/* implementationSelector= */ null
-		);
-	};
-
-	testBadFunctionCall( 'well-formed empty Z6 string', { Z1K1: 'Z6', Z6K1: '' }, '' );
-
-	testBadFunctionCall( 'return string literal', 'Hello' );
-
-	testBadFunctionCall( 'return string literal with space', 'Hello World!' );
-
-	testBadFunctionCall( 'empty Z6 string', '' );
-
-	testBadFunctionCall( 'messy string', 'This is a [basic] complicated test {string}!' );
-
-	testBadFunctionCall( 'empty list', [], [ 'Z1' ] );
-
-	testBadFunctionCall( 'string singleton list', [ 'Test' ] );
-
-	testBadFunctionCall( 'string multiple list', [ 'Test', 'Test2', 'Test3' ] );
-
-	testBadFunctionCall( 'record singleton list', [ { Z1K1: 'Z60', Z2K1: 'Test' } ] );
-
-	testBadFunctionCall( 'simple double-quoted string', '"test"' );
-
-	testBadFunctionCall( 'empty double-quoted string', '""' );
-
-	testBadFunctionCall( 'well formed Z6 object as string', '{ "Z1K1": "Z6", "Z6K1": "" }' );
-
-	testBadFunctionCall( 'messy double-quoted string', '"This is a [basic] complicated test {string}!"' );
-
-	testBadFunctionCall( 'string empty list', '[]' );
-
-	testBadFunctionCall( 'string singleton list', '["Test"]' );
 
 	// Z823 returns TypedPair<Z1, TypedMap<Z6, Z1>>.  As Z823 is the only function whose
 	// Z22K1/result includes a metadata map (and metadata maps contain nondeterministic values),

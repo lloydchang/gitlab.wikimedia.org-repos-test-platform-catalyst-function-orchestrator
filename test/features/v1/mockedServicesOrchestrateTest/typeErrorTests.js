@@ -6,7 +6,7 @@ const { testDataDir } = require( '../../../utils/testFileUtils.js' );
 const { MediaWikiStub, EvaluatorStub, mockMediaWiki, mockEvaluator, mockLocalhost } = require( '../../../mockUtils.js' );
 const { attemptOrchestration, WIKI_URI, EVAL_URI } = require( './../mswTestRunner.js' );
 
-describe( 'mockedServices – Validation tests', function () { // eslint-disable-line no-undef
+describe( 'mockedServices – Type error tests', function () { // eslint-disable-line no-undef
 	const wikiStub = new MediaWikiStub();
 	const evaluatorStub = new EvaluatorStub();
 
