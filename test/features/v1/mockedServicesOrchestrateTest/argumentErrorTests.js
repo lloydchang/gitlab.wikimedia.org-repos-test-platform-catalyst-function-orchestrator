@@ -32,12 +32,12 @@ describe( 'mockedServices – Argumment error tests', function () {
 
 	attemptOrchestration(
 		/* testName= */ 'argument name error: misnamed argument',
-		/* functionCall= */ readJSON( testDataDir( 'misnamed-argument.json' ) ),
+		/* functionCall= */ readJSON( testDataDir( 'invalid_call_misnamed_argument.call.json' ) ),
 		/* expectedResult= */ null,
 		/* expectedResultFile= */ null,
 		/* expectedErrorState= */ true,
 		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ testDataDir( 'invalid_call_misnamed_argument_expected.json' ),
+		/* expectedErrorFile= */ testDataDir( 'invalid_call_misnamed_argument.expected.json' ),
 		/* expectedExtraMetadata= */[],
 		/* expectedMissingMetadata= */[ 'implementationId' ],
 		/* implementationSelector= */ null
@@ -51,12 +51,12 @@ describe( 'mockedServices – Argumment error tests', function () {
 
 	attemptOrchestration(
 		/* testName= */ 'argument name error: list type misnamed argument',
-		/* functionCall= */ readJSON( testDataDir( 'misnamed-argument-list.json' ) ),
+		/* functionCall= */ readJSON( testDataDir( 'invalid_call_misnamed_argument_list.call.json' ) ),
 		/* expectedResult= */ null,
 		/* expectedResultFile= */ null,
 		/* expectedErrorState= */ true,
 		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ testDataDir( 'invalid_call_misnamed_argument_list_expected.json' ),
+		/* expectedErrorFile= */ testDataDir( 'invalid_call_misnamed_argument_list.expected.json' ),
 		/* expectedExtraMetadata= */[],
 		/* expectedMissingMetadata= */[ 'implementationId' ],
 		/* implementationSelector= */ null
@@ -70,12 +70,12 @@ describe( 'mockedServices – Argumment error tests', function () {
 
 	attemptOrchestration(
 		/* testName= */ 'argument error: missing argument',
-		/* functionCall= */ readJSON( testDataDir( 'missing-argument.json' ) ),
+		/* functionCall= */ readJSON( testDataDir( 'invalid_call_missing_argument.call.json' ) ),
 		/* expectedResult= */ null,
 		/* expectedResultFile= */ null,
 		/* expectedErrorState= */ true,
 		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ testDataDir( 'invalid_call_missing_argument_expected.json' ),
+		/* expectedErrorFile= */ testDataDir( 'invalid_call_missing_argument.expected.json' ),
 		/* expectedExtraMetadata= */[],
 		// Error gets returned before implementation is selected
 		/* expectedMissingMetadata= */[ 'implementationId', 'implementationType' ],
