@@ -9,7 +9,7 @@ const { attemptOrchestration, WIKI_URI, EVAL_URI } = require( './../mswTestRunne
 const { makeMappedResultEnvelope } = require( '../../../../function-schemata/javascript/src/utils.js' );
 const { FirstImplementationSelector, RandomImplementationSelector } = require( '../../../../src/implementationSelector' );
 
-describe( 'mockedServices – Implementation selector tests', function () { // eslint-disable-line no-undef
+describe( 'mockedServices – Implementation selector tests', function () {
 	const wikiStub = new MediaWikiStub();
 	const evaluatorStub = new EvaluatorStub();
 
@@ -19,14 +19,14 @@ describe( 'mockedServices – Implementation selector tests', function () { // e
 		mockLocalhost()
 	);
 
-	before( async () => { // eslint-disable-line no-undef
+	before( async () => {
 		// Set evaluator response for test "evaluated function call"
 		evaluatorStub.setZId( 'Z1000', ( unused ) => makeMappedResultEnvelope( { Z1K1: 'Z6', Z6K1: '13' }, null ) ); // eslint-disable-line no-unused-vars
 
 		return mockServiceWorker.listen();
 	} );
 
-	after( () => { // eslint-disable-line no-undef
+	after( () => {
 		return mockServiceWorker.resetHandlers();
 	} );
 

@@ -4,15 +4,15 @@ const assert = require( '../../utils/assert.js' );
 const { ZWrapper } = require( '../../../src/ZWrapper' );
 const { BaseFrame, EmptyFrame } = require( '../../../src/frame.js' );
 
-describe( 'ZWrapper test', function () { // eslint-disable-line no-undef
+describe( 'ZWrapper test', function () {
 
-	it( 'ZWrapper class string construction', () => { // eslint-disable-line no-undef
+	it( 'ZWrapper class string construction', () => {
 		const stringIsNotAZWrapper = ZWrapper.create( 'Hello I am a test string', new EmptyFrame() );
 
 		assert.deepEqual( stringIsNotAZWrapper, 'Hello I am a test string' );
 	} );
 
-	it( 'ZWrapper class construction', () => { // eslint-disable-line no-undef
+	it( 'ZWrapper class construction', () => {
 		const aReference = { Z1K1: 'Z9', Z9K1: 'Z9' };
 		const aReferenceZWrapper = ZWrapper.create( aReference, new EmptyFrame() );
 		assert.deepEqual( aReference, aReferenceZWrapper.asJSON() );
@@ -20,14 +20,14 @@ describe( 'ZWrapper test', function () { // eslint-disable-line no-undef
 		assert.deepEqual( 'Z9', aReferenceZWrapper.Z1K1 );
 	} );
 
-	it( 'ZWrapper class construction with degenerate input', () => { // eslint-disable-line no-undef
+	it( 'ZWrapper class construction with degenerate input', () => {
 		const degenerateObject = { Z1K1: 'Z6', Z6K1: 13 };
 		assert.throws( () => {
 			ZWrapper.create( degenerateObject, new EmptyFrame() );
 		} );
 	} );
 
-	it( 'ZWrapper resolution', async () => { // eslint-disable-line no-undef
+	it( 'ZWrapper resolution', async () => {
 		const theTrueTrue = {
 			Z1K1: {
 				Z1K1: 'Z9',
@@ -46,7 +46,7 @@ describe( 'ZWrapper test', function () { // eslint-disable-line no-undef
 		assert.deepEqual( theTrueTrue.Z1K1, georgieWrapper.resolved_.get( 'Z1K1' ).asJSON() );
 	} );
 
-	it( 'ZWrapper heuristic resolution', async () => { // eslint-disable-line no-undef
+	it( 'ZWrapper heuristic resolution', async () => {
 		const functionallyTheTruth = {
 			Z1K1: {
 				Z1K1: 'Z9',
@@ -81,7 +81,7 @@ describe( 'ZWrapper test', function () { // eslint-disable-line no-undef
 		assert.isTrue( theError.toString().includes( 'Invalid identity' ) );
 	} );
 
-	it( 'ZWrapper debugObject', () => { // eslint-disable-line no-undef
+	it( 'ZWrapper debugObject', () => {
 		const nullZReferenceString = 'Z24';
 		const nullZReference = { Z1K1: 'Z9', Z9K1: nullZReferenceString };
 		const nullZWrapper = ZWrapper.create( nullZReference, new EmptyFrame() );
@@ -115,7 +115,7 @@ describe( 'ZWrapper test', function () { // eslint-disable-line no-undef
 		);
 	} );
 
-	it( 'ZWrapper asJSON, asJSONEphemeral respect correct keys', () => { // eslint-disable-line no-undef
+	it( 'ZWrapper asJSON, asJSONEphemeral respect correct keys', () => {
 		const theObject = {
 			Z1K1: {
 				Z1K1: 'Z9',

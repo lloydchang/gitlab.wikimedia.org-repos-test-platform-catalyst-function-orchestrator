@@ -6,7 +6,7 @@ const { testDataDir } = require( '../../../utils/testFileUtils.js' );
 const { MediaWikiStub, EvaluatorStub, mockMediaWiki, mockEvaluator, mockLocalhost } = require( '../../../mockUtils.js' );
 const { attemptOrchestration, WIKI_URI, EVAL_URI } = require( './../mswTestRunner.js' );
 
-describe( 'mockedServices – Validation tests', function () { // eslint-disable-line no-undef
+describe( 'mockedServices – Validation tests', function () {
 	const wikiStub = new MediaWikiStub();
 	const evaluatorStub = new EvaluatorStub();
 
@@ -16,11 +16,11 @@ describe( 'mockedServices – Validation tests', function () { // eslint-disable
 		mockLocalhost()
 	);
 
-	before( async () => { // eslint-disable-line no-undef
+	before( async () => {
 		return mockServiceWorker.listen();
 	} );
 
-	after( () => { // eslint-disable-line no-undef
+	after( () => {
 		return mockServiceWorker.resetHandlers();
 	} );
 

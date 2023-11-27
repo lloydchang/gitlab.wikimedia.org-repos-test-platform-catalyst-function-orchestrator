@@ -4,17 +4,17 @@ const preq = require( 'preq' );
 const assert = require( '../../utils/assert.js' );
 const Server = require( '../../utils/server.js' );
 
-describe( 'express app', function () { // eslint-disable-line no-undef
+describe( 'express app', function () {
 
 	this.timeout( 20000 );
 
 	const server = new Server();
 
-	before( () => server.start() ); // eslint-disable-line no-undef
+	before( () => server.start() );
 
-	after( () => server.stop() ); // eslint-disable-line no-undef
+	after( () => server.stop() );
 
-	it( 'should get robots.txt', () => { // eslint-disable-line no-undef
+	it( 'should get robots.txt', () => {
 		return preq.get( {
 			uri: `${server.config.uri}robots.txt`
 		} ).then( ( res ) => {
@@ -23,7 +23,7 @@ describe( 'express app', function () { // eslint-disable-line no-undef
 		} );
 	} );
 
-	it( 'should set CORS headers', () => { // eslint-disable-line no-undef
+	it( 'should set CORS headers', () => {
 		if ( server.config.service.conf.cors === false ) {
 			return true;
 		}
@@ -37,7 +37,7 @@ describe( 'express app', function () { // eslint-disable-line no-undef
 		} );
 	} );
 
-	it( 'should set CSP headers', () => { // eslint-disable-line no-undef
+	it( 'should set CSP headers', () => {
 		if ( server.config.service.conf.csp === false ) {
 			return true;
 		}
@@ -52,7 +52,7 @@ describe( 'express app', function () { // eslint-disable-line no-undef
 		} );
 	} );
 
-	it( 'should get static content gzipped', () => { // eslint-disable-line no-undef
+	it( 'should get static content gzipped', () => {
 		return preq.get( {
 			uri: `${server.config.uri}static/index.html`,
 			headers: {
@@ -66,7 +66,7 @@ describe( 'express app', function () { // eslint-disable-line no-undef
 		} );
 	} );
 
-	it( 'should get static content uncompressed', () => { // eslint-disable-line no-undef
+	it( 'should get static content uncompressed', () => {
 		return preq.get( {
 			uri: `${server.config.uri}static/index.html`,
 			headers: {

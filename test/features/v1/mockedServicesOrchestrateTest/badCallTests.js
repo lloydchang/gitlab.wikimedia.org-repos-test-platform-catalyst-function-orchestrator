@@ -8,7 +8,7 @@ const { attemptOrchestration, WIKI_URI, EVAL_URI } = require( './../mswTestRunne
 
 const normalize = require( '../../../../function-schemata/javascript/src/normalize.js' );
 
-describe( 'mockedServices – Bad call tests', function () { // eslint-disable-line no-undef
+describe( 'mockedServices – Bad call tests', function () {
 	const wikiStub = new MediaWikiStub();
 	const evaluatorStub = new EvaluatorStub();
 
@@ -18,11 +18,11 @@ describe( 'mockedServices – Bad call tests', function () { // eslint-disable-l
 		mockLocalhost()
 	);
 
-	before( async () => { // eslint-disable-line no-undef
+	before( async () => {
 		return mockServiceWorker.listen();
 	} );
 
-	after( () => { // eslint-disable-line no-undef
+	after( () => {
 		return mockServiceWorker.resetHandlers();
 	} );
 

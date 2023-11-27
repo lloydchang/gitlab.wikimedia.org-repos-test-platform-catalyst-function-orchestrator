@@ -58,7 +58,7 @@ const attemptOrchestrationTestMode = function (
 	requestId,
 	allowCustomDerializers ) {
 
-	( skip ? it.skip : it )( // eslint-disable-line no-undef
+	( skip ? it.skip : it )(
 		'orchestration test: ' + testName,
 		async () => {
 			const resultExpectationFailure = testName + ' returns the expected output, if any';
@@ -139,7 +139,7 @@ const attemptOrchestrationRegenerationMode = function (
 	skip,
 	requestId,
 	allowCustomDerializers ) {
-	( skip ? it.skip : it )( // eslint-disable-line no-undef
+	( skip ? it.skip : it )(
 		'regenerating output for ' + testName,
 		async () => {
 			const invariants = getTestInvariants(

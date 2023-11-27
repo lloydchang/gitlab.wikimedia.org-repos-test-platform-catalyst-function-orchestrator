@@ -19,7 +19,7 @@ const { getTestInvariants, MediaWikiStub, EvaluatorStub, mockMediaWiki, mockEval
 const { attemptOrchestration, WIKI_URI, EVAL_URI } = require( './mswTestRunner.js' );
 const { orchestrate } = require( '../../../src/orchestrate.js' );
 
-describe( 'orchestrate', function () { // eslint-disable-line no-undef
+describe( 'orchestrate', function () {
 	const wikiStub = new MediaWikiStub();
 	const evaluatorStub = new EvaluatorStub();
 
@@ -29,28 +29,24 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		mockLocalhost()
 	);
 
-	before( async () => { // eslint-disable-line no-undef
+	before( async () => {
 		// Set evaluator response for test "evaluated function call"
-		evaluatorStub.setZId( 'Z1000', ( unused ) => makeMappedResultEnvelope( { Z1K1: 'Z6', Z6K1: '13' }, null ) ); // eslint-disable-line no-unused-vars
+		evaluatorStub.setZId( 'Z1000', () => makeMappedResultEnvelope( { Z1K1: 'Z6', Z6K1: '13' }, null ) );
 		// Set evaluator response for test "failed evaluated function call"
-		evaluatorStub.setZId( 'Z420420', ( unused ) => 'naw', 500 ); // eslint-disable-line no-unused-vars
+		evaluatorStub.setZId( 'Z420420', () => 'naw', 500 );
 		// Set evaluator response for test "evaluated function call, result and empty map"
-		evaluatorStub.setZId( 'Z1001', ( unused ) => // eslint-disable-line no-unused-vars
-			readJSON( testDataDir( 'Z22-map-result-only.json' ) ),
-		null );
+		evaluatorStub.setZId( 'Z1001', () => readJSON( testDataDir( 'Z22-map-result-only.json' ) ) );
 		// Set evaluator response for test "evaluated function call, result and simple map"
-		evaluatorStub.setZId( 'Z1002', ( unused ) => // eslint-disable-line no-unused-vars
-			readJSON( testDataDir( 'Z22-map-basic.json' ) ),
-		null );
+		evaluatorStub.setZId( 'Z1002', () => readJSON( testDataDir( 'Z22-map-basic.json' ) ) );
 		// Set evaluator response for test "evaluated function call, void result"
 		const evaluatorResponseZ1003 = readJSON( testDataDir( 'Z22-map-error.json' ) );
 		const errorTermZ1003 = makeErrorInNormalForm( error.not_wellformed_value, [ 'Error placeholder' ] );
 		setZMapValue( evaluatorResponseZ1003.Z22K2, { Z1K1: 'Z6', Z6K1: 'errors' }, errorTermZ1003 );
-		evaluatorStub.setZId( 'Z1003', ( unused ) => evaluatorResponseZ1003 ); // eslint-disable-line no-unused-vars
+		evaluatorStub.setZId( 'Z1003', () => evaluatorResponseZ1003 );
 		// Set evaluator response for test "evaluated function call returns degenerate ZObject"
 		const evaluatorResponseZ430430 = normalize( readJSON( testDataDir( 'Z22-map-error.json' ) ) ).Z22K1;
 		setZMapValue( evaluatorResponseZ430430.Z22K2, { Z1K1: 'Z6', Z6K1: 'errors' }, { Z1K1: 'Z6', Z6K1: 13 } );
-		evaluatorStub.setZId( 'Z430430', ( unused ) => evaluatorResponseZ430430, /* statusCode= */ 200, /* doNormalize= */ false ); // eslint-disable-line no-unused-vars
+		evaluatorStub.setZId( 'Z430430', () => evaluatorResponseZ430430, /* statusCode= */ 200, /* doNormalize= */ false );
 		// Set evaluator response for string numeral increment function.
 		// Used in scott numeral tests to convert scott numerals to strings.
 		evaluatorStub.setZId(
@@ -89,7 +85,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 		return mockServiceWorker.listen();
 	} );
 
-	after( () => { // eslint-disable-line no-undef
+	after( () => {
 		return mockServiceWorker.resetHandlers();
 	} );
 
@@ -2663,7 +2659,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 			/* implementationSelector= */ null,
 			/* doValidate= */ true,
 			/* skip= */ false,
-			/* requestId= */ null,
+			/* requestId= */ 'hello',
 			/* allowCustomDerializers= */ true
 		);
 	}
@@ -2673,7 +2669,7 @@ describe( 'orchestrate', function () { // eslint-disable-line no-undef
 	// its test requires special handling; i.e., it cannot use attemptOrchestration
 	// (We could use a modified form of attemptOrchestration, but let's continue to
 	// call orchestrate() manually for this test as an example of that approach).
-	it( 'function call for Z823/Get envelope', async function () { // eslint-disable-line no-undef
+	it( 'function call for Z823/Get envelope', async function () {
 		const input = readJSON( testDataDir( 'Z823.json' ) );
 		// This will be the first element of the typed pair.
 		const expectedOutput = { Z1K1: 'Z6', Z6K1: 'arbitrary ZObject' };

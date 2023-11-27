@@ -153,27 +153,27 @@ class FakeLogger {
 
 const defaultTimeout = 20000;
 
-describe( 'utils test', function () { // eslint-disable-line no-undef
+describe( 'utils test', function () {
 
 	// isRefOrString
 
-	it( 'isRefOrString is true for ZWrapped Z6s', () => { // eslint-disable-line no-undef
+	it( 'isRefOrString is true for ZWrapped Z6s', () => {
 		assert.deepEqual( isRefOrString( wrappedCreatedString ), true );
 	} );
 
-	it( 'isRefOrString is true for unwrapped Z6s', () => { // eslint-disable-line no-undef
+	it( 'isRefOrString is true for unwrapped Z6s', () => {
 		assert.deepEqual( isRefOrString( createdString ), true );
 	} );
 
-	it( 'isRefOrString is true for ZWrapped Z9s', () => { // eslint-disable-line no-undef
+	it( 'isRefOrString is true for ZWrapped Z9s', () => {
 		assert.deepEqual( isRefOrString( wrappedTenThou ), true );
 	} );
 
-	it( 'isRefOrString is true for unwrapped Z9s', () => { // eslint-disable-line no-undef
+	it( 'isRefOrString is true for unwrapped Z9s', () => {
 		assert.deepEqual( isRefOrString( tenThou ), true );
 	} );
 
-	it( 'isRefOrString is false for ZWrapped whatever', () => { // eslint-disable-line no-undef
+	it( 'isRefOrString is false for ZWrapped whatever', () => {
 		const theObject = ZWrapper.create( {
 			Z1K1: { Z1K1: 'Z9', Z9K1: 'Z10000' },
 			Z10000K1: { Z1K1: 'Z9', Z9K1: 'Z6' }
@@ -181,7 +181,7 @@ describe( 'utils test', function () { // eslint-disable-line no-undef
 		assert.deepEqual( isRefOrString( theObject ), false );
 	} );
 
-	it( 'isRefOrString is false for unwrapped whatever', () => { // eslint-disable-line no-undef
+	it( 'isRefOrString is false for unwrapped whatever', () => {
 		const theObject = {
 			Z1K1: { Z1K1: 'Z9', Z9K1: 'Z10000' },
 			Z10000K1: { Z1K1: 'Z9', Z9K1: 'Z6' }
@@ -191,7 +191,7 @@ describe( 'utils test', function () { // eslint-disable-line no-undef
 
 	// createZObjectKey
 
-	it( 'createZObjectKey from ZWrapper', () => { // eslint-disable-line no-undef
+	it( 'createZObjectKey from ZWrapper', () => {
 		const theObject = ZWrapper.create( {
 			Z1K1: { Z1K1: 'Z9', Z9K1: 'Z10000' },
 			Z10000K1: { Z1K1: 'Z9', Z9K1: 'Z6' }
@@ -199,7 +199,7 @@ describe( 'utils test', function () { // eslint-disable-line no-undef
 		assert.deepEqual( createZObjectKey( theObject ).asString(), 'Z10000{"Z10000K1":"Z6"}' );
 	} );
 
-	it( 'createZObjectKey from unwrapped object', () => { // eslint-disable-line no-undef
+	it( 'createZObjectKey from unwrapped object', () => {
 		const theObject = {
 			Z1K1: { Z1K1: 'Z9', Z9K1: 'Z10000' },
 			Z10000K1: { Z1K1: 'Z9', Z9K1: 'Z6' }
@@ -209,19 +209,19 @@ describe( 'utils test', function () { // eslint-disable-line no-undef
 
 	// createSchema
 
-	it( 'createSchema for ZWrapped Z9/Z6', () => { // eslint-disable-line no-undef
+	it( 'createSchema for ZWrapped Z9/Z6', () => {
 		const schema = createSchema( wrappedTenThou );
 		const result = schema.validate( tenThou );
 		assert.deepEqual( result, true );
 	} );
 
-	it( 'createSchema for unwrapped Z9/Z6', () => { // eslint-disable-line no-undef
+	it( 'createSchema for unwrapped Z9/Z6', () => {
 		const schema = createSchema( tenThou );
 		const result = schema.validate( tenThou );
 		assert.deepEqual( result, true );
 	} );
 
-	it( 'createSchema for some type', () => { // eslint-disable-line no-undef
+	it( 'createSchema for some type', () => {
 		const schema = createSchema( objectOfSomeType );
 		const result = schema.validate( objectOfSomeType );
 		assert.deepEqual( result, true );
@@ -229,7 +229,7 @@ describe( 'utils test', function () { // eslint-disable-line no-undef
 
 	// isError
 
-	it( 'isError with canonical probable error', () => { // eslint-disable-line no-undef
+	it( 'isError with canonical probable error', () => {
 		const canonicalError = {
 			Z1K1: 'Z5',
 			Z5K1: 'nothing'
@@ -237,7 +237,7 @@ describe( 'utils test', function () { // eslint-disable-line no-undef
 		assert.deepEqual( isError( canonicalError ), true );
 	} );
 
-	it( 'isError with canonical normal error', () => { // eslint-disable-line no-undef
+	it( 'isError with canonical normal error', () => {
 		const canonicalError = {
 			Z1K1: { Z1K1: 'Z9', Z9K1: 'Z5' },
 			Z5K1: { Z1K1: 'Z6', Z6K1: 'nothing' }
@@ -245,29 +245,29 @@ describe( 'utils test', function () { // eslint-disable-line no-undef
 		assert.deepEqual( isError( canonicalError ), true );
 	} );
 
-	it( 'isError with non-error', () => { // eslint-disable-line no-undef
+	it( 'isError with non-error', () => {
 		assert.deepEqual( isError( tenThou ), false );
 	} );
 
 	// isGenericType
 
-	it( 'isGenericType with ZWrapped generic type', () => { // eslint-disable-line no-undef
+	it( 'isGenericType with ZWrapped generic type', () => {
 		const someList = ZWrapper.create( embeddedType.Z4K2, new EmptyFrame() );
 		assert.deepEqual( isGenericType( someList ), true );
 	} );
 
-	it( 'isGenericType with generic type', () => { // eslint-disable-line no-undef
+	it( 'isGenericType with generic type', () => {
 		const someList = embeddedType.Z4K2;
 		assert.deepEqual( isGenericType( someList ), true );
 	} );
 
-	it( 'isGenericType with not that', () => { // eslint-disable-line no-undef
+	it( 'isGenericType with not that', () => {
 		assert.deepEqual( isGenericType( objectOfSomeType ), false );
 	} );
 
 	// setMetadataValues
 
-	it( 'setMetadataValues', () => { // eslint-disable-line no-undef
+	it( 'setMetadataValues', () => {
 		const envelope = ZWrapper.create( badZ22, new EmptyFrame() );
 		const newValues = new Map(
 			[
@@ -294,51 +294,51 @@ describe( 'utils test', function () { // eslint-disable-line no-undef
 
 	// responseEnvelopeContainsError
 
-	it( 'responseEnvelopeContainsError finds nothing on undefined', async () => { // eslint-disable-line no-undef
+	it( 'responseEnvelopeContainsError finds nothing on undefined', async () => {
 		assert.equal( responseEnvelopeContainsError(), false );
 	} );
 
-	it( 'responseEnvelopeContainsError finds nothing on an empty object', async () => { // eslint-disable-line no-undef
+	it( 'responseEnvelopeContainsError finds nothing on an empty object', async () => {
 		assert.equal( responseEnvelopeContainsError( {} ), false );
 	} );
 
-	it( 'responseEnvelopeContainsError finds nothing on a non-ZResponseEnvelope ZObject', async () => { // eslint-disable-line no-undef
+	it( 'responseEnvelopeContainsError finds nothing on a non-ZResponseEnvelope ZObject', async () => {
 		assert.equal( responseEnvelopeContainsError( { Z1K1: 'Z6', Z6K1: 'Hello' } ), false );
 	} );
 
-	it( 'responseEnvelopeContainsError finds nothing on an undefined ZResponseEnvelope Map', async () => { // eslint-disable-line no-undef
+	it( 'responseEnvelopeContainsError finds nothing on an undefined ZResponseEnvelope Map', async () => {
 		assert.equal( responseEnvelopeContainsError( { Z1K1: 'Z22', Z22K1: 'Z1' } ), false );
 	} );
 
-	it( 'responseEnvelopeContainsError finds nothing on a null ZResponseEnvelope Map', async () => { // eslint-disable-line no-undef
+	it( 'responseEnvelopeContainsError finds nothing on a null ZResponseEnvelope Map', async () => {
 		assert.equal( responseEnvelopeContainsError( goodZ22 ), false );
 	} );
 
-	it( 'responseEnvelopeContainsError finds nothing on void ZResponseEnvelope Map', async () => { // eslint-disable-line no-undef
+	it( 'responseEnvelopeContainsError finds nothing on void ZResponseEnvelope Map', async () => {
 		assert.equal( responseEnvelopeContainsError( makeMappedResultEnvelope( 'Z1', undefined ) ), false );
 	} );
 
-	it( 'responseEnvelopeContainsError finds nothing on empty ZResponseEnvelope Map', async () => { // eslint-disable-line no-undef
+	it( 'responseEnvelopeContainsError finds nothing on empty ZResponseEnvelope Map', async () => {
 		assert.equal( responseEnvelopeContainsError( makeMappedResultEnvelope( 'Z1', makeEmptyZResponseEnvelopeMap() ) ), false );
 	} );
 
-	it( 'responseEnvelopeContainsError finds nothing on error-less ZResponseEnvelope Map', async () => { // eslint-disable-line no-undef
+	it( 'responseEnvelopeContainsError finds nothing on error-less ZResponseEnvelope Map', async () => {
 		const map = makeEmptyZResponseEnvelopeMap();
 		setZMapValue( map, { Z1K1: 'Z6', Z6K1: 'hello' }, 'Z24' );
 		assert.equal( responseEnvelopeContainsError( makeMappedResultEnvelope( 'Z1', map ) ), false );
 	} );
 
-	it( 'responseEnvelopeContainsError finds a direct error', async () => { // eslint-disable-line no-undef
+	it( 'responseEnvelopeContainsError finds a direct error', async () => {
 		assert.equal( responseEnvelopeContainsError( badZ22 ), true );
 	} );
 
-	it( 'responseEnvelopeContainsError finds nothing on error set to Z24', async () => { // eslint-disable-line no-undef
+	it( 'responseEnvelopeContainsError finds nothing on error set to Z24', async () => {
 		const map = makeEmptyZResponseEnvelopeMap();
 		setZMapValue( map, { Z1K1: 'Z6', Z6K1: 'errors' }, 'Z24' );
 		assert.equal( responseEnvelopeContainsError( makeMappedResultEnvelope( 'Z1', map ) ), false );
 	} );
 
-	it( 'responseEnvelopeContainsError works with ZWrappers', async () => { // eslint-disable-line no-undef
+	it( 'responseEnvelopeContainsError works with ZWrappers', async () => {
 		const goodWrapper = ZWrapper.create( goodZ22, new EmptyFrame() );
 		const badWrapper = ZWrapper.create( badZ22, new EmptyFrame() );
 		assert.equal( responseEnvelopeContainsError( goodWrapper ), false );
@@ -347,7 +347,7 @@ describe( 'utils test', function () { // eslint-disable-line no-undef
 
 	// responseEnvelopeContainsValue
 
-	it( 'responseEnvelopeContainsValue works with ZWrappers', async () => { // eslint-disable-line no-undef
+	it( 'responseEnvelopeContainsValue works with ZWrappers', async () => {
 		const goodWrapper = ZWrapper.create( goodZ22, new EmptyFrame() );
 		const badWrapper = ZWrapper.create( badZ22, new EmptyFrame() );
 		assert.equal( responseEnvelopeContainsValue( goodWrapper ), true );
@@ -356,15 +356,15 @@ describe( 'utils test', function () { // eslint-disable-line no-undef
 
 	// makeBoolean
 
-	it( 'makeBoolean true, canonical', () => { // eslint-disable-line no-undef
+	it( 'makeBoolean true, canonical', () => {
 		assert.deepEqual( makeBoolean( true, true ), { Z1K1: 'Z40', Z40K1: 'Z41' } );
 	} );
 
-	it( 'makeBoolean false, canonical', () => { // eslint-disable-line no-undef
+	it( 'makeBoolean false, canonical', () => {
 		assert.deepEqual( makeBoolean( false, true ), { Z1K1: 'Z40', Z40K1: 'Z42' } );
 	} );
 
-	it( 'makeBoolean true, normal', () => { // eslint-disable-line no-undef
+	it( 'makeBoolean true, normal', () => {
 		assert.deepEqual(
 			makeBoolean( true ),
 			{
@@ -373,7 +373,7 @@ describe( 'utils test', function () { // eslint-disable-line no-undef
 			} );
 	} );
 
-	it( 'makeBoolean false, normal', () => { // eslint-disable-line no-undef
+	it( 'makeBoolean false, normal', () => {
 		assert.deepEqual(
 			makeBoolean( false ),
 			{
@@ -384,7 +384,7 @@ describe( 'utils test', function () { // eslint-disable-line no-undef
 
 	// traverseZList
 
-	it( 'traverseZList', () => { // eslint-disable-line no-undef
+	it( 'traverseZList', () => {
 		const resultList = [];
 		const ZList = someType.Z4K2;
 		const callback = ( tail ) => {
@@ -396,7 +396,7 @@ describe( 'utils test', function () { // eslint-disable-line no-undef
 
 	// returnOnFirstError
 
-	it( 'returnOnFirstError encounters error in first function', async () => { // eslint-disable-line no-undef
+	it( 'returnOnFirstError encounters error in first function', async () => {
 		const badFunction = () => {
 			return badZ22;
 		};
@@ -410,11 +410,11 @@ describe( 'utils test', function () { // eslint-disable-line no-undef
 		assert.deepEqual( result, badZ22 );
 	} );
 
-	it( 'returnOnFirstError encounters no errors', async () => { // eslint-disable-line no-undef
+	it( 'returnOnFirstError encounters no errors', async () => {
 		const theFunction = ( Z22K1 ) => {
-			const result = { ...Z22K1 };
-			result.Z6K1 = 'very ' + result.Z6K1;
-			return makeMappedResultEnvelope( result, null );
+			const localResult = { ...Z22K1 };
+			localResult.Z6K1 = 'very ' + localResult.Z6K1;
+			return makeMappedResultEnvelope( localResult, null );
 		};
 		const result = await returnOnFirstError(
 			goodZ22, [
@@ -424,7 +424,7 @@ describe( 'utils test', function () { // eslint-disable-line no-undef
 		assert.deepEqual( result.Z22K1.Z6K1, 'very very very dull but reliable sigma string' );
 	} );
 
-	it( 'returnOnFirstError calls callback', async () => { // eslint-disable-line no-undef
+	it( 'returnOnFirstError calls callback', async () => {
 		let stoolPigeon = false;
 		const goodFunction = () => {
 			return goodZ22;
@@ -437,7 +437,7 @@ describe( 'utils test', function () { // eslint-disable-line no-undef
 		assert.deepEqual( stoolPigeon, true );
 	} );
 
-	it( 'returnOnFirstError omits Z22 if requested', async () => { // eslint-disable-line no-undef
+	it( 'returnOnFirstError omits Z22 if requested', async () => {
 		let stoolPigeon = false;
 		const indicatorFunction = ( firstArgument = null ) => {
 			if ( firstArgument !== null ) {
@@ -454,7 +454,7 @@ describe( 'utils test', function () { // eslint-disable-line no-undef
 
 	// quoteZObject
 
-	it( 'quoteZObject ZWrapped', async () => { // eslint-disable-line no-undef
+	it( 'quoteZObject ZWrapped', async () => {
 		const quotedTenThou = quoteZObject( wrappedTenThou );
 		const expected = {
 			Z1K1: {
@@ -466,7 +466,7 @@ describe( 'utils test', function () { // eslint-disable-line no-undef
 		assert.deepEqual( quotedTenThou.asJSON(), expected );
 	} );
 
-	it( 'quoteZObject unwrapped', async () => { // eslint-disable-line no-undef
+	it( 'quoteZObject unwrapped', async () => {
 		const quotedTenThou = quoteZObject( tenThou );
 		const expected = {
 			Z1K1: {
@@ -480,7 +480,7 @@ describe( 'utils test', function () { // eslint-disable-line no-undef
 
 	// makeWrappedResultEnvelope
 
-	it( 'makeWrappedResultEnvelope, good version', async () => { // eslint-disable-line no-undef
+	it( 'makeWrappedResultEnvelope, good version', async () => {
 		const goodUnwrapped = makeMappedResultEnvelope(
 			{ Z1K1: 'Z6', Z6K1: 'dull but reliable sigma string' }, null
 		);
@@ -490,7 +490,7 @@ describe( 'utils test', function () { // eslint-disable-line no-undef
 		assert.deepEqual( goodWrapped.asJSON(), goodUnwrapped );
 	} );
 
-	it( 'makeWrappedResultEnvelope, bad version', async () => { // eslint-disable-line no-undef
+	it( 'makeWrappedResultEnvelope, bad version', async () => {
 		const badUnwrapped = makeMappedResultEnvelope(
 			null, generateError( 'extremely exciting but morally flawed error string' )
 		);
@@ -502,7 +502,7 @@ describe( 'utils test', function () { // eslint-disable-line no-undef
 
 	// getEvaluatorConfigsForEnvironment
 
-	it( 'getEvaluatorConfigsForEnvironment with ORCHESTRATOR_CONFIG (overrides useReentrance)', async () => { // eslint-disable-line no-undef
+	it( 'getEvaluatorConfigsForEnvironment with ORCHESTRATOR_CONFIG (overrides useReentrance)', async () => {
 		const evaluatorConfigs = [
 			{
 				programmingLanguages: [ 'chef' ],
@@ -518,7 +518,7 @@ describe( 'utils test', function () { // eslint-disable-line no-undef
 		assert.deepEqual( actualConfigs, evaluatorConfigs );
 	} );
 
-	it( 'getEvaluatorConfigsForEnvironment default', async () => { // eslint-disable-line no-undef
+	it( 'getEvaluatorConfigsForEnvironment default', async () => {
 		const expectedConfigs = [
 			{
 				programmingLanguages: [
@@ -548,7 +548,7 @@ describe( 'utils test', function () { // eslint-disable-line no-undef
 
 	// getTimeoutForEnvironment
 
-	it( 'getTimeoutForEnvironment happy path: ORCHESTRATOR_TIMEOUT_MS is set to a good value', () => { // eslint-disable-line no-undef
+	it( 'getTimeoutForEnvironment happy path: ORCHESTRATOR_TIMEOUT_MS is set to a good value', () => {
 		const environment = {
 			ORCHESTRATOR_TIMEOUT_MS: '15'
 		};
@@ -557,7 +557,7 @@ describe( 'utils test', function () { // eslint-disable-line no-undef
 		assert.deepEqual( timeout, 15 );
 	} );
 
-	it( 'getTimeoutForEnvironment sad path: ORCHESTRATOR_TIMEOUT_MS is set to a negative value', () => { // eslint-disable-line no-undef
+	it( 'getTimeoutForEnvironment sad path: ORCHESTRATOR_TIMEOUT_MS is set to a negative value', () => {
 		const environment = {
 			ORCHESTRATOR_TIMEOUT_MS: '-15'
 		};
@@ -567,7 +567,7 @@ describe( 'utils test', function () { // eslint-disable-line no-undef
 		assert.deepEqual( logger.warnMessages, [ 'Timeout must be greater than 0 ms; setting to default of 20000 ms.' ] );
 	} );
 
-	it( 'getTimeoutForEnvironment: ORCHESTRATOR_TIMEOUT_MS is unset', () => { // eslint-disable-line no-undef
+	it( 'getTimeoutForEnvironment: ORCHESTRATOR_TIMEOUT_MS is unset', () => {
 		const environment = {};
 		const logger = FakeLogger.create();
 		const timeout = getTimeoutForEnvironment( environment, defaultTimeout, logger );
@@ -575,7 +575,7 @@ describe( 'utils test', function () { // eslint-disable-line no-undef
 		assert.deepEqual( logger.warnMessages, [ 'Timeout must be greater than 0 ms; setting to default of 20000 ms.' ] );
 	} );
 
-	it( 'getTimeoutForEnvironment: ORCHESTRATOR_TIMEOUT_MS is set to a non-numeric value', () => { // eslint-disable-line no-undef
+	it( 'getTimeoutForEnvironment: ORCHESTRATOR_TIMEOUT_MS is set to a non-numeric value', () => {
 		const environment = {
 			ORCHESTRATOR_TIMEOUT_MS: 'twenty thousand'
 		};

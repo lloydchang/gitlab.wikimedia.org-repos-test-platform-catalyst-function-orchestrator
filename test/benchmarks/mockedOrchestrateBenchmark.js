@@ -52,11 +52,11 @@ async function runOrchestration( theInput, doValidate ) {
 	return await orchestrate( theInput, invariants );
 }
 
-describe( 'Function orchestrator benchmark test', function () { // eslint-disable-line no-undef
+describe( 'Function orchestrator benchmark test', function () {
 
 	let suite;
 
-	before( () => { // eslint-disable-line no-undef
+	before( () => {
 		suite = new Benchmark.Suite(
 			'Mocked orchestrate benchmark suite',
 			{
@@ -69,7 +69,7 @@ describe( 'Function orchestrator benchmark test', function () { // eslint-disabl
 		);
 	} );
 
-	after( () => { // eslint-disable-line no-undef
+	after( () => {
 		suite.run( { async: true } );
 	} );
 
@@ -82,7 +82,7 @@ describe( 'Function orchestrator benchmark test', function () { // eslint-disabl
 	 * @param {boolean} doValidate Whether to validate the function call.
 	 */
 	function runBenchmarkTest( name, theInput, expectedOutput, doValidate = true ) {
-		it( name, async function () { // eslint-disable-line no-undef
+		it( name, async function () {
 			let result = { Z22K1: null };
 			try {
 				result = await runOrchestration( theInput, doValidate );

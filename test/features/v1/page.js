@@ -4,23 +4,23 @@ const preq = require( 'preq' );
 const assert = require( '../../utils/assert.js' );
 const Server = require( '../../utils/server.js' );
 
-describe( 'page gets', function () { // eslint-disable-line no-undef
+describe( 'page gets', function () {
 
 	this.timeout( 20000 );
 
 	let uri = null;
 	const server = new Server();
 
-	before( () => { // eslint-disable-line no-undef
+	before( () => {
 		return server.start()
 			.then( () => {
 				uri = `${server.config.uri}en.wikipedia.org/v1/page/Table_(database)/`;
 			} );
 	} );
 
-	after( () => server.stop() ); // eslint-disable-line no-undef
+	after( () => server.stop() );
 
-	it( 'should get the whole page body', () => { // eslint-disable-line no-undef
+	it( 'should get the whole page body', () => {
 		return preq.get( {
 			uri
 		} ).then( ( res ) => {
@@ -37,7 +37,7 @@ describe( 'page gets', function () { // eslint-disable-line no-undef
 		} );
 	} );
 
-	it( 'should get only the leading section', () => { // eslint-disable-line no-undef
+	it( 'should get only the leading section', () => {
 		return preq.get( {
 			uri: `${uri}lead`
 		} ).then( ( res ) => {
@@ -58,7 +58,7 @@ describe( 'page gets', function () { // eslint-disable-line no-undef
 		} );
 	} );
 
-	it( 'should throw a 404 for a non-existent page', () => { // eslint-disable-line no-undef
+	it( 'should throw a 404 for a non-existent page', () => {
 		return preq.get( {
 			uri: `${server.config.uri}en.wikipedia.org/v1/page/Foobar_and_friends`
 		} ).then( ( res ) => {

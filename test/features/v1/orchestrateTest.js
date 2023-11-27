@@ -6,24 +6,24 @@ const assert = require( '../../utils/assert.js' );
 const Server = require( '../../utils/server.js' );
 const { getMissingZ5 } = require( '../../../function-schemata/javascript/test/testUtils.js' );
 
-describe( 'orchestration endpoint', function () { // eslint-disable-line no-undef
+describe( 'orchestration endpoint', function () {
 
 	this.timeout( 20000 );
 
 	let uri = null;
 	const server = new Server();
 
-	before( () => { // eslint-disable-line no-undef
+	before( () => {
 		return server.start()
 			.then( () => {
 				uri = `${server.config.uri}wikifunctions.org/v1/evaluate/`;
 			} );
 	} );
 
-	after( () => server.stop() ); // eslint-disable-line no-undef
+	after( () => server.stop() );
 
 	const testZ5 = function ( name, input, codes ) {
-		it( 'orchestration endpoint: ' + name, function () { // eslint-disable-line no-undef
+		it( 'orchestration endpoint: ' + name, function () {
 			return preq
 				.post( {
 					uri: uri,
