@@ -183,7 +183,7 @@ function mockMediaWiki( mediaWikiUri, mediaWikiStub ) {
  * perform preset callbacks and return preset status codes.
  *
  * @param {string} evaluatorUri The evaluator URI used in a orchestrator.
- * @param {MediaWikiStub} evaluatorStub A stub that contains preset callbacks
+ * @param {EvaluatorStub} evaluatorStub A stub that contains preset callbacks
  *     and status codes for ZIDs.
  * @return {*} A REST mock handler. Needed for server setup.
  */
