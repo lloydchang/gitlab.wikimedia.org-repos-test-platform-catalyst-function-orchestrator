@@ -22,48 +22,50 @@ describe( 'orchestration endpoint', function () {
 
 	after( () => server.stop() );
 
-	const testZ5 = function ( name, input, codes ) {
-		it( 'orchestration endpoint: ' + name, function () {
-			return preq
-				.post( {
-					uri: uri,
-					headers: {
-						'content-type': 'application/json'
-					},
-					body: { zobject: input }
-				} )
-				.then( function ( res ) {
-					assert.status( res, 200 );
-					assert.contentType( res, 'application/json' );
+	const testZ5 = function ( input, codes ) {
+		return preq
+			.post( {
+				uri: uri,
+				headers: {
+					'content-type': 'application/json'
+				},
+				body: { zobject: input }
+			} )
+			.then( function ( res ) {
+				assert.status( res, 200 );
+				assert.contentType( res, 'application/json' );
 
-					const notFound = getMissingZ5( res.body, codes );
+				const notFound = getMissingZ5( res.body, codes );
 
-					strictEqual( notFound.size, 0 );
-				} );
-		} );
+				strictEqual( notFound.size, 0 );
+			} );
 	};
 
-	testZ5(
-		'record with list and invalid sub-record',
-		{ Z1K1: 'Z8', K2: [ 'Test', 'Second test' ], Z2K1: { K2: 'Test' } },
-		[ 'Z502', 'Z523' ]
-	);
+	it( 'orchestration endpoint: record with list and invalid sub-record', () => {
+		testZ5(
+			{ Z1K1: 'Z8', K2: [ 'Test', 'Second test' ], Z2K1: { K2: 'Test' } },
+			[ 'Z502', 'Z523' ]
+		);
+	} );
 
-	testZ5(
-		'invalid zobject (int not string/list/record)',
-		{ Z1K1: 'Z2', Z2K1: 2 },
-		[ 'Z502', 'Z521' ]
-	);
+	it( 'orchestration endpoint: invalid zobject (int not string/list/record)', () => {
+		testZ5(
+			{ Z1K1: 'Z2', Z2K1: 2 },
+			[ 'Z502', 'Z521' ]
+		);
+	} );
 
-	testZ5(
-		'invalid zobject (float not string/list/record)',
-		{ Z1K1: 'Z2', Z2K1: 2.0 },
-		[ 'Z502', 'Z521' ]
-	);
+	it( 'orchestration endpoint: invalid zobject (float not string/list/record)', () => {
+		testZ5(
+			{ Z1K1: 'Z2', Z2K1: 2.0 },
+			[ 'Z502', 'Z521' ]
+		);
+	} );
 
-	testZ5(
-		'number in array',
-		[ 2 ],
-		[ 'Z521' ]
-	);
+	it( 'orchestration endpoint: number in array', () => {
+		testZ5(
+			[ 2 ],
+			[ 'Z521' ]
+		);
+	} );
 } );
