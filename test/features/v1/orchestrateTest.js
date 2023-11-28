@@ -16,7 +16,7 @@ describe( 'orchestration endpoint', function () {
 	before( () => {
 		return server.start()
 			.then( () => {
-				uri = `${server.config.uri}wikifunctions.org/v1/evaluate/`;
+				uri = `${ server.config.uri }wikifunctions.org/v1/evaluate/`;
 			} );
 	} );
 

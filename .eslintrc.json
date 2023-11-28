@@ -10,13 +10,13 @@
 				"properties": "never"
 			}
 		],
-		"node/no-unsupported-features/node-builtins": [
+		"n/no-unsupported-features/node-builtins": [
 			"error", {
 				"version": ">=12.0.0",
 				"ignores": []
 			}
 		],
-		"node/no-restricted-require": [ "error", [
+		"n/no-restricted-require": [ "error", [
 			{
 				"name": "node-fetch",
 				"message": "Please use the wrapper in lib/fetch.js instead."

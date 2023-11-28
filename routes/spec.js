@@ -14,11 +14,15 @@ const router = sUtil.router();
  * Retrieves the JSON schema corresponding to a ZObject type given by ZID.
  */
 router.get( '/spec/:ZID(Z\\d+)', function ( req, res ) {
-	const specFile = `${__dirname}/../function-schemata/data/NORMAL/${req.params.ZID}.yaml`;
+	const specFile = `${ __dirname }/../function-schemata/data/NORMAL/${ req.params.ZID }.yaml`;
+
+	// eslint-disable-next-line security/detect-non-literal-fs-filename
 	if ( !fs.existsSync( specFile ) ) {
-		res.status( 404 ).end( `No specification exists for ${req.params.ZID}.` );
+		res.status( 404 ).end( `No specification exists for ${ req.params.ZID }.` );
 		return;
 	}
+
+	// eslint-disable-next-line security/detect-non-literal-fs-filename
 	const contents = fs.readFileSync( specFile, { encoding: 'utf8' } );
 	const regex = /(Z\d+)#/g;
 	// TODO: Find a cleaner way to do this, perhaps by changing the IDs in

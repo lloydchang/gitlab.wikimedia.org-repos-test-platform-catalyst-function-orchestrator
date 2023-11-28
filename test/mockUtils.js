@@ -79,8 +79,9 @@ class MediaWikiStub {
 	getZId( zid ) {
 		if ( !( zid in this.wiki_ ) ) {
 			const filePath = path.join( this.zObjectDir_, zid + '.json' );
+			// eslint-disable-next-line security/detect-non-literal-fs-filename
 			if ( !fs.existsSync( filePath ) ) {
-				throw new Error( `No persistent zobject available for ${zid}` );
+				throw new Error( `No persistent zobject available for ${ zid }` );
 			}
 			const jsonObj = readJSON( filePath );
 			this.setZId( zid, jsonObj );
@@ -141,7 +142,7 @@ class EvaluatorStub {
 	 */
 	getZId( zid ) {
 		if ( !( zid in this.evaluator_ ) ) {
-			throw new EvaluatorError( `The evaluator for ZID ${zid} was never set!` );
+			throw new EvaluatorError( `The evaluator for ZID ${ zid } was never set!` );
 		}
 		return this.evaluator_[ zid ];
 	}

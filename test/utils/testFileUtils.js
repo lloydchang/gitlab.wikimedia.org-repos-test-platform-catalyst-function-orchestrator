@@ -11,6 +11,7 @@ const { readJSON } = require( '../../src/fileUtils.js' );
  */
 function readZObjectsFromDirectory( directory ) {
 	const fileNameFilter = ( f ) => f.startsWith( 'Z' );
+	// eslint-disable-next-line security/detect-non-literal-fs-filename
 	const paths = fs.readdirSync( directory ).filter( fileNameFilter );
 
 	const result = {};
@@ -34,6 +35,7 @@ function schemataDefinitionsDir( ...pathComponents ) {
 }
 
 function writeJSON( object, fileName ) {
+	// eslint-disable-next-line security/detect-non-literal-fs-filename
 	fs.writeFile( fileName, JSON.stringify( object, null, '\t' ) + '\n', () => {} );
 }
 

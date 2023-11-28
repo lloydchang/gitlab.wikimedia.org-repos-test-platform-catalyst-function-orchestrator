@@ -242,7 +242,7 @@ class Evaluated extends Implementation {
 		const programmingLanguage = codeObject.Z16K1.Z61K1.Z6K1;
 		const evaluator = this.invariants_.evaluatorFor( programmingLanguage );
 		if ( evaluator === null ) {
-			throw new EvaluatorError( `No evaluator is available for ${programmingLanguage}` );
+			throw new EvaluatorError( `No evaluator is available for ${ programmingLanguage }` );
 		}
 		if ( evaluator.allowCustomDerializers ) {
 			for ( const argumentDict of argumentList ) {
@@ -271,7 +271,7 @@ class Evaluated extends Implementation {
 		}
 		const statusCode = fetchedResult.status;
 		const errorText = await fetchedResult.text();
-		throw new EvaluatorError( `Function evaluation failed with status ${statusCode}: ${errorText}` );
+		throw new EvaluatorError( `Function evaluation failed with status ${ statusCode }: ${ errorText }` );
 	}
 
 }

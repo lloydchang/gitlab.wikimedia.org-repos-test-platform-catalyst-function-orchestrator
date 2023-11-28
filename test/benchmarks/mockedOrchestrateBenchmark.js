@@ -97,7 +97,7 @@ describe( 'Function orchestrator benchmark test', function () {
 			assert.deepEqual(
 				result.Z22K1,
 				expectedOutput,
-				`Expected ${expStr} but got ${resStr}.\
+				`Expected ${ expStr } but got ${ resStr }.\
                 Even though this is just a benchmark run, faulty results might indicate \
                 the expected sequence wasn't run correctly.` );
 

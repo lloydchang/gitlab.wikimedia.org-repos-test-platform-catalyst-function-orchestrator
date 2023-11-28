@@ -322,7 +322,7 @@ async function BUILTIN_FETCH_PERSISTENT_ZOBJECT_( quotedZ9, invariants ) {
 	try {
 		envelope = ( await invariants.resolver.dereference( [ ZID ] ) ).get( ZID );
 	} catch ( e ) {
-		const message = `Error thrown by dereference(): ${e}.`;
+		const message = `Error thrown by dereference(): ${ e }.`;
 		const zerror = ErrorFormatter.createZErrorInstance(
 			error.unknown_error, { errorInformation: message } );
 		return makeMappedResultEnvelope( null, zerror );
@@ -1020,7 +1020,7 @@ function getLazyReturn( ZID ) {
 const builtinReferences = new Map();
 
 function definitionFileForZid( ZID ) {
-	return `function-schemata/data/definitions/${ZID}.json`;
+	return `function-schemata/data/definitions/${ ZID }.json`;
 }
 
 function getPersistentZObjectFromFile( ZID ) {

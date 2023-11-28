@@ -82,7 +82,7 @@ function createSchema( Z1 ) {
 	}
 	if ( validatesAsReference( Z1K1 ).isValid() ) {
 		if ( isUserDefined( Z1K1.Z9K1 ) ) {
-			throw new Error( `Tried to create schema for unrecognized ZID ${Z1K1.Z9K1}` );
+			throw new Error( `Tried to create schema for unrecognized ZID ${ Z1K1.Z9K1 }` );
 		}
 		return normalFactory.create( Z1K1.Z9K1 );
 	}
@@ -219,7 +219,7 @@ function responseEnvelopeContainsError( envelope ) {
 		const errorValue = getZMapValue( metadata, { Z1K1: 'Z6', Z6K1: 'errors' } );
 		return ( errorValue !== undefined && !isVoid( errorValue ) );
 	} else {
-		throw new Error( `Invalid value for Z22K2: "${metadata}"` );
+		throw new Error( `Invalid value for Z22K2: "${ metadata }"` );
 	}
 }
 
@@ -421,13 +421,13 @@ function getTimeoutForEnvironment( environment, defaultTimeout, logger ) {
 	let timeout = Number( millisecondsString );
 	let logMessage = null;
 	if ( isNaN( timeout ) ) {
-		logMessage = `ORCHESTRATOR_TIMEOUT_MS was not a numerical value: ${millisecondsString}; `;
+		logMessage = `ORCHESTRATOR_TIMEOUT_MS was not a numerical value: ${ millisecondsString }; `;
 	} else if ( timeout <= 0 ) {
 		logMessage = 'Timeout must be greater than 0 ms; ';
 	}
 	if ( logMessage !== null ) {
 		timeout = defaultTimeout;
-		logMessage += `setting to default of ${defaultTimeout} ms.`;
+		logMessage += `setting to default of ${ defaultTimeout } ms.`;
 		logger.warn( logMessage );
 	}
 	return timeout;
