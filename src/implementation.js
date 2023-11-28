@@ -1,7 +1,7 @@
 'use strict';
 
 const builtins = require( './builtins.js' );
-const { makeWrappedResultEnvelope, responseEnvelopeContainsError, traverseZList } = require( './utils.js' );
+const { makeWrappedResultEnvelope, responseEnvelopeContainsError } = require( './utils.js' );
 const { ZWrapper } = require( './ZWrapper' );
 const { convertItemArrayToZList } = require( '../function-schemata/javascript/src/utils.js' );
 const { Invariants } = require( './Invariants.js' );
@@ -207,21 +207,6 @@ class Evaluated extends Implementation {
 
 		const implementation = this;
 
-		// Implementation may need to be dereferenced.
-		await traverseZList( Z8K4, async function ( tail ) {
-			if ( tail.K1.Z14K3 !== undefined ) {
-				// Code string.
-				await ( tail.resolveKey(
-					[ 'K1', 'Z14K3', 'Z16K2' ], implementation.invariants_,
-					/* ignoreList= */ null,
-					/* resolveInternals= */ false, implementation.doValidate_ ) );
-				// Programming language string.
-				await ( tail.resolveKey(
-					[ 'K1', 'Z14K3', 'Z16K1', 'Z61K1' ], implementation.invariants_,
-					/* ignoreList= */ null,
-					/* resolveInternals= */ false, implementation.doValidate_ ) );
-			}
-		} );
 		Z7.Z7K1.Z8K4 = Z8K4.asJSON();
 
 		// Return type may be a function call and must be resolved to allow for serialization.
@@ -236,8 +221,27 @@ class Evaluated extends Implementation {
 			Z7[ argumentDict.name ] = argumentDict.argument.asJSON();
 		}
 
-		// Get programming language from the Function Call's first Implementation.
-		const firstImplementation = Z7.Z7K1.Z8K4.K1;
+		// Get the implementation, which may need to be dereferenced.
+		let firstImplementation = this.Z14_;
+
+		// Code implementation.
+		await ( firstImplementation.resolveKey(
+			[ 'Z14K3' ], implementation.invariants_,
+			/* ignoreList= */ null,
+			/* resolveInternals= */ false, implementation.doValidate_ ) );
+		// Code string.
+		await ( firstImplementation.Z14K3.resolveKey(
+			[ 'Z16K2' ], implementation.invariants_,
+			/* ignoreList= */ null,
+			/* resolveInternals= */ false, implementation.doValidate_ ) );
+		// Programming language string.
+		await ( firstImplementation.Z14K3.resolveKey(
+			[ 'Z16K1', 'Z61K1' ], implementation.invariants_,
+			/* ignoreList= */ null,
+			/* resolveInternals= */ false, implementation.doValidate_ ) );
+
+		Z7.Z7K1.Z8K4.K1 = firstImplementation.asJSON();
+		firstImplementation = Z7.Z7K1.Z8K4.K1;
 		const codeObject = firstImplementation.Z14K3;
 		const programmingLanguage = codeObject.Z16K1.Z61K1.Z6K1;
 		const evaluator = this.invariants_.evaluatorFor( programmingLanguage );
