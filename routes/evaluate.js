@@ -3,6 +3,8 @@
 const sUtil = require( '../lib/util' );
 
 const canonicalize = require( '../function-schemata/javascript/src/canonicalize.js' );
+const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error.js' );
+const { wrapInZ6 } = require( '../function-schemata/javascript/src/utils.js' );
 const { ReferenceResolver } = require( '../src/db.js' );
 const { Evaluator } = require( '../src/Evaluator.js' );
 const { Invariants } = require( '../src/Invariants.js' );
@@ -73,21 +75,10 @@ router.post( '/', async function ( req, res ) {
 				res,
 				makeWrappedResultEnvelope(
 					null,
-					{
-						Z1K1: {
-							Z1K1: 'Z9',
-							Z9K1: 'Z5'
-						},
-						// TODO (T327275): Figure out what error this should actually be.
-						Z5K1: {
-							Z1K1: 'Z9',
-							Z9K1: 'Z558'
-						},
-						Z5K2: {
-							Z1K1: 'Z6',
-							Z6K1: 'Call to the evaluator service timed out'
-						}
-					}
+					makeErrorInNormalForm(
+						error.orchestrator_time_limit,
+						[ wrapInZ6( timeoutInMilliseconds.toString() + ' ms' ) ]
+					)
 				).asJSON(),
 				logger
 			);
