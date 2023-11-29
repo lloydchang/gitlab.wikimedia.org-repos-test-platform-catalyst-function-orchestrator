@@ -80,6 +80,7 @@ async function orchestrate( zobject, invariants, implementationSelector = null )
 		currentResponseEnvelope = await returnOnFirstError( currentResponseEnvelope, callTuples );
 	} catch ( e ) {
 		const message = `Call tuples failed in returnOnFirstError. Error: ${ e }.`;
+		console.trace( e ); // eslint-disable-line no-console
 		logger.error( message, { error: e, 'x-request-id': invariants.requestId } );
 		// The zobject provides context for a Z507/Evaluation error (and will be quoted there)
 		const zerror = ErrorFormatter.wrapMessageInEvaluationError( message, zobject );

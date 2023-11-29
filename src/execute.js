@@ -821,7 +821,7 @@ async function executeInternal(
 			null,
 			makeErrorInNormalForm(
 				error.error_in_evaluation,
-				[ zobject.asJSONEphemeral(), lastError ]
+				[ zobject.asJSONEphemeral(), { Z1K1: 'Z6', Z6K1: lastError.message } ]
 			)
 		);
 	}
