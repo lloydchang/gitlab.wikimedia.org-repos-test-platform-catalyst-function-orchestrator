@@ -6,6 +6,7 @@ const { ZWrapper } = require( './ZWrapper' );
 const { convertItemArrayToZList } = require( '../function-schemata/javascript/src/utils.js' );
 const { Invariants } = require( './Invariants.js' );
 const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error.js' );
+const { validatesAsReference } = require( 'function-schemata/javascript/src/schema' );
 
 /**
  * Error class for throwing a Z22/'Evaluation response' (envelope) that
@@ -243,7 +244,10 @@ class Evaluated extends Implementation {
 		Z7.Z7K1.Z8K4.K1 = firstImplementation.asJSON();
 		firstImplementation = Z7.Z7K1.Z8K4.K1;
 		const codeObject = firstImplementation.Z14K3;
-		const programmingLanguage = codeObject.Z16K1.Z61K1.Z6K1;
+		const referenceObj = codeObject.Z16K1.Z9K1;
+		const explicitObj = codeObject.Z16K1.Z61K1.Z6K1;
+		const programmingLanguage =
+			validatesAsReference( codeObject.Z16K1 ).isValid() ? referenceObj : explicitObj;
 		const evaluator = this.invariants_.evaluatorFor( programmingLanguage );
 		if ( evaluator === null ) {
 			throw new EvaluatorError( `No evaluator is available for ${ programmingLanguage }` );

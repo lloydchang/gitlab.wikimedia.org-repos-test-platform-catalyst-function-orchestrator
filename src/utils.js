@@ -412,6 +412,20 @@ function getEvaluatorConfigsForEnvironment( environment, useReentrance ) {
 				evaluatorUri: evaluatorUri,
 				evaluatorWs: evaluatorWs,
 				useReentrance: useReentrance } );
+		evaluatorConfigs.push(
+			{
+				softwareLanguages: [
+					'Z600', 'Z601', 'Z602', 'Z603', 'Z604', 'Z605', 'Z606', 'Z607', 'Z608' ],
+				evaluatorUri: evaluatorUri,
+				evaluatorWs: evaluatorWs,
+				useReentrance: useReentrance } );
+		evaluatorConfigs.push(
+			{
+				softwareLanguages: [
+					'Z610', 'Z611', 'Z612', 'Z613', 'Z614', 'Z615', 'Z620' ],
+				evaluatorUri: evaluatorUri,
+				evaluatorWs: evaluatorWs,
+				useReentrance: useReentrance } );
 	}
 	return evaluatorConfigs;
 }

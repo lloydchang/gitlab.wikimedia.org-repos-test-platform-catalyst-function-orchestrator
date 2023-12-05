@@ -1,5 +1,8 @@
 'use strict';
 
+const { dataDir } = require( 'function-schemata/javascript/src/fileUtils' );
+const { readJSON } = require( './fileUtils' );
+const softwareLanguages = readJSON( dataDir( 'definitions/softwareLanguages.json' ) );
 /**
  * Encapsulates objects which will not change over the course of a function execution.
  */
@@ -18,6 +21,7 @@ class Invariants {
 			const evaluator = this.evaluators_[ i ];
 			for ( const programmingLanguage of evaluator.programmingLanguages ) {
 				this.languageToEvaluatorIndex_.set( programmingLanguage, i );
+				this.languageToEvaluatorIndex_.set( softwareLanguages[ programmingLanguage ], i );
 			}
 			// Evaluators need access to invariants for re-entrant calls.
 			evaluator.setInvariants( this );

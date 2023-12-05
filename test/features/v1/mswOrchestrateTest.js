@@ -2637,6 +2637,19 @@ describe( 'orchestrate', function () {
 		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
 	);
 
+	attemptOrchestration(
+		/* testName= */ 'test use of Z61 objects',
+		/* functionCall= */ readJSON( testDataDir( 'zObject-function-call.json' ) ),
+		/* expectedResult= */ null,
+		/* expectedResultFile= */ testDataDir( 'zObject-orchestrated-result.json' ),
+		/* expectedErrorState= */ false,
+		/* expectedErrorValue= */ null,
+		/* expectedErrorFile= */ null,
+		/* expectedExtraMetadata= */ [],
+		/* expectedMissingMetadata= */ [ 'implementationId' ],
+		/* implementationSelector= */ null
+	);
+
 	{
 		// Set evaluator response for test "Test with custom (de)serializers"
 		const Z8000 = readJSON( testDataDir( 'Z8000_type.json' ) );

@@ -536,6 +536,20 @@ describe( 'utils test', function () {
 				evaluatorUri: 'nowhere',
 				evaluatorWs: 'somewhere',
 				useReentrance: true
+			},
+			{
+				softwareLanguages: [
+					'Z600', 'Z601', 'Z602', 'Z603', 'Z604', 'Z605', 'Z606', 'Z607', 'Z608' ],
+				evaluatorUri: 'nowhere',
+				evaluatorWs: 'somewhere',
+				useReentrance: true
+			},
+			{
+				softwareLanguages: [
+					'Z610', 'Z611', 'Z612', 'Z613', 'Z614', 'Z615', 'Z620' ],
+				evaluatorUri: 'nowhere',
+				evaluatorWs: 'somewhere',
+				useReentrance: true
 			}
 		];
 		const environment = {

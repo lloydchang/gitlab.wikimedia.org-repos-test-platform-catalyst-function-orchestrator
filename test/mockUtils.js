@@ -213,6 +213,10 @@ function getTestInvariants(
 	doValidate, remainingTime, wikiUri, evalUri, requestId, allowCustomDerializers = false
 ) {
 	const resolver = new ReferenceResolver( wikiUri );
+	const softwareLanguages = [
+		'Z600', 'Z601', 'Z602', 'Z603', 'Z604', 'Z605', 'Z606', 'Z607', 'Z608',
+		'Z610', 'Z611', 'Z612', 'Z613', 'Z614', 'Z615', 'Z620'
+	];
 	const evaluators = [
 		new TestEvaluator( {
 			programmingLanguages: [
@@ -220,7 +224,7 @@ function getTestInvariants(
 				'javascript-es2017', 'javascript-es2016', 'javascript-es2015',
 				'javascript', 'python-3-9', 'python-3-8', 'python-3-7', 'python-3',
 				'python'
-			],
+			].concat( softwareLanguages ),
 			evaluatorUri: evalUri,
 			evaluatorWs: null,
 			useReentrance: false,
