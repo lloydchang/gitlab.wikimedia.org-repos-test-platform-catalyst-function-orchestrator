@@ -24,6 +24,7 @@ let _logger;
 function getLogger() {
 	if ( !_logger ) {
 		setLogger( ServiceRunner.getLogger( {
+			type: 'log',
 			name: 'function-orchestrator'
 		} ) );
 	}
