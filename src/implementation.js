@@ -254,13 +254,17 @@ class Evaluated extends Implementation {
 		}
 		if ( evaluator.allowCustomDerializers ) {
 			for ( const argumentDict of argumentList ) {
-				const typeResult = await argumentDict.argument.Z1K1.resolve();
+				const typeResult = await argumentDict.argument.Z1K1.resolve(
+					implementation.invariants_
+				);
 				if ( responseEnvelopeContainsError( typeResult ) ) {
 					return typeResult;
 				}
 				Z7[ argumentDict.name ].Z1K1 = typeResult.Z22K1.asJSON();
 			}
-			const serializerResult = await Z7K1.Z8K2.Z1K1.resolve();
+			const serializerResult = await Z7K1.Z8K2.Z1K1.resolve(
+				implementation.invariants_
+			);
 			if ( responseEnvelopeContainsError( serializerResult ) ) {
 				return serializerResult;
 			}
