@@ -254,21 +254,27 @@ class Evaluated extends Implementation {
 		}
 		if ( evaluator.allowCustomDerializers ) {
 			for ( const argumentDict of argumentList ) {
-				const typeResult = await argumentDict.argument.Z1K1.resolve(
+				const argumentType = argumentDict.argument.Z1K1;
+				if ( argumentType instanceof ZWrapper ) {
+					const typeResult = await argumentDict.argument.Z1K1.resolve(
+						implementation.invariants_
+					);
+					if ( responseEnvelopeContainsError( typeResult ) ) {
+						return typeResult;
+					}
+					Z7[ argumentDict.name ].Z1K1 = typeResult.Z22K1.asJSON();
+				}
+			}
+			const returnType = Z7K1.Z8K2.Z1K1;
+			if ( returnType instanceof ZWrapper ) {
+				const serializerResult = await Z7K1.Z8K2.Z1K1.resolve(
 					implementation.invariants_
 				);
-				if ( responseEnvelopeContainsError( typeResult ) ) {
-					return typeResult;
+				if ( responseEnvelopeContainsError( serializerResult ) ) {
+					return serializerResult;
 				}
-				Z7[ argumentDict.name ].Z1K1 = typeResult.Z22K1.asJSON();
+				Z7.Z7K1.Z8K2.Z1K1 = serializerResult.Z22K1.asJSON();
 			}
-			const serializerResult = await Z7K1.Z8K2.Z1K1.resolve(
-				implementation.invariants_
-			);
-			if ( responseEnvelopeContainsError( serializerResult ) ) {
-				return serializerResult;
-			}
-			Z7.Z7K1.Z8K2.Z1K1 = serializerResult.Z22K1.asJSON();
 		}
 		let fetchedResult;
 		try {

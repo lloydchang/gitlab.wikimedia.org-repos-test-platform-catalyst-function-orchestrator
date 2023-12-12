@@ -13,8 +13,15 @@ router.get( '/', function ( req, res ) {
 		process.env, /* useReentrance= */ false );
 	const programmingLanguages = [];
 	for ( const evaluatorConfig of evaluatorConfigs ) {
-		for ( const language of evaluatorConfig.programmingLanguages ) {
-			programmingLanguages.push( language );
+		if ( evaluatorConfig.programmingLanguages !== undefined ) {
+			for ( const language of evaluatorConfig.programmingLanguages ) {
+				programmingLanguages.push( language );
+			}
+		}
+		if ( evaluatorConfig.softwareLanguages !== undefined ) {
+			for ( const language of evaluatorConfig.softwareLanguages ) {
+				programmingLanguages.push( language );
+			}
 		}
 	}
 	res.json( programmingLanguages );

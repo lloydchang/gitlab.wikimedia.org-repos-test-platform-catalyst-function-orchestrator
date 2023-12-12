@@ -32,6 +32,8 @@ describe( 'orchestrate', function () {
 	before( async () => {
 		// Set evaluator response for test "evaluated function call"
 		evaluatorStub.setZId( 'Z1000', () => makeMappedResultEnvelope( { Z1K1: 'Z6', Z6K1: '13' }, null ) );
+		// Set evaluator response for test "evaluated string function call ..."
+		evaluatorStub.setZId( 'Z1001', () => makeMappedResultEnvelope( { Z1K1: 'Z6', Z6K1: '13' }, null ) );
 		// Set evaluator response for test "failed evaluated function call"
 		evaluatorStub.setZId( 'Z420420', () => 'naw', 500 );
 		// Set evaluator response for test "evaluated function call, result and empty map"
@@ -397,6 +399,25 @@ describe( 'orchestrate', function () {
 			/* expectedErrorFile= */ null,
 			/* expectedExtraMetadata= */ [],
 			/* expectedMissingMetadata= */ [ 'implementationId' ]
+		);
+	}
+
+	{
+		attemptOrchestration(
+			/* testName= */ 'evaluated string function call where allowCustomDeserializers is true',
+			/* functionCall= */ readJSON( testDataDir( 'evaluated-string.json' ) ),
+			/* expectedResult= */ null,
+			/* expectedResultFile= */ testDataDir( 'evaluated-string-13.json' ),
+			/* expectedErrorState= */ false,
+			/* expectedErrorValue= */ null,
+			/* expectedErrorFile= */ null,
+			/* expectedExtraMetadata= */ [],
+			/* expectedMissingMetadata= */ [ 'implementationId' ],
+			/* implementationSelector= */ null,
+			/* doValidate= */ false,
+			/* skip= */ false,
+			/* requestId= */ 'byebye',
+			/* allowCustomDerializers= */ true
 		);
 	}
 
