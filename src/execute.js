@@ -24,6 +24,7 @@ const { convertZListToItemArray, findIdentity, getError, isString, wrapInQuote, 
 const { validatesAsArgumentReference, validatesAsFunctionCall, validatesAsReference, validatesAsString, validatesAsType } = require( '../function-schemata/javascript/src/schema.js' );
 const { compareTypes } = require( '../function-schemata/javascript/src/compareTypes.js' );
 const { rateLimits } = require( './rateLimits.js' );
+const ErrorFormatter = require( '../function-schemata/javascript/src/errorFormatter' );
 
 let execute = null;
 
@@ -745,7 +746,7 @@ async function executeInternal(
 				null,
 				makeErrorInNormalForm(
 					error.error_in_evaluation,
-					[ zobject.asJSON(), argumentState.error ]
+					[ wrapInQuote( zobject.asJSON() ), argumentState.error ]
 				)
 			);
 		}
@@ -819,9 +820,9 @@ async function executeInternal(
 		// lastError is guaranteed to be set.
 		return makeWrappedResultEnvelope(
 			null,
-			makeErrorInNormalForm(
-				error.error_in_evaluation,
-				[ zobject.asJSONEphemeral(), { Z1K1: 'Z6', Z6K1: lastError.message } ]
+			ErrorFormatter.wrapMessageInEvaluationError(
+				lastError.message,
+				zobject.asJSONEphemeral()
 			)
 		);
 	}
