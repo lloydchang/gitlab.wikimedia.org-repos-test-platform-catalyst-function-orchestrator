@@ -54,7 +54,7 @@ build-coverage-report:
     - .docpub:build-docs
   stage: build-coverage-report
   image:
-    name: docker-registry.wikimedia.org/releng/node16-test-browser:0.2.0
+    name: docker-registry.wikimedia.org/releng/node18-test-browser:latest
     entrypoint: [ "" ]
   variables:
     DOCS_DIR: coverage
