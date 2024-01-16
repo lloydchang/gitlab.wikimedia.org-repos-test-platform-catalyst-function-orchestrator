@@ -1,6 +1,6 @@
 'use strict';
 
-const { dataDir } = require( 'function-schemata/javascript/src/fileUtils' );
+const { dataDir } = require( '../function-schemata/javascript/src/fileUtils' );
 const { readJSON } = require( './fileUtils' );
 const softwareLanguages = readJSON( dataDir( 'definitions/softwareLanguages.json' ) );
 /**
