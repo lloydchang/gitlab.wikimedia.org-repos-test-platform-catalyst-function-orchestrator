@@ -9,7 +9,7 @@ const {
 	ZObjectKeyFactory
 } = require( '../function-schemata/javascript/src/schema.js' );
 const { isUserDefined, getHead, getTail, makeMappedResultEnvelope, isVoid, isZMap, makeEmptyZMap,
-	getZMapValue, setZMapValue } = require( '../function-schemata/javascript/src/utils' );
+	getZMapValue, setZMapValue } = require( '../function-schemata/javascript/src/utils.js' );
 const { EmptyFrame } = require( './frame.js' );
 
 const normalFactory = SchemaFactory.NORMAL();
@@ -50,7 +50,7 @@ function unquoteBrashly( someQuote ) {
  * @return {boolean} true if Z1 validates as either Z6 or Z7
  */
 function isRefOrString( Z1 ) {
-	const { ZWrapper } = require( './ZWrapper' );
+	const { ZWrapper } = require( './ZWrapper.js' );
 
 	if ( Z1 instanceof ZWrapper ) {
 		Z1 = Z1.asJSON();
@@ -62,7 +62,7 @@ function isRefOrString( Z1 ) {
 }
 
 function createZObjectKey( ZObject ) {
-	const { ZWrapper } = require( './ZWrapper' );
+	const { ZWrapper } = require( './ZWrapper.js' );
 	if ( ZObject instanceof ZWrapper ) {
 		ZObject = ZObject.asJSONEphemeral();
 	}
@@ -73,7 +73,7 @@ function createSchema( Z1 ) {
 	// TODO (T302032): Use function-schemata version of findIdentity to improve
 	// type inference here.
 	let Z1K1 = Z1.Z1K1;
-	const { ZWrapper } = require( './ZWrapper' );
+	const { ZWrapper } = require( './ZWrapper.js' );
 	if ( Z1K1 instanceof ZWrapper ) {
 		Z1K1 = Z1K1.asJSONEphemeral();
 	}
@@ -116,7 +116,7 @@ function isGenericType( Z1 ) {
 	// TODO (T296658): Use the GENERIC schema.
 	try {
 		let Z1K1 = Z1.Z1K1;
-		const { ZWrapper } = require( './ZWrapper' );
+		const { ZWrapper } = require( './ZWrapper.js' );
 		let keys;
 		if ( Z1 instanceof ZWrapper ) {
 			Z1K1 = Z1.asJSON().Z1K1;
@@ -159,7 +159,7 @@ function isGenericType( Z1 ) {
  * @return {Object|ZWrapper} the updated envelope, in normal form
  */
 function setMetadataValues( envelope, newPairs ) {
-	const { ZWrapper } = require( './ZWrapper' );
+	const { ZWrapper } = require( './ZWrapper.js' );
 	let scope = null;
 	let zMap = envelope.Z22K2;
 	if ( envelope instanceof ZWrapper ) {
@@ -367,7 +367,7 @@ async function returnOnFirstError( Z22, callTuples, callback = null, addZ22 = tr
 }
 
 function quoteZObject( ZObject ) {
-	const { ZWrapper } = require( './ZWrapper' );
+	const { ZWrapper } = require( './ZWrapper.js' );
 	// Use an empty scope for the outer object, the nested object should already have its own
 	// scope, if any.
 	return ZWrapper.create( {
@@ -381,7 +381,7 @@ function quoteZObject( ZObject ) {
 }
 
 function makeWrappedResultEnvelope( ...args ) {
-	const { ZWrapper } = require( './ZWrapper' );
+	const { ZWrapper } = require( './ZWrapper.js' );
 	// Use an empty scope for the outer object, the nested object should already have its own
 	// scope, if any.
 	return ZWrapper.create( makeMappedResultEnvelope( ...args ), new EmptyFrame() );

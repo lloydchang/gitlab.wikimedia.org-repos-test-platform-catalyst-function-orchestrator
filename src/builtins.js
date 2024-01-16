@@ -1,6 +1,6 @@
 'use strict';
 
-const normalize = require( '../function-schemata/javascript/src/normalize' );
+const normalize = require( '../function-schemata/javascript/src/normalize.js' );
 const {
 	createSchema,
 	createZObjectKey,
@@ -10,7 +10,7 @@ const {
 	unquoteBrashly,
 	unquoteVeryCarefully
 } = require( './utils.js' );
-const { makeErrorInNormalForm, error } = require( '../function-schemata/javascript/src/error' );
+const { makeErrorInNormalForm, error } = require( '../function-schemata/javascript/src/error.js' );
 const {
 	builtInTypes,
 	convertArrayToKnownTypedList,
@@ -31,7 +31,7 @@ const {
 	makeFalse
 } = require( '../function-schemata/javascript/src/utils.js' );
 const { readJSON } = require( './fileUtils.js' );
-const ErrorFormatter = require( '../function-schemata/javascript/src/errorFormatter' );
+const ErrorFormatter = require( '../function-schemata/javascript/src/errorFormatter.js' );
 const {
 	validatesAsType,
 	validatesAsReference,
@@ -40,7 +40,7 @@ const {
 } = require( '../function-schemata/javascript/src/schema.js' );
 const { EmptyFrame } = require( './frame.js' );
 const { Implementation } = require( './implementation.js' );
-const { ZWrapper } = require( './ZWrapper' );
+const { ZWrapper } = require( './ZWrapper.js' );
 const fs = require( 'fs' );
 
 /**

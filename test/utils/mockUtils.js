@@ -1,0 +1,283 @@
+/**
+ * Util classes and functions involving mocking. Used mainly for
+ * testing and performance benchmark purposes.
+ */
+
+'use strict';
+
+const fs = require( 'fs' );
+const { readJSON } = require( '../../src/fileUtils.js' );
+const { Evaluator } = require( '../../src/Evaluator.js' );
+const { EvaluatorError } = require( '../../src/implementation.js' );
+const { Invariants } = require( '../../src/Invariants.js' );
+const { ReferenceResolver } = require( '../../src/db.js' );
+const path = require( 'path' );
+const normalize = require( '../../function-schemata/javascript/src/normalize.js' );
+const { getWrappedZObjectFromVersionedBinary } = require( '../../function-schemata/javascript/src/serialize.js' );
+
+// This require() is apparently the secret stuff that makes MSW work with Node.
+require( 'cross-fetch/polyfill' );
+const { http, HttpResponse } = require( 'msw' );
+const { setupServer } = require( 'msw/node' );
+
+const WIKI_URI = 'http://thewiki';
+const EVAL_URI = 'http://theevaluator';
+
+/**
+ * A simple stub for mediaWiki API that holds fake ZObjects. When fake
+ * ZObjects are not set, real ones from the file system are used.
+ *
+ * How to use: set up with your expected values in the tests/benchmarks, and have
+ * mock REST handlers "query" from it.
+ */
+class MediaWikiStub {
+
+	constructor() {
+		this.wiki_ = new Map();
+		this.zObjectDir_ = 'function-schemata/data/definitions/';
+		this.reset();
+	}
+
+	reset() {
+		this.ephemeral_ = new Map();
+	}
+
+	/**
+	 * Set up a fake definition for a ZID.
+	 *
+	 * @param {string} zid The ZID you want to set up a fake for.
+	 * @param {*} value The JSON definition for this zid.
+	 * @param {boolean} error
+	 * @param {boolean} ephemeral
+	 */
+	setZId( zid, value = null, error = false, ephemeral = true ) {
+		let theMap;
+		if ( ephemeral ) {
+			theMap = this.ephemeral_;
+		} else {
+			theMap = this.wiki_;
+		}
+		theMap.set( zid, {
+			value: value,
+			error: error
+		} );
+	}
+
+	hasZid( zid ) {
+		return this.wiki_.has( zid ) || this.ephemeral_.has( zid );
+	}
+
+	/**
+	 * Gets the fake JSON object for a certain ZID. If the value was not
+	 * previously set via setZid(), then the value will be set from the
+	 * real directory and returned.
+	 *
+	 * @param {string} zid
+	 * @return {*} A fake JSON representation of the ZID.
+	 */
+	getZId( zid ) {
+		if ( this.ephemeral_.has( zid ) ) {
+			return this.ephemeral_.get( zid );
+		}
+		if ( !( this.wiki_.has( zid ) ) ) {
+			const filePath = path.join( this.zObjectDir_, zid + '.json' );
+			// eslint-disable-next-line security/detect-non-literal-fs-filename
+			if ( !fs.existsSync( filePath ) ) {
+				throw new Error( `No persistent zobject available for ${ zid }` );
+			}
+			const jsonObj = readJSON( filePath );
+			this.setZId( zid, jsonObj, false, false );
+		}
+		return this.wiki_.get( zid );
+	}
+
+}
+
+/**
+ * A simple stub for the function evaluator API that holds
+ * preset interactions (status code and callback) for ZIDs.
+ *
+ * How to use: set up with your expected values in the tests/benchmarks, and have
+ * mock REST handlers "query" from it.
+ */
+class EvaluatorStub {
+	constructor() {
+		this.reset();
+	}
+
+	reset() {
+		this.evaluator_ = new Map();
+	}
+
+	/**
+	 * Set up a fake evaluator result (callback + statusCode) for a ZID.
+	 *
+	 * @param {string} zid
+	 * @param {Function} callback A function that performs the desired outcome.
+	 * @param {number} statusCode The status code to return when this ZID is queried.
+	 *     Default is 200.
+	 * @param {boolean} doNormalize Whether to normalize after calling callback.
+	 */
+	setZId( zid, callback, statusCode = 200, doNormalize = true ) {
+		let wrappedCallback;
+		if ( doNormalize ) {
+			wrappedCallback = function ( input ) {
+				return normalize( callback( input ) ).Z22K1;
+			};
+		} else {
+			wrappedCallback = callback;
+		}
+		this.evaluator_.set( zid, {
+			statusCode: statusCode,
+			callback: wrappedCallback
+		} );
+	}
+
+	/**
+	 * Gets the fake evaluator status code and callback for a certain ZID.
+	 * If the value was not previously set via setEvaluator, an error will
+	 * be thrown.
+	 *
+	 * @param {string} zid
+	 * @return {*} A fake evaluator response template consisted of two parts:
+	 *     {statusCode: number, callback: Function}.
+	 */
+	getZId( zid ) {
+		if ( !( this.evaluator_.has( zid ) ) ) {
+			throw new EvaluatorError( `The evaluator for ZID ${ zid } was never set!` );
+		}
+		return this.evaluator_.get( zid );
+	}
+}
+
+/**
+ * Sets up the mocking for GET requests to a mediaWiki URI so that it will
+ * return preset ZObjects saved in a stub.
+ *
+ * @param {string} mediaWikiUri The mediaWiki URI used in a orchestrator.
+ * @param {MediaWikiStub} mediaWikiStub A stub that contains JSON definitions of ZIDs.
+ * @return {*} A REST mock handler. Needed for server setup.
+ */
+function mockMediaWiki( mediaWikiUri, mediaWikiStub ) {
+	return http.get( mediaWikiUri, ( { request } ) => {
+		// Gets all the ZIDs from the request.
+		const url = new URL( request.url );
+		const zids = url.searchParams.get( 'zids' );
+		// Compose a map of ZID to JSON definition.
+		let result = {};
+
+		for ( const ZID of zids.split( '|' ) ) {
+			const retrievedObject = mediaWikiStub.getZId( ZID );
+			if ( retrievedObject.error ) {
+				// TODO (T333022): This behavior reflects the current wikilambda_fetch
+				// API; change it if that changes.
+				result = { problem: 'bad' };
+				break;
+			}
+			result[ ZID ] = {
+				wikilambda_fetch: JSON.stringify( retrievedObject.value )
+			};
+		}
+		return HttpResponse.json( result, { status: 200 } );
+	} );
+}
+
+async function getBufferFromStream( stream ) {
+	const parts = [];
+	const reader = stream.getReader();
+	while ( true ) {
+		const { done, value } = await reader.read();
+		if ( done ) {
+			break;
+		}
+		parts.push( value );
+	}
+	const resultBuffer = new Uint8Array( parts.reduce( ( sum, part ) => sum + part.length, 0 ) );
+	let pivot = 0;
+	for ( const part of parts ) {
+		resultBuffer.set( part, pivot );
+		pivot += part.length;
+	}
+	return Buffer.from( resultBuffer );
+}
+
+/**
+ * Sets up the mocking for POST requests to a evaluator URI so that it will
+ * perform preset callbacks and return preset status codes.
+ *
+ * @param {string} evaluatorUri The evaluator URI used in a orchestrator.
+ * @param {EvaluatorStub} evaluatorStub A stub that contains preset callbacks
+ *     and status codes for ZIDs.
+ * @return {*} A REST mock handler. Needed for server setup.
+ */
+function mockEvaluator( evaluatorUri, evaluatorStub ) {
+	return http.post( evaluatorUri, async ( { request } ) => {
+		const buffer = await getBufferFromStream( request.body );
+		const functionCall = getWrappedZObjectFromVersionedBinary( buffer );
+		const ZID = functionCall.function.functionName;
+		const { statusCode, callback } = evaluatorStub.getZId( ZID );
+		const value = callback( functionCall );
+		return HttpResponse.json( value, { status: statusCode } );
+	} );
+}
+
+/**
+ * Silently mock GET requests to the API running at :6254 and do nothing.
+ *
+ * @return {*} A REST mock handler. Needed for server setup.
+ */
+function mockLocalhost() {
+
+	return http.get( 'http://localhost:6254/*', () => new HttpResponse( {} ) );
+}
+
+function getTestInvariants(
+	doValidate, remainingTime, wikiUri, evalUri, requestId, allowCustomDerializers = false
+) {
+	const resolver = new ReferenceResolver( wikiUri );
+	const softwareLanguages = [
+		'Z600', 'Z601', 'Z602', 'Z603', 'Z604', 'Z605', 'Z606', 'Z607', 'Z608',
+		'Z610', 'Z611', 'Z612', 'Z613', 'Z614', 'Z615', 'Z620'
+	];
+	const evaluators = [
+		new Evaluator( {
+			programmingLanguages: [
+				'javascript-es2020', 'javascript-es2019', 'javascript-es2018',
+				'javascript-es2017', 'javascript-es2016', 'javascript-es2015',
+				'javascript', 'python-3-9', 'python-3-8', 'python-3-7', 'python-3',
+				'python'
+			].concat( softwareLanguages ),
+			evaluatorUri: evalUri,
+			evaluatorWs: null,
+			useReentrance: false,
+			allowCustomDerializers: allowCustomDerializers } )
+	];
+	const orchestratorConfig = { doValidate: doValidate };
+	function getRemainingTime() {
+		return remainingTime;
+	}
+	return new Invariants( resolver, evaluators, orchestratorConfig, getRemainingTime, requestId );
+}
+
+function getServerWithMocks() {
+	const wikiStub = new MediaWikiStub();
+	const evaluatorStub = new EvaluatorStub();
+	const mockServiceWorker = setupServer(
+		mockMediaWiki( WIKI_URI, wikiStub ),
+		mockEvaluator( EVAL_URI, evaluatorStub ),
+		mockLocalhost()
+	);
+	return { wikiStub, evaluatorStub, mockServiceWorker };
+}
+
+module.exports = {
+	MediaWikiStub,
+	EvaluatorStub,
+	getServerWithMocks,
+	getTestInvariants,
+	mockMediaWiki,
+	mockEvaluator,
+	mockLocalhost,
+	EVAL_URI,
+	WIKI_URI
+};

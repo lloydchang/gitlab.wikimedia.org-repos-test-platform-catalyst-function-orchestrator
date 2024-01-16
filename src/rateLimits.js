@@ -3,7 +3,7 @@
 const NodeCache = require( 'node-cache' );
 const { makeWrappedResultEnvelope } = require( './utils.js' );
 const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error.js' );
-const { wrapInZ6 } = require( '../function-schemata/javascript/src/utils' );
+const { wrapInZ6 } = require( '../function-schemata/javascript/src/utils.js' );
 
 function rateLimitErrorFor( limit ) {
 	return makeWrappedResultEnvelope(

@@ -7,11 +7,8 @@ const { getZMapValue, getError, isVoid, isZMap } =
 const { orchestrate } = require( '../../../src/orchestrate.js' );
 const { readJSON } = require( '../../../src/fileUtils.js' );
 const { writeJSON } = require( '../../utils/testFileUtils.js' );
-const { getTestInvariants } = require( '../../../test/mockUtils.js' );
+const { getTestInvariants, EVAL_URI, WIKI_URI } = require( '../../utils/mockUtils.js' );
 const canonicalize = require( '../../../function-schemata/javascript/src/canonicalize.js' );
-
-const WIKI_URI = 'http://thewiki';
-const EVAL_URI = 'http://theevaluator';
 
 function createExpectation( expectedValue, failureString, doCanonicalize = false ) {
 	if ( expectedValue === null ) {
@@ -33,8 +30,8 @@ function createExpectation( expectedValue, failureString, doCanonicalize = false
  * @param {string} testName unique name to apppend to the test
  * @param {Object} functionCall zobject, input to the orchestrator
  * @param {Mixed} expectedResult zobject, successful output or null
- * @param {boolean} expectedErrorState whether to expect an error
  * @param {Mixed} expectedErrorValue Z5 for an error or null
+ * @param {Function|null} setUpStubs a callback to run to set up stubs
  * @param {Array} expectedExtraMetadata array of expected extra metadata
  * @param {Array} expectedMissingMetadata array of expected missing metadata
  * @param {Mixed} implementationSelector an ImplementationSelector subclass or null
@@ -44,12 +41,12 @@ function createExpectation( expectedValue, failureString, doCanonicalize = false
  * @param {boolean} allowCustomDerializers whether the Evaluator should allow custom
  *      serialization
  */
-const attemptOrchestrationTestMode = function (
+function attemptOrchestrationTestMode(
 	testName,
 	functionCall,
 	expectedResult,
-	expectedErrorState,
 	expectedErrorValue,
+	setUpStubs,
 	expectedExtraMetadata,
 	expectedMissingMetadata,
 	implementationSelector,
@@ -61,6 +58,9 @@ const attemptOrchestrationTestMode = function (
 	( skip ? it.skip : it )(
 		'orchestration test: ' + testName,
 		async () => {
+			if ( setUpStubs !== null ) {
+				setUpStubs();
+			}
 			const resultExpectationFailure = testName + ' returns the expected output, if any';
 			// There are still some expected result files in normal form, so canonicalize here.
 			const resultExpectation = createExpectation(
@@ -80,23 +80,20 @@ const attemptOrchestrationTestMode = function (
 				console.log( err );
 				thrownError = err;
 			}
-			console.log( JSON.stringify( result.Z22K2 ) );
 			assert.isNull( thrownError, testName + ' should not throw an execution/validation error' );
 
 			resultExpectation( result.Z22K1 );
 
 			assert.isTrue( isZMap( result.Z22K2 ), testName + ' returns a ZMap for Z22K2' );
 			const responseError = getError( result );
-			if ( expectedErrorState ) {
-				assert.isNotNull( responseError, testName + ' should be in an execution/validation error state' );
-				if ( expectedErrorValue !== null ) {
-					const errorExpectation = createExpectation( expectedErrorValue, testName + ' returns the expected error, if any' );
-					errorExpectation( responseError );
-				}
+			let errorExpectation;
+			if ( expectedErrorValue === null ) {
+				errorExpectation = createExpectation( expectedErrorValue, testName + ' should not be in an execution/validation error state' );
 			} else {
-				const errorExpectation = createExpectation( expectedErrorValue, testName + ' should not be in an execution/validation error state' );
-				errorExpectation( responseError );
+				assert.isNotNull( responseError, testName + ' should be in an execution/validation error state' );
+				errorExpectation = createExpectation( expectedErrorValue, testName + ' returns the expected error, if any' );
 			}
+			errorExpectation( responseError );
 
 			// Note: Keep this list in sync with the key block in the orchestrate() function,
 			// and calls to setMetadataValue and setMetadataValues in other places.
@@ -127,13 +124,14 @@ const attemptOrchestrationTestMode = function (
 		}
 	);
 
-};
+}
 
-const attemptOrchestrationRegenerationMode = function (
+function attemptOrchestrationRegenerationMode(
 	testName,
 	functionCall,
 	expectedResultFile,
 	expectedErrorFile,
+	setUpStubs,
 	implementationSelector,
 	doValidate,
 	skip,
@@ -142,6 +140,9 @@ const attemptOrchestrationRegenerationMode = function (
 	( skip ? it.skip : it )(
 		'regenerating output for ' + testName,
 		async () => {
+			if ( setUpStubs !== null ) {
+				setUpStubs();
+			}
 			const invariants = getTestInvariants(
 				doValidate, 15, WIKI_URI, EVAL_URI, requestId, allowCustomDerializers );
 
@@ -168,7 +169,7 @@ const attemptOrchestrationRegenerationMode = function (
 			assert.isNull( null, '' ); // must assert something lest Mocha complain
 		}
 	);
-};
+}
 
 // Determine whether to run in test or regeneration mode.
 let regenerationMode = false;
@@ -191,11 +192,9 @@ for ( const argument of process.argv ) {
  *
  * @param {string} testName unique name to apppend to the test
  * @param {Object} functionCall zobject, input to the orchestrator
- * @param {Mixed} expectedResult zobject, successful output or null
  * @param {Mixed} expectedResultFile null, or name of file containing successful output
- * @param {boolean} expectedErrorState whether to expect an error
- * @param {Mixed} expectedErrorValue Z5 for an error or null
  * @param {Mixed} expectedErrorFile null, or name of file containing Z5
+ * @param {Function|null} setUpStubs a callback to run to set up stubs
  * @param {Array} expectedExtraMetadata array of expected extra metadata
  * @param {Array} expectedMissingMetadata array of expected missing metadata
  * @param {Mixed} implementationSelector an ImplementationSelector subclass or null
@@ -205,14 +204,12 @@ for ( const argument of process.argv ) {
  * @param {boolean} allowCustomDerializers whether the Evaluator should allow custom
  *      serialization
  */
-const attemptOrchestration = function (
+function attemptOrchestration(
 	testName,
 	functionCall,
-	expectedResult = null,
 	expectedResultFile = null,
-	expectedErrorState = false,
-	expectedErrorValue = null,
 	expectedErrorFile = null,
+	setUpStubs = null,
 	expectedExtraMetadata = [],
 	expectedMissingMetadata = [],
 	implementationSelector = null,
@@ -226,28 +223,31 @@ const attemptOrchestration = function (
 	if ( regenerationMode ) {
 		attemptOrchestrationRegenerationMode(
 			testName, functionCall, expectedResultFile, expectedErrorFile,
-			implementationSelector, doValidate, skip, requestId, allowCustomDerializers );
-	} else {
-		if ( expectedResultFile ) {
-			expectedResult = readJSON( expectedResultFile );
-		}
-		if ( expectedErrorFile ) {
-			expectedErrorValue = readJSON( expectedErrorFile );
-		}
-		attemptOrchestrationTestMode(
-			testName,
-			functionCall,
-			expectedResult,
-			expectedErrorState,
-			expectedErrorValue,
-			expectedExtraMetadata,
-			expectedMissingMetadata,
-			implementationSelector,
-			doValidate,
-			skip,
-			requestId,
+			setUpStubs, implementationSelector, doValidate, skip, requestId,
 			allowCustomDerializers );
+		return;
 	}
-};
+	let expectedResult = null;
+	let expectedErrorValue = null;
+	if ( expectedResultFile !== null ) {
+		expectedResult = readJSON( expectedResultFile );
+	}
+	if ( expectedErrorFile !== null ) {
+		expectedErrorValue = readJSON( expectedErrorFile );
+	}
+	attemptOrchestrationTestMode(
+		testName,
+		functionCall,
+		expectedResult,
+		expectedErrorValue,
+		setUpStubs,
+		expectedExtraMetadata,
+		expectedMissingMetadata,
+		implementationSelector,
+		doValidate,
+		skip,
+		requestId,
+		allowCustomDerializers );
+}
 
 module.exports = { attemptOrchestration, WIKI_URI, EVAL_URI };

@@ -2,10 +2,10 @@
 
 const fetch = require( '../lib/fetch.js' );
 const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error.js' );
-const normalize = require( '../function-schemata/javascript/src/normalize' );
+const normalize = require( '../function-schemata/javascript/src/normalize.js' );
 const { makeWrappedResultEnvelope } = require( './utils.js' );
-const { ZWrapper } = require( './ZWrapper' );
-const { EmptyFrame } = require( './frame' );
+const { ZWrapper } = require( './ZWrapper.js' );
+const { EmptyFrame } = require( './frame.js' );
 
 class ReferenceResolver {
 

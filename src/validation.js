@@ -2,7 +2,7 @@
 
 const { execute } = require( './execute.js' );
 const { Invariants } = require( './Invariants.js' );
-const { ZWrapper } = require( './ZWrapper' );
+const { ZWrapper } = require( './ZWrapper.js' );
 const { quoteZObject, makeWrappedResultEnvelope } = require( './utils.js' );
 const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error.js' );
 const { convertZListToItemArray } = require( '../function-schemata/javascript/src/utils.js' );

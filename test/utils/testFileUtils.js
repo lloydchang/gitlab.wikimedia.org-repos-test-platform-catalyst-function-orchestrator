@@ -28,6 +28,18 @@ function testDataDir( ...pathComponents ) {
 		'features', 'v1', 'test_data', ...pathComponents );
 }
 
+function testInputsDir( ...pathComponents ) {
+	return testDataDir( 'inputs', ...pathComponents );
+}
+
+function testObjectsDir( ...pathComponents ) {
+	return testDataDir( 'objects', ...pathComponents );
+}
+
+function testOutputsDir( ...pathComponents ) {
+	return testDataDir( 'outputs', ...pathComponents );
+}
+
 function schemataDefinitionsDir( ...pathComponents ) {
 	return path.join(
 		path.dirname( path.dirname( path.dirname( __filename ) ) ),
@@ -39,4 +51,12 @@ function writeJSON( object, fileName ) {
 	fs.writeFile( fileName, JSON.stringify( object, null, '\t' ) + '\n', () => {} );
 }
 
-module.exports = { readZObjectsFromDirectory, testDataDir, schemataDefinitionsDir, writeJSON };
+module.exports = {
+	readZObjectsFromDirectory,
+	schemataDefinitionsDir,
+	testDataDir,
+	testInputsDir,
+	testObjectsDir,
+	testOutputsDir,
+	writeJSON
+};

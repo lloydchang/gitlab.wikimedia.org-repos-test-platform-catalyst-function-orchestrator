@@ -1,7 +1,7 @@
 'use strict';
 
-const { dataDir } = require( '../function-schemata/javascript/src/fileUtils' );
-const { readJSON } = require( './fileUtils' );
+const { dataDir } = require( '../function-schemata/javascript/src/fileUtils.js' );
+const { readJSON } = require( './fileUtils.js' );
 const softwareLanguages = readJSON( dataDir( 'definitions/softwareLanguages.json' ) );
 /**
  * Encapsulates objects which will not change over the course of a function execution.

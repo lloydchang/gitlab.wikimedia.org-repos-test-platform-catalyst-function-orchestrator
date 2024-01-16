@@ -1,7 +1,7 @@
 'use strict';
 
 const { ArgumentState } = require( './argumentState.js' );
-const { Invariants } = require( './Invariants' );
+const { Invariants } = require( './Invariants.js' );
 const ImplementationSelector = require( './implementationSelector.js' );
 const { BaseFrame, EmptyFrame } = require( './frame.js' );
 const { Composition, Implementation, Evaluated, EvaluatorError, ZResponseError } = require( './implementation.js' );
@@ -16,7 +16,7 @@ const {
 	setMetadataValues,
 	traverseZList
 } = require( './utils.js' );
-const { MutationType, ZWrapper } = require( './ZWrapper' );
+const { MutationType, ZWrapper } = require( './ZWrapper.js' );
 const { resolveListType } = require( './builtins.js' );
 const { getLogger } = require( './logger.js' );
 const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error.js' );
@@ -24,7 +24,7 @@ const { convertZListToItemArray, findIdentity, getError, isString, wrapInQuote, 
 const { validatesAsArgumentReference, validatesAsFunctionCall, validatesAsReference, validatesAsString, validatesAsType } = require( '../function-schemata/javascript/src/schema.js' );
 const { compareTypes } = require( '../function-schemata/javascript/src/compareTypes.js' );
 const { rateLimits } = require( './rateLimits.js' );
-const ErrorFormatter = require( '../function-schemata/javascript/src/errorFormatter' );
+const ErrorFormatter = require( '../function-schemata/javascript/src/errorFormatter.js' );
 
 let execute = null;
 

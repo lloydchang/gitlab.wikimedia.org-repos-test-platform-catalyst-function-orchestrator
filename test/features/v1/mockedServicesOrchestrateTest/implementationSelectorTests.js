@@ -1,116 +1,107 @@
 'use strict';
 
-const { setupServer } = require( 'msw/node' );
-const { readJSON } = require( '../../../../src/fileUtils.js' );
-const { testDataDir } = require( '../../../utils/testFileUtils.js' );
-const { MediaWikiStub, EvaluatorStub, mockMediaWiki, mockEvaluator, mockLocalhost } = require( '../../../mockUtils.js' );
-const { attemptOrchestration, WIKI_URI, EVAL_URI } = require( './../mswTestRunner.js' );
-
 const { makeMappedResultEnvelope } = require( '../../../../function-schemata/javascript/src/utils.js' );
-const { FirstImplementationSelector, RandomImplementationSelector } = require( '../../../../src/implementationSelector' );
+const { readJSON } = require( '../../../../src/fileUtils.js' );
+const { testInputsDir, testOutputsDir } = require( '../../../utils/testFileUtils.js' );
+const { attemptOrchestration } = require( '../mswTestRunner.js' );
+const { getServerWithMocks } = require( '../../../utils/mockUtils.js' );
+const { FirstImplementationSelector, RandomImplementationSelector } = require( '../../../../src/implementationSelector.js' );
 
 describe( 'mockedServices – Implementation selector tests', function () {
-	const wikiStub = new MediaWikiStub();
-	const evaluatorStub = new EvaluatorStub();
 
-	const mockServiceWorker = setupServer(
-		mockMediaWiki( WIKI_URI, wikiStub ),
-		mockEvaluator( EVAL_URI, evaluatorStub ),
-		mockLocalhost()
-	);
+	const { evaluatorStub, mockServiceWorker } = getServerWithMocks();
 
-	before( async () => {
-		// Set evaluator response for test "evaluated function call"
-		evaluatorStub.setZId( 'Z1000', ( unused ) => makeMappedResultEnvelope( { Z1K1: 'Z6', Z6K1: '13' }, null ) ); // eslint-disable-line no-unused-vars
+	before( () => {
+		mockServiceWorker.listen();
+	} );
 
-		return mockServiceWorker.listen();
+	afterEach( () => {
+		evaluatorStub.reset();
+		mockServiceWorker.resetHandlers();
 	} );
 
 	after( () => {
-		return mockServiceWorker.resetHandlers();
+		mockServiceWorker.close();
 	} );
 
 	// Function call to Z804
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z804, without a selector over-ride',
-		/* functionCall= */ readJSON( testDataDir( 'Z804.json' ) ),
-		/* expectedResult= */ null,
-		/* expectedResultFile= */ testDataDir( 'Z804_expected.json' ),
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */[],
-		/* expectedMissingMetadata= */[],
-		/* implementationSelector= */ null
+		/* functionCall= */ readJSON( testInputsDir( 'Z804.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'Z804_expected.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z804, with FirstImplementationSelector',
-		/* functionCall= */ readJSON( testDataDir( 'Z804.json' ) ),
-		/* expectedResult= */ null,
-		/* expectedResultFile= */ testDataDir( 'Z804_expected.json' ),
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
+		/* functionCall= */ readJSON( testInputsDir( 'Z804.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'Z804_expected.json' ),
 		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */[],
-		/* expectedMissingMetadata= */[],
+		/* setUpStubs= */ null,
+		/* expectedExtraMetadata= */ [],
+		/* expectedMissingMetadata= */ [],
 		/* implementationSelector= */ new FirstImplementationSelector()
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z804, with RandomImplementationSelector',
-		/* functionCall= */ readJSON( testDataDir( 'Z804.json' ) ),
-		/* expectedResult= */ null,
-		/* expectedResultFile= */ testDataDir( 'Z804_expected.json' ),
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
+		/* functionCall= */ readJSON( testInputsDir( 'Z804.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'Z804_expected.json' ),
 		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */[],
-		/* expectedMissingMetadata= */[],
+		/* setUpStubs= */ null,
+		/* expectedExtraMetadata= */ [],
+		/* expectedMissingMetadata= */ [],
 		/* implementationSelector= */ new RandomImplementationSelector()
 	);
 
 	// Evaluated function call
 
-	attemptOrchestration(
-		/* testName= */ 'evaluated function call, without a selector over-ride',
-		/* functionCall= */ readJSON( testDataDir( 'evaluated.json' ) ),
-		/* expectedResult= */ null,
-		/* expectedResultFile= */ testDataDir( 'evaluated-13.json' ),
-		/* expectedErrorState= */ false,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */[],
-		/* expectedMissingMetadata= */[ 'implementationId' ],
-		/* implementationSelector= */ null
-	);
+	{
+		const setUpStubs = () => {
+			evaluatorStub.setZId( 'Z410', ( unused ) => makeMappedResultEnvelope( { Z1K1: 'Z6', Z6K1: '13' }, null ) ); // eslint-disable-line no-unused-vars
+		};
+		attemptOrchestration(
+			/* testName= */ 'evaluated function call, without a selector over-ride',
+			/* functionCall= */ readJSON( testInputsDir( 'evaluated.json' ) ),
+			/* expectedResultFile= */ testOutputsDir( 'evaluated-13.json' ),
+			/* expectedErrorFile= */ null,
+			setUpStubs,
+			/* expectedExtraMetadata= */ [],
+			/* expectedMissingMetadata= */ [ 'implementationId' ]
+		);
+	}
 
-	attemptOrchestration(
-		/* testName= */ 'evaluated function call, with FirstImplementationSelector',
-		/* functionCall= */ readJSON( testDataDir( 'evaluated.json' ) ),
-		/* expectedResult= */ null,
-		/* expectedResultFile= */ testDataDir( 'evaluated-13.json' ),
-		/* expectedErrorState= */ false,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */[],
-		/* expectedMissingMetadata= */[ 'implementationId' ],
-		/* implementationSelector= */ new FirstImplementationSelector()
-	);
+	{
+		const setUpStubs = () => {
+			evaluatorStub.setZId( 'Z410', ( unused ) => makeMappedResultEnvelope( { Z1K1: 'Z6', Z6K1: '13' }, null ) ); // eslint-disable-line no-unused-vars
+		};
+		attemptOrchestration(
+			/* testName= */ 'evaluated function call, with FirstImplementationSelector',
+			/* functionCall= */ readJSON( testInputsDir( 'evaluated.json' ) ),
+			/* expectedResultFile= */ testOutputsDir( 'evaluated-13.json' ),
+			/* expectedErrorFile= */ null,
+			setUpStubs,
+			/* expectedExtraMetadata= */ [],
+			/* expectedMissingMetadata= */ [ 'implementationId' ],
+			/* implementationSelector= */ new FirstImplementationSelector()
+		);
+	}
 
-	attemptOrchestration(
-		/* testName= */ 'evaluated function call, with RandomImplementationSelector',
-		/* functionCall= */ readJSON( testDataDir( 'evaluated.json' ) ),
-		/* expectedResult= */ null,
-		/* expectedResultFile= */ testDataDir( 'evaluated-13.json' ),
-		/* expectedErrorState= */ false,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */[],
-		/* expectedMissingMetadata= */[ 'implementationId' ],
-		/* implementationSelector= */ new RandomImplementationSelector()
-	);
+	{
+		const setUpStubs = () => {
+			evaluatorStub.setZId( 'Z410', ( unused ) => makeMappedResultEnvelope( { Z1K1: 'Z6', Z6K1: '13' }, null ) ); // eslint-disable-line no-unused-vars
+		};
+		attemptOrchestration(
+			/* testName= */ 'evaluated function call, with RandomImplementationSelector',
+			/* functionCall= */ readJSON( testInputsDir( 'evaluated.json' ) ),
+			/* expectedResultFile= */ testOutputsDir( 'evaluated-13.json' ),
+			/* expectedErrorFile= */ null,
+			setUpStubs,
+			/* expectedExtraMetadata= */ [],
+			/* expectedMissingMetadata= */ [ 'implementationId' ],
+			/* implementationSelector= */ new RandomImplementationSelector()
+		);
+	}
 
 	{
 		class SecondImplementationSelector {
@@ -125,41 +116,35 @@ describe( 'mockedServices – Implementation selector tests', function () {
 
 		attemptOrchestration(
 			/* testName= */ 'multiple implementations',
-			/* functionCall= */ readJSON( testDataDir( 'multiple-implementations.json' ) ),
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'multiple-implementations_expected.json' ),
-			/* expectedErrorState= */ false,
-			/* expectedErrorValue= */ null,
+			/* functionCall= */ readJSON( testInputsDir( 'multiple-implementations.json' ) ),
+			/* expectedResultFile= */ testOutputsDir( 'multiple-implementations_expected.json' ),
 			/* expectedErrorFile= */ null,
-			/* expectedExtraMetadata= */[],
-			/* expectedMissingMetadata= */[ 'implementationId' ],
+			/* setUpStubs= */ null,
+			/* expectedExtraMetadata= */ [],
+			/* expectedMissingMetadata= */ [ 'implementationId' ],
 			/* implementationSelector= */ new SecondImplementationSelector()
 		);
 	}
 
 	attemptOrchestration(
 		/* testName= */ 'first implementation\'s programming language is nonexistent',
-		/* functionCall= */ readJSON( testDataDir( 'first-implementation-programming-language-nonexistent.json' ) ),
-		/* expectedResult= */ null,
-		/* expectedResultFile= */ testDataDir( 'first-implementation-nonexistent_expected.json' ),
-		/* expectedErrorState= */ false,
-		/* expectedErrorValue= */ null,
+		/* functionCall= */ readJSON( testInputsDir( 'first-implementation-programming-language-nonexistent.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'first-implementation-nonexistent_expected.json' ),
 		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */[],
-		/* expectedMissingMetadata= */[ 'implementationId' ],
+		/* setUpStubs= */ null,
+		/* expectedExtraMetadata= */ [],
+		/* expectedMissingMetadata= */ [ 'implementationId' ],
 		/* implementationSelector= */ new FirstImplementationSelector()
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'first implementation\'s evaluator is down',
-		/* functionCall= */ readJSON( testDataDir( 'first-implementation-evaluator-down.json' ) ),
-		/* expectedResult= */ null,
-		/* expectedResultFile= */ testDataDir( 'first-implementation-evaluator-down_expected.json' ),
-		/* expectedErrorState= */ false,
-		/* expectedErrorValue= */ null,
+		/* functionCall= */ readJSON( testInputsDir( 'first-implementation-evaluator-down.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'first-implementation-evaluator-down_expected.json' ),
 		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */[],
-		/* expectedMissingMetadata= */[ 'implementationId' ],
+		/* setUpStubs= */ null,
+		/* expectedExtraMetadata= */ [],
+		/* expectedMissingMetadata= */ [ 'implementationId' ],
 		/* implementationSelector= */ new FirstImplementationSelector()
 	);
 } );

@@ -3,12 +3,12 @@
 const normalize = require( '../function-schemata/javascript/src/normalize.js' );
 const { makeMappedResultEnvelope, setMetadataValue, wrapInZ9 } = require( '../function-schemata/javascript/src/utils.js' );
 const { validatesAsFunctionCall } = require( '../function-schemata/javascript/src/schema.js' );
-const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error' );
-const ErrorFormatter = require( '../function-schemata/javascript/src/errorFormatter' );
+const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error.js' );
+const ErrorFormatter = require( '../function-schemata/javascript/src/errorFormatter.js' );
 const { execute } = require( './execute.js' );
 const { isError, makeWrappedResultEnvelope, returnOnFirstError } = require( './utils.js' );
-const { Invariants } = require( './Invariants' );
-const { ZWrapper } = require( './ZWrapper' );
+const { Invariants } = require( './Invariants.js' );
+const { ZWrapper } = require( './ZWrapper.js' );
 const ImplementationSelector = require( './implementationSelector.js' );
 const { cpuUsage, memoryUsage } = require( 'node:process' );
 const { getLogger } = require( './logger.js' );

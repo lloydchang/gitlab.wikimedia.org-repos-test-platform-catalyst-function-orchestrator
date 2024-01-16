@@ -1,79 +1,173 @@
 'use strict';
 
-const { setupServer } = require( 'msw/node' );
-const { readJSON } = require( '../../../../src/fileUtils.js' );
-const { testDataDir } = require( '../../../utils/testFileUtils.js' );
-const { MediaWikiStub, EvaluatorStub, mockMediaWiki, mockEvaluator, mockLocalhost } = require( '../../../mockUtils.js' );
-const { attemptOrchestration, WIKI_URI, EVAL_URI } = require( './../mswTestRunner.js' );
-
-const normalize = require( '../../../../function-schemata/javascript/src/normalize.js' );
+const { testOutputsDir } = require( '../../../utils/testFileUtils.js' );
+const { attemptOrchestration } = require( '../mswTestRunner.js' );
+const { getServerWithMocks } = require( '../../../utils/mockUtils.js' );
 
 describe( 'mockedServices – Bad call tests', function () {
-	const wikiStub = new MediaWikiStub();
-	const evaluatorStub = new EvaluatorStub();
 
-	const mockServiceWorker = setupServer(
-		mockMediaWiki( WIKI_URI, wikiStub ),
-		mockEvaluator( EVAL_URI, evaluatorStub ),
-		mockLocalhost()
-	);
+	const { mockServiceWorker } = getServerWithMocks();
 
-	before( async () => {
-		return mockServiceWorker.listen();
+	before( () => {
+		mockServiceWorker.listen();
+	} );
+
+	afterEach( () => {
+		mockServiceWorker.resetHandlers();
 	} );
 
 	after( () => {
-		return mockServiceWorker.resetHandlers();
+		mockServiceWorker.close();
 	} );
 
-	const testBadFunctionCall = function ( name, zobject, zobjectExpected = null ) {
-		// Every case generates the same error, except the zobject appears twice in the error,
-		// once in canonical form and once in normal form.  In most cases, zobject works fine
-		// as the canonical form, but in a couple edge cases, we use zobjectExpected for that.
-		const expectedError = readJSON( testDataDir( 'error-not-fn.json' ) );
-		expectedError.Z5K2.Z518K2 = zobjectExpected === null ? zobject : zobjectExpected;
-		expectedError.Z5K2.Z518K3.Z5K2.Z502K2.Z5K2.Z511K2.Z99K1 = normalize( zobject ).Z22K1;
-		return attemptOrchestration(
-			/* testName= */ name,
-			/* functionCall= */ zobject,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ null,
-			/* expectedErrorState= */ true,
-			/* expectedErrorValue= */ expectedError,
-			/* expectedErrorFile= */ null,
-			/* expectedExtraMetadata= */[],
-			/* expectedMissingMetadata= */[ 'implementationId', 'implementationType' ],
-			/* implementationSelector= */ null
-		);
-	};
+	attemptOrchestration(
+		/* testName= */ 'well-formed empty Z6 string',
+		/* functionCall= */ { Z1K1: 'Z6', Z6K1: '' },
+		/* expectedResultFile= */ null,
+		/* expectedErrorFile= */ testOutputsDir( 'bad-call-test-well-formed-empty-Z6-string.json' ),
+		/* setUpStubs= */ null,
+		/* expectedExtraMetadata= */ [],
+		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
+	);
 
-	testBadFunctionCall( 'well-formed empty Z6 string', { Z1K1: 'Z6', Z6K1: '' }, '' );
+	attemptOrchestration(
+		/* testName= */ 'return string literal',
+		/* functionCall= */ 'Hello',
+		/* expectedResultFile= */ null,
+		/* expectedErrorFile= */ testOutputsDir( 'bad-call-test-return-string-literal.json' ),
+		/* setUpStubs= */ null,
+		/* expectedExtraMetadata= */ [],
+		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
+	);
 
-	testBadFunctionCall( 'return string literal', 'Hello' );
+	attemptOrchestration(
+		/* testName= */ 'return string literal with space',
+		/* functionCall= */ 'Hello World!',
+		/* expectedResultFile= */ null,
+		/* expectedErrorFile= */ testOutputsDir( 'bad-call-test-return-string-literal-with-space.json' ),
+		/* setUpStubs= */ null,
+		/* expectedExtraMetadata= */ [],
+		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
+	);
 
-	testBadFunctionCall( 'return string literal with space', 'Hello World!' );
+	attemptOrchestration(
+		/* testName= */ 'empty Z6 string',
+		/* functionCall= */ '',
+		/* expectedResultFile= */ null,
+		/* expectedErrorFile= */ testOutputsDir( 'bad-call-test-empty-Z6-string.json' ),
+		/* setUpStubs= */ null,
+		/* expectedExtraMetadata= */ [],
+		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
+	);
 
-	testBadFunctionCall( 'empty Z6 string', '' );
+	attemptOrchestration(
+		/* testName= */ 'messy string',
+		/* functionCall= */ 'This is a [basic] complicated test {string}!',
+		/* expectedResultFile= */ null,
+		/* expectedErrorFile= */ testOutputsDir( 'bad-call-test-messy-string.json' ),
+		/* setUpStubs= */ null,
+		/* expectedExtraMetadata= */ [],
+		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
+	);
 
-	testBadFunctionCall( 'messy string', 'This is a [basic] complicated test {string}!' );
+	attemptOrchestration(
+		/* testName= */ 'empty list',
+		/* functionCall= */ [],
+		/* expectedResultFile= */ null,
+		/* expectedErrorFile= */ testOutputsDir( 'bad-call-test-empty-list.json' ),
+		/* setUpStubs= */ null,
+		/* expectedExtraMetadata= */ [],
+		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
+	);
 
-	testBadFunctionCall( 'empty list', [], [ 'Z1' ] );
+	attemptOrchestration(
+		/* testName= */ 'singleton list of strings',
+		/* functionCall= */ [ 'Test' ],
+		/* expectedResultFile= */ null,
+		/* expectedErrorFile= */ testOutputsDir( 'bad-call-test-singleton-list-of-strings.json' ),
+		/* setUpStubs= */ null,
+		/* expectedExtraMetadata= */ [],
+		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
+	);
 
-	testBadFunctionCall( 'string singleton list', [ 'Test' ] );
+	attemptOrchestration(
+		/* testName= */ 'string multiple list',
+		/* functionCall= */ [ 'Test', 'Test2', 'Test3' ],
+		/* expectedResultFile= */ null,
+		/* expectedErrorFile= */ testOutputsDir( 'bad-call-test-string-multiple-list.json' ),
+		/* setUpStubs= */ null,
+		/* expectedExtraMetadata= */ [],
+		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
+	);
 
-	testBadFunctionCall( 'string multiple list', [ 'Test', 'Test2', 'Test3' ] );
+	attemptOrchestration(
+		/* testName= */ 'record singleton list',
+		/* functionCall= */ [ { Z1K1: 'Z60', Z2K1: 'Test' } ],
+		/* expectedResultFile= */ null,
+		/* expectedErrorFile= */ testOutputsDir( 'bad-call-test-record-singleton-list.json' ),
+		/* setUpStubs= */ null,
+		/* expectedExtraMetadata= */ [],
+		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
+	);
 
-	testBadFunctionCall( 'record singleton list', [ { Z1K1: 'Z60', Z2K1: 'Test' } ] );
+	attemptOrchestration(
+		/* testName= */ 'simple double-quoted string',
+		/* functionCall= */ '"test"',
+		/* expectedResultFile= */ null,
+		/* expectedErrorFile= */ testOutputsDir( 'bad-call-test-simple-double-quoted-string.json' ),
+		/* setUpStubs= */ null,
+		/* expectedExtraMetadata= */ [],
+		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
+	);
 
-	testBadFunctionCall( 'simple double-quoted string', '"test"' );
+	attemptOrchestration(
+		/* testName= */ 'empty double-quoted string',
+		/* functionCall= */ '""',
+		/* expectedResultFile= */ null,
+		/* expectedErrorFile= */ testOutputsDir( 'bad-call-test-empty-double-quoted-string.json' ),
+		/* setUpStubs= */ null,
+		/* expectedExtraMetadata= */ [],
+		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
+	);
 
-	testBadFunctionCall( 'empty double-quoted string', '""' );
+	attemptOrchestration(
+		/* testName= */ 'well formed Z6 object as string',
+		/* functionCall= */ '{ "Z1K1": "Z6", "Z6K1": "" }',
+		/* expectedResultFile= */ null,
+		/* expectedErrorFile= */ testOutputsDir( 'bad-call-test-well-formed-Z6-object-as-string.json' ),
+		/* setUpStubs= */ null,
+		/* expectedExtraMetadata= */ [],
+		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
+	);
 
-	testBadFunctionCall( 'well formed Z6 object as string', '{ "Z1K1": "Z6", "Z6K1": "" }' );
+	attemptOrchestration(
+		/* testName= */ 'messy double-quoted string',
+		/* functionCall= */ '"This is a [basic] complicated test {string}!"',
+		/* expectedResultFile= */ null,
+		/* expectedErrorFile= */ testOutputsDir( 'bad-call-test-messy-double-quoted-string.json' ),
+		/* setUpStubs= */ null,
+		/* expectedExtraMetadata= */ [],
+		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
+	);
 
-	testBadFunctionCall( 'messy double-quoted string', '"This is a [basic] complicated test {string}!"' );
+	attemptOrchestration(
+		/* testName= */ 'string empty list',
+		/* functionCall= */ '[]',
+		/* expectedResultFile= */ null,
+		/* expectedErrorFile= */ testOutputsDir( 'bad-call-test-string-empty-list.json' ),
+		/* setUpStubs= */ null,
+		/* expectedExtraMetadata= */ [],
+		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
+	);
 
-	testBadFunctionCall( 'string empty list', '[]' );
+	attemptOrchestration(
+		/* testName= */ 'string singleton list of strings',
+		/* functionCall= */ '["Test"]',
+		/* expectedResultFile= */ null,
+		/* expectedErrorFile= */ testOutputsDir( 'bad-call-test-string-singleton-list-of-strings.json' ),
+		/* setUpStubs= */ null,
+		/* expectedExtraMetadata= */ [],
+		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
+	);
 
-	testBadFunctionCall( 'string singleton list', '["Test"]' );
 } );

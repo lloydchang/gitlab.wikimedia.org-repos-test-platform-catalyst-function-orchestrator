@@ -2,11 +2,11 @@
 
 const builtins = require( './builtins.js' );
 const { makeWrappedResultEnvelope, responseEnvelopeContainsError } = require( './utils.js' );
-const { ZWrapper } = require( './ZWrapper' );
+const { ZWrapper } = require( './ZWrapper.js' );
 const { convertItemArrayToZList } = require( '../function-schemata/javascript/src/utils.js' );
 const { Invariants } = require( './Invariants.js' );
 const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error.js' );
-const { validatesAsReference } = require( '../function-schemata/javascript/src/schema' );
+const { validatesAsReference } = require( '../function-schemata/javascript/src/schema.js' );
 
 /**
  * Error class for throwing a Z22/'Evaluation response' (envelope) that

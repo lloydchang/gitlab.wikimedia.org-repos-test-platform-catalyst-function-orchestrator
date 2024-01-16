@@ -1,0 +1,4 @@
+{
+	"Z1K1": "Z400",
+	"Z400K1": "{\"deserializer\":{\"codeString\":\"Z401 = lambda Z401K1: return int(Z401K1.Z400K1)\",\"functionName\":\"Z401\"},\"serializer\":{\"codeString\":\"Z402 = lambda Z402K1: return {'Z1K1': 'Z400', 'Z400K1': str(Z402K1)}\",\"functionName\":\"Z402\"}}"
+}

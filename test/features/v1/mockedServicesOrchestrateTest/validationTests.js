@@ -1,65 +1,51 @@
 'use strict';
 
-const { setupServer } = require( 'msw/node' );
 const { readJSON } = require( '../../../../src/fileUtils.js' );
-const { testDataDir } = require( '../../../utils/testFileUtils.js' );
-const { MediaWikiStub, EvaluatorStub, mockMediaWiki, mockEvaluator, mockLocalhost } = require( '../../../mockUtils.js' );
-const { attemptOrchestration, WIKI_URI, EVAL_URI } = require( './../mswTestRunner.js' );
+const { testInputsDir, testOutputsDir } = require( '../../../utils/testFileUtils.js' );
+const { attemptOrchestration } = require( '../mswTestRunner.js' );
+const { getServerWithMocks } = require( '../../../utils/mockUtils.js' );
 
 describe( 'mockedServices – Validation tests', function () {
-	const wikiStub = new MediaWikiStub();
-	const evaluatorStub = new EvaluatorStub();
 
-	const mockServiceWorker = setupServer(
-		mockMediaWiki( WIKI_URI, wikiStub ),
-		mockEvaluator( EVAL_URI, evaluatorStub ),
-		mockLocalhost()
-	);
+	const { mockServiceWorker } = getServerWithMocks();
 
-	before( async () => {
-		return mockServiceWorker.listen();
+	before( () => {
+		mockServiceWorker.listen();
+	} );
+
+	afterEach( () => {
+		mockServiceWorker.resetHandlers();
 	} );
 
 	after( () => {
-		return mockServiceWorker.resetHandlers();
+		mockServiceWorker.close();
 	} );
 
 	attemptOrchestration(
 		/* testName= */ 'validation error: invalid argument key for function call',
-		/* functionCall= */ readJSON( testDataDir( 'invalid_call_argument_key.json' ) ),
-		/* expectedResult= */ null,
+		/* functionCall= */ readJSON( testInputsDir( 'invalid_call_argument_key.json' ) ),
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ testDataDir( 'invalid_call_argument_key_expected.json' ),
+		/* expectedErrorFile= */ testOutputsDir( 'invalid_call_argument_key_expected.json' ),
+		/* setUpStubs= */ null,
 		/* expectedExtraMetadata= */ [],
 		// Error gets returned before implementation is selected
-		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ],
-		/* implementationSelector= */ null
+		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'validation error: invalid argument type for function call',
-		/* functionCall= */ readJSON( testDataDir( 'invalid_call_argument_type.json' ) ),
-		/* expectedResult= */ null,
+		/* functionCall= */ readJSON( testInputsDir( 'invalid_call_argument_type.json' ) ),
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ testDataDir( 'invalid_call_argument_type_expected.json' ),
-		/* expectedExtraMetadata= */ [],
-		// Error gets returned before implementation is selected
-		/* expectedMissingMetadata= */ [],
-		/* implementationSelector= */ null
+		/* expectedErrorFile= */ testOutputsDir( 'invalid_call_argument_type_expected.json' ),
+		/* setUpStubs= */ null
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'validation error: invalid argument type for function call but doValidate=false',
-		/* functionCall= */ readJSON( testDataDir( 'invalid_call_argument_type.json' ) ),
-		/* expectedResult= */ null,
+		/* functionCall= */ readJSON( testInputsDir( 'invalid_call_argument_type.json' ) ),
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ testDataDir( 'dont_validate_invalid_call_argument_type_expected.json' ),
+		/* expectedErrorFile= */ testOutputsDir( 'dont_validate_invalid_call_argument_type_expected.json' ),
+		/* setUpStubs= */ null,
 		/* expectedExtraMetadata= */ [],
 		// Error gets returned before implementation is selected
 		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ],
@@ -69,40 +55,32 @@ describe( 'mockedServices – Validation tests', function () {
 
 	attemptOrchestration(
 		/* testName= */ 'validation error: invalid duplicated argument key in function definition',
-		/* functionCall= */ readJSON( testDataDir( 'invalid_key_duplicated.json' ) ),
-		/* expectedResult= */ null,
+		/* functionCall= */ readJSON( testInputsDir( 'invalid_key_duplicated.json' ) ),
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ testDataDir( 'invalid_key_duplicated_expected.json' ),
+		/* expectedErrorFile= */ testOutputsDir( 'invalid_key_duplicated_expected.json' ),
+		/* setUpStubs= */ null,
 		/* expectedExtraMetadata= */ [],
 		// Error gets returned before implementation is selected
-		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ],
-		/* implementationSelector= */ null
+		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'validation error: invalid key for first argument in function definition',
-		/* functionCall= */ readJSON( testDataDir( 'invalid_key_first_name.json' ) ),
-		/* expectedResult= */ null,
+		/* functionCall= */ readJSON( testInputsDir( 'invalid_key_first_name.json' ) ),
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ testDataDir( 'invalid_key_first_name_expected.json' ),
+		/* expectedErrorFile= */ testOutputsDir( 'invalid_key_first_name_expected.json' ),
+		/* setUpStubs= */ null,
 		/* expectedExtraMetadata= */ [],
 		// Error gets returned before implementation is selected
-		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ],
-		/* implementationSelector= */ null
+		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'validation error: invalid key for first argument in function definition but doValidate=false',
-		/* functionCall= */ readJSON( testDataDir( 'invalid_key_first_name.json' ) ),
-		/* expectedResult= */ null,
+		/* functionCall= */ readJSON( testInputsDir( 'invalid_key_first_name.json' ) ),
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ testDataDir( 'dont_validate_invalid_key_first_name_expected.json' ),
+		/* expectedErrorFile= */ testOutputsDir( 'dont_validate_invalid_key_first_name_expected.json' ),
+		/* setUpStubs= */ null,
 		/* expectedExtraMetadata= */ [],
 		// Error gets returned before implementation is selected
 		/* expectedMissingMetadata= */ [],
@@ -112,29 +90,24 @@ describe( 'mockedServices – Validation tests', function () {
 
 	attemptOrchestration(
 		/* testName= */ 'validation error: invalid key name for argument in function definition',
-		/* functionCall= */ readJSON( testDataDir( 'invalid_key_name.json' ) ),
-		/* expectedResult= */ null,
+		/* functionCall= */ readJSON( testInputsDir( 'invalid_key_name.json' ) ),
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ testDataDir( 'invalid_key_name_expected.json' ),
+		/* expectedErrorFile= */ testOutputsDir( 'invalid_key_name_expected.json' ),
+		/* setUpStubs= */ null,
 		/* expectedExtraMetadata= */ [],
 		// Error gets returned before implementation is selected
-		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ],
-		/* implementationSelector= */ null
+		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'validation error: invalid non-sequential key for argument in function definition',
-		/* functionCall= */ readJSON( testDataDir( 'invalid_key_nonsequential.json' ) ),
-		/* expectedResult= */ null,
+		/* functionCall= */ readJSON( testInputsDir( 'invalid_key_nonsequential.json' ) ),
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ testDataDir( 'invalid_key_nonsequential_expected.json' ),
+		/* expectedErrorFile= */ testOutputsDir( 'invalid_key_nonsequential_expected.json' ),
+		/* setUpStubs= */ null,
 		/* expectedExtraMetadata= */ [],
 		// Error gets returned before implementation is selected
-		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ],
-		/* implementationSelector= */ null
+		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
 	);
+
 } );

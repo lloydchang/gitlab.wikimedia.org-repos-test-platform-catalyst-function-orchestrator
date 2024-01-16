@@ -2,7 +2,7 @@
 
 const { ArgumentState } = require( './argumentState.js' );
 const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error.js' );
-const { wrapInKeyReference } = require( '../function-schemata/javascript/src/utils' );
+const { wrapInKeyReference } = require( '../function-schemata/javascript/src/utils.js' );
 
 class BaseFrame {
 

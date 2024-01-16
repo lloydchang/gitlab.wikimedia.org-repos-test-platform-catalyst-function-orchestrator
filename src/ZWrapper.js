@@ -11,11 +11,11 @@ const {
 	isZType,
 	wrapInZ9,
 	wrapInKeyReference
-} = require( '../function-schemata/javascript/src/utils' );
+} = require( '../function-schemata/javascript/src/utils.js' );
 const canonicalize = require( '../function-schemata/javascript/src/canonicalize.js' );
 const util = require( 'util' );
 const { Invariants } = require( './Invariants.js' );
-const ErrorFormatter = require( '../function-schemata/javascript/src/errorFormatter' );
+const ErrorFormatter = require( '../function-schemata/javascript/src/errorFormatter.js' );
 
 const MutationType = Object.freeze( {
 	REFERENCE: Symbol( 'REFERENCE' ),

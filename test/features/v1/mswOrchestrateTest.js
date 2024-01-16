@@ -10,149 +10,95 @@ const {
 	setZMapValue
 } = require( '../../../function-schemata/javascript/src/utils.js' );
 const assert = require( '../../utils/assert.js' );
-const { setupServer } = require( 'msw/node' );
 const { readJSON } = require( '../../../src/fileUtils.js' );
 const normalize = require( '../../../function-schemata/javascript/src/normalize.js' );
-const { testDataDir, schemataDefinitionsDir } = require( '../../utils/testFileUtils.js' );
+const { testInputsDir, testOutputsDir, testObjectsDir, schemataDefinitionsDir } = require( '../../utils/testFileUtils.js' );
 const { makeErrorInNormalForm, error } = require( '../../../function-schemata/javascript/src/error.js' );
-const { getTestInvariants, MediaWikiStub, EvaluatorStub, mockMediaWiki, mockEvaluator, mockLocalhost } = require( '../../mockUtils.js' );
-const { attemptOrchestration, WIKI_URI, EVAL_URI } = require( './mswTestRunner.js' );
+const { getServerWithMocks, getTestInvariants, EVAL_URI, WIKI_URI } = require( '../../utils/mockUtils.js' );
+const { attemptOrchestration } = require( './mswTestRunner.js' );
 const { orchestrate } = require( '../../../src/orchestrate.js' );
 
 describe( 'orchestrate', function () {
-	const wikiStub = new MediaWikiStub();
-	const evaluatorStub = new EvaluatorStub();
 
-	const mockServiceWorker = setupServer(
-		mockMediaWiki( WIKI_URI, wikiStub ),
-		mockEvaluator( EVAL_URI, evaluatorStub ),
-		mockLocalhost()
-	);
+	const { wikiStub, evaluatorStub, mockServiceWorker } = getServerWithMocks();
 
-	before( async () => {
-		// Set evaluator response for test "evaluated function call"
-		evaluatorStub.setZId( 'Z1000', () => makeMappedResultEnvelope( { Z1K1: 'Z6', Z6K1: '13' }, null ) );
-		// Set evaluator response for test "evaluated string function call ..."
-		evaluatorStub.setZId( 'Z1001', () => makeMappedResultEnvelope( { Z1K1: 'Z6', Z6K1: '13' }, null ) );
-		// Set evaluator response for test "failed evaluated function call"
-		evaluatorStub.setZId( 'Z420420', () => 'naw', 500 );
-		// Set evaluator response for test "evaluated function call, result and empty map"
-		evaluatorStub.setZId( 'Z1001', () => readJSON( testDataDir( 'Z22-map-result-only.json' ) ) );
-		// Set evaluator response for test "evaluated function call, result and simple map"
-		evaluatorStub.setZId( 'Z1002', () => readJSON( testDataDir( 'Z22-map-basic.json' ) ) );
-		// Set evaluator response for test "evaluated function call, void result"
-		const evaluatorResponseZ1003 = readJSON( testDataDir( 'Z22-map-error.json' ) );
-		const errorTermZ1003 = makeErrorInNormalForm( error.not_wellformed_value, [ 'Error placeholder' ] );
-		setZMapValue( evaluatorResponseZ1003.Z22K2, { Z1K1: 'Z6', Z6K1: 'errors' }, errorTermZ1003 );
-		evaluatorStub.setZId( 'Z1003', () => evaluatorResponseZ1003 );
-		// Set evaluator response for test "evaluated function call returns degenerate ZObject"
-		const evaluatorResponseZ430430 = normalize( readJSON( testDataDir( 'Z22-map-error.json' ) ) ).Z22K1;
-		setZMapValue( evaluatorResponseZ430430.Z22K2, { Z1K1: 'Z6', Z6K1: 'errors' }, { Z1K1: 'Z6', Z6K1: 13 } );
-		evaluatorStub.setZId( 'Z430430', () => evaluatorResponseZ430430, /* statusCode= */ 200, /* doNormalize= */ false );
-		// Set evaluator response for string numeral increment function.
-		// Used in scott numeral tests to convert scott numerals to strings.
-		evaluatorStub.setZId(
-			'Z40002',
-			( zobject ) => makeMappedResultEnvelope(
-				( parseInt( zobject.functionArguments.Z40002K1.object.Z6K1 ) + 1 ).toString() ) );
-		// Set evaluator response for test "Test with many on-wiki custom types."
-		evaluatorStub.setZId(
-			'Z10143',
-			( zobject ) => makeMappedResultEnvelope(
-				JSON.stringify( zobject.functionArguments.Z10143K1.object ) ) );
-		// Set evaluator response for test "Test with custom (de)serializers"
-		evaluatorStub.setZId(
-			'Z7999',
-			( zobject ) => {
-				const resultObject = {
-					deserializer: zobject.functionArguments.Z7999K1.deserializer,
-					serializer: zobject.serializer
-				};
-				// The goal of this test is simply to verify that deserializer/
-				// serializer fields are populated. To effect that end, we create
-				// a (hopefully deterministically sorted) string containin that
-				// information. Note that the code snippets in Z7999 are all lies
-				// and are not used in this test.
-				return makeMappedResultEnvelope( {
-					Z1K1: {
-						Z1K1: 'Z9',
-						Z9K1: 'Z8000'
-					},
-					Z8000K1: {
-						Z1K1: 'Z6',
-						Z6K1: JSON.stringify( resultObject )
-					}
-				} );
-			} );
-		return mockServiceWorker.listen();
+	before( () => {
+		mockServiceWorker.listen();
+	} );
+
+	afterEach( () => {
+		wikiStub.reset();
+		evaluatorStub.reset();
+		mockServiceWorker.resetHandlers();
 	} );
 
 	after( () => {
-		return mockServiceWorker.resetHandlers();
+		mockServiceWorker.close();
 	} );
 
-	attemptOrchestration(
-		/* testName= */ 'input to Z804: missing keys',
-		/* functionCall= */ readJSON( testDataDir( 'Z804_missing_keys.json' ) ),
-		/* expectedResult= */ null,
-		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ testDataDir( 'Z804_missing_keys_expected.json' )
-	);
+	{
+		attemptOrchestration(
+			/* testName= */ 'input to Z804: missing keys',
+			/* functionCall= */ readJSON( testInputsDir( 'Z804_missing_keys.json' ) ),
+			/* expectedResultFile= */ null,
+			/* expectedErrorFile= */ testOutputsDir( 'Z804_missing_keys_expected.json' )
+		);
+	}
 
 	{
-		const Z10122 = readJSON( testDataDir( 'Z10122.json' ) );
-		wikiStub.setZId( 'Z10122', {
-			Z1K1: 'Z2',
-			Z2K1: { Z1K1: 'Z6', Z6K1: 'Z10122' },
-			Z2K2: Z10122
-		} );
-		const theFunctionCall = readJSON( testDataDir( 'composition-returns-type.json' ) );
-		const returnedType = readJSON( testDataDir( 'type-returned-by-composition.json' ) );
+		const setUpStubs = () => {
+			const Z422 = readJSON( testObjectsDir( 'Z422.json' ) );
+			wikiStub.setZId( 'Z422', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z422' },
+				Z2K2: Z422
+			} );
+		};
+		const theFunctionCall = readJSON( testInputsDir( 'composition-returns-type.json' ) );
+		const returnedType = readJSON( testObjectsDir( 'type-returned-by-composition.json' ) );
 		// Set the argument to the composition (which internally calls "echo").
 		theFunctionCall.Z7K1.Z8K4[ 1 ].Z14K2.Z801K1 = { ...returnedType };
 		attemptOrchestration(
 			/* testName= */ 'composition returns type',
 			/* functionCall= */ theFunctionCall,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'composition-returns-type_expected.json' ),
-			/* expectedErrorState= */ false,
-			/* expectedErrorValue= */ null,
+			/* expectedResultFile= */ testOutputsDir( 'composition-returns-type_expected.json' ),
 			/* expectedErrorFile= */ null,
+			setUpStubs,
 			/* expectedExtraMetadata= */ [],
 			/* expectedMissingMetadata= */ [ 'implementationId' ]
 		);
 	}
 
 	{
-		const Z50000 = readJSON( testDataDir( 'generic-composition.json' ) );
-		wikiStub.setZId( 'Z50000', {
-			Z1K1: 'Z2',
-			Z2K1: { Z1K1: 'Z6', Z6K1: 'Z50000' },
-			Z2K2: Z50000
-		} );
-		const Z50001 = readJSON( testDataDir( 'generic-composition-implementation.json' ) );
-		wikiStub.setZId( 'Z50001', {
-			Z1K1: 'Z2',
-			Z2K1: { Z1K1: 'Z6', Z6K1: 'Z50001' },
-			Z2K2: Z50001
-		} );
+		const setUpStubs = () => {
+			const Z400 = readJSON( testInputsDir( 'generic-composition.json' ) );
+			wikiStub.setZId( 'Z400', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z400' },
+				Z2K2: Z400
+			} );
+			const Z401 = readJSON( testInputsDir( 'generic-composition-implementation.json' ) );
+			wikiStub.setZId( 'Z401', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z401' },
+				Z2K2: Z401
+			} );
+		};
 
 		// A type containing K1: list of strings and K2: Boolean.
 		const theType = {
 			Z1K1: 'Z7',
-			Z7K1: 'Z50000',
-			Z50000K1: {
+			Z7K1: 'Z400',
+			Z400K1: {
 				Z1K1: 'Z7',
 				Z7K1: 'Z881',
 				Z881K1: 'Z6'
 			},
-			Z50000K2: 'Z40'
+			Z400K2: 'Z40'
 		};
 
 		// The input has the above-specified type.
-		const theInput = {
+		const goodInput = {
 			Z1K1: theType,
 			K1: [ 'Z6' ],
 			K2: {
@@ -162,7 +108,7 @@ describe( 'orchestrate', function () {
 		};
 
 		// Call <Echo> (Z801) on the input.
-		const theFunctionCall = {
+		const goodFunctionCall = {
 			Z1K1: 'Z7',
 			Z7K1: {
 				Z1K1: 'Z8',
@@ -175,59 +121,30 @@ describe( 'orchestrate', function () {
 					'Z14',
 					{
 						Z1K1: 'Z14',
-						Z14K1: 'Z50002',
+						Z14K1: 'Z402',
 						Z14K2: {
 							Z1K1: 'Z7',
 							Z7K1: 'Z801',
-							Z801K1: theInput
+							Z801K1: goodInput
 						}
 					}
 				],
-				Z8K5: 'Z50002'
+				Z8K5: 'Z402'
 			}
 		};
 
 		attemptOrchestration(
 			/* testName= */ 'good generic defined as composition',
-			/* functionCall= */ theFunctionCall,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'type-returned-by-generic-composition.json' ),
-			/* expectedErrorState= */ false,
-			/* expectedErrorValue= */ null,
+			/* functionCall= */ goodFunctionCall,
+			/* expectedResultFile= */ testOutputsDir( 'type-returned-by-generic-composition.json' ),
 			/* expectedErrorFile= */ null,
+			setUpStubs,
 			/* expectedExtraMetadata= */ [],
 			/* expectedMissingMetadata= */ [ 'implementationId' ]
 		);
-	}
-
-	{
-		const Z50000 = readJSON( testDataDir( 'generic-composition.json' ) );
-		wikiStub.setZId( 'Z50000', {
-			Z1K1: 'Z2',
-			Z2K1: { Z1K1: 'Z6', Z6K1: 'Z50000' },
-			Z2K2: Z50000
-		} );
-		const Z50001 = readJSON( testDataDir( 'generic-composition-implementation.json' ) );
-		wikiStub.setZId( 'Z50001', {
-			Z1K1: 'Z2',
-			Z2K1: { Z1K1: 'Z6', Z6K1: 'Z50001' },
-			Z2K2: Z50001
-		} );
-
-		// A type containing K1: list of strings and K2: Boolean.
-		const theType = {
-			Z1K1: 'Z7',
-			Z7K1: 'Z50000',
-			Z50000K1: {
-				Z1K1: 'Z7',
-				Z7K1: 'Z881',
-				Z881K1: 'Z6'
-			},
-			Z50000K2: 'Z40'
-		};
 
 		// The input has the above-specified type but fails to be one.
-		const theInput = {
+		const badInput = {
 			Z1K1: theType,
 			K1: 'Not a list of Z6',
 			K2: {
@@ -237,7 +154,7 @@ describe( 'orchestrate', function () {
 		};
 
 		// Call <Echo> (Z801) on the input.
-		const theFunctionCall = {
+		const badFunctionCall = {
 			Z1K1: 'Z7',
 			Z7K1: {
 				Z1K1: 'Z8',
@@ -254,7 +171,7 @@ describe( 'orchestrate', function () {
 						Z14K2: {
 							Z1K1: 'Z7',
 							Z7K1: 'Z801',
-							Z801K1: theInput
+							Z801K1: badInput
 						}
 					}
 				],
@@ -264,12 +181,10 @@ describe( 'orchestrate', function () {
 
 		attemptOrchestration(
 			/* testName= */ 'bad generic defined as composition',
-			/* functionCall= */ theFunctionCall,
-			/* expectedResult= */ null,
+			/* functionCall= */ badFunctionCall,
 			/* expectedResultFile= */ null,
-			/* expectedErrorState= */ true,
-			/* expectedErrorValue= */ null,
-			/* expectedErrorFile= */ testDataDir( 'bad_generic_composition_expected.json' ),
+			/* expectedErrorFile= */ testOutputsDir( 'bad_generic_composition_expected.json' ),
+			setUpStubs,
 			/* expectedExtraMetadata= */ [],
 			/* expectedMissingMetadata= */ [ 'implementationId' ],
 			/* implementationSelector= */ null,
@@ -280,22 +195,24 @@ describe( 'orchestrate', function () {
 	}
 
 	{
-		wikiStub.setZId( 'Z20044', {
-			Z1K1: 'Z2',
-			Z2K1: { Z1K1: 'Z6', Z6K1: 'Z20044' },
-			Z2K2: readJSON( testDataDir( 'map_function_Z20044.json' ) )
-		} );
-		wikiStub.setZId( 'Z20045', {
-			Z1K1: 'Z2',
-			Z2K1: { Z1K1: 'Z6', Z6K1: 'Z20045' },
-			Z2K2: readJSON( testDataDir( 'map_implementation_Z20045.json' ) )
-		} );
+		const setUpStubs = () => {
+			wikiStub.setZId( 'Z444', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z444' },
+				Z2K2: readJSON( testObjectsDir( 'map_function_Z444.json' ) )
+			} );
+			wikiStub.setZId( 'Z445', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z445' },
+				Z2K2: readJSON( testObjectsDir( 'map_implementation_Z445.json' ) )
+			} );
+		};
 
 		const mapOverSparseList = {
 			Z1K1: 'Z7',
-			Z7K1: 'Z20044',
-			Z20044K1: 'Z813',
-			Z20044K2: [
+			Z7K1: 'Z444',
+			Z444K1: 'Z813',
+			Z444K2: [
 				{
 					Z1K1: 'Z7',
 					Z7K1: 'Z881',
@@ -311,41 +228,34 @@ describe( 'orchestrate', function () {
 		attemptOrchestration(
 			/* testName= */ 'map (emptiness of lists)',
 			/* functionCall= */ mapOverSparseList,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'map_emptiness-of-lists_expected.json' ),
-			/* expectedErrorState= */ false,
-			/* expectedErrorValue= */ null,
+			/* expectedResultFile= */ testOutputsDir( 'map_emptiness-of-lists_expected.json' ),
 			/* expectedErrorFile= */ null,
-			/* expectedExtraMetadata= */[],
-			/* expectedMissingMetadata= */[],
-			/* implementationSelector= */ null,
-			/* doValidate= */ true,
-			/* skip= */ false
+			setUpStubs
 		);
 	}
 
 	{
-		wikiStub.setZId( 'Z10101', {
-			Z1K1: 'Z2',
-			Z2K1: { Z1K1: 'Z6', Z6K1: 'Z10101' },
-			Z2K2: readJSON( testDataDir( 'Z10101.json' ) )
-		} );
-		wikiStub.setZId( 'Z101030', {
-			Z1K1: 'Z2',
-			Z2K1: { Z1K1: 'Z6', Z6K1: 'Z101030' },
-			Z2K2: readJSON( testDataDir( 'Z10103-bad.json' ) )
-		} );
-		const genericIf = readJSON( testDataDir( 'generic-if.json' ) );
-		genericIf.Z1802K2 = 'Z101030';
+		const setUpStubs = () => {
+			wikiStub.setZId( 'Z401', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z401' },
+				Z2K2: readJSON( testObjectsDir( 'Z401.json' ) )
+			} );
+			wikiStub.setZId( 'Z430', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z430' },
+				Z2K2: readJSON( testObjectsDir( 'Z403-bad.json' ) )
+			} );
+		};
 
+		const genericIf = readJSON( testInputsDir( 'generic-if.json' ) );
+		genericIf.Z1802K2 = 'Z430';
 		attemptOrchestration(
 			/* testName= */ 'generic type validation error: bad list',
 			/* functionCall= */ genericIf,
-			/* expectedResult= */ null,
 			/* expectedResultFile= */ null,
-			/* expectedErrorState= */ true,
-			/* expectedErrorValue= */ null,
-			/* expectedErrorFile= */ testDataDir( 'bad_generic_list_expected.json' ),
+			/* expectedErrorFile= */ testOutputsDir( 'bad_generic_list_expected.json' ),
+			setUpStubs,
 			/* expectedExtraMetadata= */ [],
 			// Error gets returned before implementation is selected
 			/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ],
@@ -357,27 +267,27 @@ describe( 'orchestrate', function () {
 	}
 
 	{
-		wikiStub.setZId( 'Z88201', {
-			Z1K1: 'Z2',
-			Z2K1: { Z1K1: 'Z6', Z6K1: 'Z88201' },
-			Z2K2: readJSON( testDataDir( 'Z88201.json' ) )
-		} );
-		wikiStub.setZId( 'Z882030', {
-			Z1K1: 'Z2',
-			Z2K1: { Z1K1: 'Z6', Z6K1: 'Z882030' },
-			Z2K2: readJSON( testDataDir( 'Z88203-bad.json' ) )
-		} );
-		const genericPair = readJSON( testDataDir( 'generic-pair.json' ) );
-		genericPair.Z1802K2 = 'Z882030';
+		const setUpStubs = () => {
+			wikiStub.setZId( 'Z401', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z401' },
+				Z2K2: readJSON( testObjectsDir( 'Z401-again.json' ) )
+			} );
+			wikiStub.setZId( 'Z430', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z430' },
+				Z2K2: readJSON( testObjectsDir( 'Z430-bad-again.json' ) )
+			} );
+		};
 
+		const genericPair = readJSON( testInputsDir( 'generic-pair.json' ) );
+		genericPair.Z1802K2 = 'Z430';
 		attemptOrchestration(
 			/* testName= */ 'generic type validation error: bad pair',
 			/* functionCall= */ genericPair,
-			/* expectedResult= */ null,
 			/* expectedResultFile= */ null,
-			/* expectedErrorState= */ true,
-			/* expectedErrorValue= */ null,
-			/* expectedErrorFile= */ testDataDir( 'bad_generic_pair_expected.json' ),
+			/* expectedErrorFile= */ testOutputsDir( 'bad_generic_pair_expected.json' ),
+			setUpStubs,
 			/* expectedExtraMetadata= */ [],
 			// Error gets returned before implementation is selected
 			/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ],
@@ -389,28 +299,31 @@ describe( 'orchestrate', function () {
 	}
 
 	{
+		// FIXME: Eliminate this test -- it is duplicated in implementationSelectorTests.
+		const setUpStubs = () => {
+			evaluatorStub.setZId( 'Z410', () => makeMappedResultEnvelope( { Z1K1: 'Z6', Z6K1: '13' }, null ) );
+		};
 		attemptOrchestration(
 			/* testName= */ 'evaluated function call',
-			/* functionCall= */ readJSON( testDataDir( 'evaluated.json' ) ),
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'evaluated-13.json' ),
-			/* expectedErrorState= */ false,
-			/* expectedErrorValue= */ null,
+			/* functionCall= */ readJSON( testInputsDir( 'evaluated.json' ) ),
+			/* expectedResultFile= */ testOutputsDir( 'evaluated-13.json' ),
 			/* expectedErrorFile= */ null,
+			setUpStubs,
 			/* expectedExtraMetadata= */ [],
 			/* expectedMissingMetadata= */ [ 'implementationId' ]
 		);
 	}
 
 	{
+		const setUpStubs = () => {
+			evaluatorStub.setZId( 'Z401', () => makeMappedResultEnvelope( { Z1K1: 'Z6', Z6K1: '13' }, null ) );
+		};
 		attemptOrchestration(
 			/* testName= */ 'evaluated string function call where allowCustomDeserializers is true',
-			/* functionCall= */ readJSON( testDataDir( 'evaluated-string.json' ) ),
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'evaluated-string-13.json' ),
-			/* expectedErrorState= */ false,
-			/* expectedErrorValue= */ null,
+			/* functionCall= */ readJSON( testInputsDir( 'evaluated-string.json' ) ),
+			/* expectedResultFile= */ testOutputsDir( 'evaluated-string-13.json' ),
 			/* expectedErrorFile= */ null,
+			setUpStubs,
 			/* expectedExtraMetadata= */ [],
 			/* expectedMissingMetadata= */ [ 'implementationId' ],
 			/* implementationSelector= */ null,
@@ -426,12 +339,10 @@ describe( 'orchestrate', function () {
 		// replaced by Z1099.  Z1099 doesn't appear in evaluatorStub, so an exception is thrown.
 		attemptOrchestration(
 			/* testName= */ 'evaluated function call throwing an exception',
-			/* functionCall= */ readJSON( testDataDir( 'evaluated-with-1099.json' ) ),
-			/* expectedResult= */ null,
+			/* functionCall= */ readJSON( testInputsDir( 'evaluated-with-499.json' ) ),
 			/* expectedResultFile= */ null,
-			/* expectedErrorState= */ true,
-			/* expectedErrorValue= */ null,
-			/* expectedErrorFile= */ testDataDir( 'evaluated-with-1099_expected.json' ),
+			/* expectedErrorFile= */ testOutputsDir( 'evaluated-with-499_expected.json' ),
+			/* setUpStubs= */ null,
 			/* expectedExtraMetadata= */ [],
 			// Error gets returned before implementation metadata is recorded
 			/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
@@ -439,350 +350,329 @@ describe( 'orchestrate', function () {
 	}
 
 	{
+		const setUpStubs = () => {
+			evaluatorStub.setZId( 'Z420', () => 'naw', 500 );
+		};
 		attemptOrchestration(
 			/* testName= */ 'failed evaluated function call',
-			/* functionCall= */ readJSON( testDataDir( 'evaluated-failed.json' ) ),
-			/* expectedResult= */ null,
+			/* functionCall= */ readJSON( testInputsDir( 'evaluated-failed.json' ) ),
 			/* expectedResultFile= */ null,
-			/* expectedErrorState= */ true,
-			/* expectedErrorValue= */ null,
-			/* expectedErrorFile= */ testDataDir( 'evaluated-failed_expected.json' ),
+			/* expectedErrorFile= */ testOutputsDir( 'evaluated-failed_expected.json' ),
+			setUpStubs,
 			/* expectedExtraMetadata= */ [],
 			/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
 		);
 	}
 
 	{
+		const setUpStubs = () => {
+			evaluatorStub.setZId( 'Z401', () => readJSON( testObjectsDir( 'Z22-map-result-only.json' ) ) );
+		};
 		attemptOrchestration(
 			/* testName= */ 'evaluated function call, result and empty map',
-			/* functionCall= */ readJSON( testDataDir( 'evaluated-map-result-only.json' ) ),
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'evaluated-map-13.json' ),
-			/* expectedErrorState= */ false,
-			/* expectedErrorValue= */ null,
+			/* functionCall= */ readJSON( testInputsDir( 'evaluated-map-result-only.json' ) ),
+			/* expectedResultFile= */ testOutputsDir( 'evaluated-map-13.json' ),
 			/* expectedErrorFile= */ null,
+			setUpStubs,
 			/* expectedExtraMetadata= */ [],
 			/* expectedMissingMetadata= */ [ 'implementationId' ]
 		);
 	}
 
 	{
+		const setUpStubs = () => {
+			evaluatorStub.setZId( 'Z402', () => readJSON( testObjectsDir( 'Z22-map-basic.json' ) ) );
+		};
 		attemptOrchestration(
 			/* testName= */ 'evaluated function call, result and simple map',
-			/* functionCall= */ readJSON( testDataDir( 'evaluated-map-basic.json' ) ),
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'evaluated-map-basic-13.json' ),
-			/* expectedErrorState= */ false,
-			/* expectedErrorValue= */ null,
+			/* functionCall= */ readJSON( testInputsDir( 'evaluated-map-basic.json' ) ),
+			/* expectedResultFile= */ testOutputsDir( 'evaluated-map-basic-13.json' ),
 			/* expectedErrorFile= */ null,
+			setUpStubs,
 			/* expectedExtraMetadata= */ [],
 			/* expectedMissingMetadata= */ [ 'implementationId' ]
 		);
 	}
 
 	{
+		const setUpStubs = () => {
+			const evaluatorResponseZ403 = readJSON( testObjectsDir( 'Z22-map-error.json' ) );
+			const errorTermZ403 = makeErrorInNormalForm( error.not_wellformed_value, [ 'Error placeholder' ] );
+			setZMapValue( evaluatorResponseZ403.Z22K2, { Z1K1: 'Z6', Z6K1: 'errors' }, errorTermZ403 );
+			evaluatorStub.setZId( 'Z403', () => evaluatorResponseZ403 );
+		};
 		attemptOrchestration(
 			/* testName= */ 'evaluated function call, void result',
-			/* functionCall= */ readJSON( testDataDir( 'evaluated-map-error.json' ) ),
-			/* expectedResult= */ null,
+			/* functionCall= */ readJSON( testInputsDir( 'evaluated-map-error.json' ) ),
 			/* expectedResultFile= */ null,
-			/* expectedErrorState= */ true,
-			/* expectedErrorValue= */ null,
-			/* expectedErrorFile= */ testDataDir( 'evaluated-map-error_expected.json' ),
+			/* expectedErrorFile= */ testOutputsDir( 'evaluated-map-error_expected.json' ),
+			setUpStubs,
 			/* expectedExtraMetadata= */ [],
 			/* expectedMissingMetadata= */ [ 'implementationId' ]
 		);
 	}
 
 	{
+		const setUpStubs = () => {
+			const evaluatorResponseZ430 = normalize( readJSON( testObjectsDir( 'Z22-map-error.json' ) ) ).Z22K1;
+			setZMapValue( evaluatorResponseZ430.Z22K2, { Z1K1: 'Z6', Z6K1: 'errors' }, { Z1K1: 'Z6', Z6K1: 13 } );
+			evaluatorStub.setZId( 'Z430', () => evaluatorResponseZ430, /* statusCode= */ 200, /* doNormalize= */ false );
+		};
 		attemptOrchestration(
 			/* testName= */ 'evaluated function call returns degenerate ZObject',
-			/* functionCall= */ readJSON( testDataDir( 'evaluated-returns-degenerate.json' ) ),
-			/* expectedResult= */ null,
+			/* functionCall= */ readJSON( testInputsDir( 'evaluated-returns-degenerate.json' ) ),
 			/* expectedResultFile= */ null,
-			/* expectedErrorState= */ true,
-			/* expectedErrorValue= */ null,
-			/* expectedErrorFile= */ testDataDir( 'evaluated-returns-degenerate_expected.json' ),
+			/* expectedErrorFile= */ testOutputsDir( 'evaluated-returns-degenerate_expected.json' ),
+			setUpStubs,
 			/* expectedExtraMetadata= */ [],
 			/* expectedMissingMetadata= */ [ 'implementationId' ]
 		);
 	}
 
 	{
-		wikiStub.setZId( 'Z10037', readJSON( testDataDir( 'all_Z10037.json' ) ) );
+		const setUpStubs = () => {
+			wikiStub.setZId( 'Z437', readJSON( testObjectsDir( 'all_Z437.json' ) ) );
+		};
 		attemptOrchestration(
 			/* testName= */ 'composition of all empty',
-			/* functionCall= */ readJSON( testDataDir( 'all_empty.json' ) ),
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'all_empty_expected.json' ),
-			/* expectedErrorState= */ false,
-			/* expectedErrorValue= */ null,
+			/* functionCall= */ readJSON( testInputsDir( 'all_empty.json' ) ),
+			/* expectedResultFile= */ testOutputsDir( 'all_empty_expected.json' ),
 			/* expectedErrorFile= */ null,
+			setUpStubs,
 			/* expectedExtraMetadata= */ [],
 			/* expectedMissingMetadata= */ [ 'implementationId' ]
 		);
-	}
-
-	{
-		wikiStub.setZId( 'Z10037', readJSON( testDataDir( 'all_Z10037.json' ) ) );
 		attemptOrchestration(
 			/* testName= */ 'composition of all: [true, true]',
-			/* functionCall= */ readJSON( testDataDir( 'all_true_true.json' ) ),
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'all_true_true_expected.json' ),
-			/* expectedErrorState= */ false,
-			/* expectedErrorValue= */ null,
+			/* functionCall= */ readJSON( testInputsDir( 'all_true_true.json' ) ),
+			/* expectedResultFile= */ testOutputsDir( 'all_true_true_expected.json' ),
 			/* expectedErrorFile= */ null,
+			setUpStubs,
 			/* expectedExtraMetadata= */ [],
 			/* expectedMissingMetadata= */ [ 'implementationId' ]
 		);
-	}
-
-	{
-		wikiStub.setZId( 'Z10037', readJSON( testDataDir( 'all_Z10037.json' ) ) );
 		attemptOrchestration(
 			/* testName= */ 'composition of all: [true, false]',
-			/* functionCall= */ readJSON( testDataDir( 'all_true_false.json' ) ),
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'all_true_false_expected.json' ),
-			/* expectedErrorState= */ false,
-			/* expectedErrorValue= */ null,
+			/* functionCall= */ readJSON( testInputsDir( 'all_true_false.json' ) ),
+			/* expectedResultFile= */ testOutputsDir( 'all_true_false_expected.json' ),
 			/* expectedErrorFile= */ null,
+			setUpStubs,
 			/* expectedExtraMetadata= */ [],
 			/* expectedMissingMetadata= */ [ 'implementationId' ]
 		);
 	}
 
 	{
-		wikiStub.setZId( 'Z10029', readJSON( './test/features/v1/test_data/empty_string_Z10029.json' ) );
-		wikiStub.setZId( 'Z10031', readJSON( './test/features/v1/test_data/one_character_Z10031.json' ) );
-		const input = {
+		const setUpStubs = () => {
+			wikiStub.setZId( 'Z429', readJSON( testObjectsDir( 'empty_string_Z429.json' ) ) );
+			wikiStub.setZId( 'Z431', readJSON( testObjectsDir( 'one_character_Z431.json' ) ) );
+		};
+
+		const falseInput = {
 			Z1K1: 'Z7',
-			Z7K1: 'Z10031',
-			Z10031K1: 'ab'
+			Z7K1: 'Z431',
+			Z431K1: 'ab'
 		};
 		attemptOrchestration(
 			/* testName= */ 'one character("ab")',
-			/* functionCall= */ input,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'one_character_ab_expected.json' ),
-			/* expectedErrorState= */ false,
-			/* expectedErrorValue= */ null,
+			/* functionCall= */ falseInput,
+			/* expectedResultFile= */ testOutputsDir( 'one_character_ab_expected.json' ),
 			/* expectedErrorFile= */ null,
+			setUpStubs,
 			/* expectedExtraMetadata= */ [],
 			/* expectedMissingMetadata= */ [ 'implementationId' ]
 		);
-	}
 
-	{
-		wikiStub.setZId( 'Z10029', readJSON( './test/features/v1/test_data/empty_string_Z10029.json' ) );
-		wikiStub.setZId( 'Z10031', readJSON( './test/features/v1/test_data/one_character_Z10031.json' ) );
-		const input = {
+		const trueInput = {
 			Z1K1: 'Z7',
-			Z7K1: 'Z10031',
-			Z10031K1: 'a'
+			Z7K1: 'Z431',
+			Z431K1: 'a'
 		};
 		attemptOrchestration(
 			/* testName= */ 'one character("a")',
-			/* functionCall= */ input,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'one_character_a_expected.json' ),
-			/* expectedErrorState= */ false,
-			/* expectedErrorValue= */ null,
+			/* functionCall= */ trueInput,
+			/* expectedResultFile= */ testOutputsDir( 'one_character_a_expected.json' ),
 			/* expectedErrorFile= */ null,
+			setUpStubs,
 			/* expectedExtraMetadata= */ [],
 			/* expectedMissingMetadata= */ [ 'implementationId' ]
 		);
-	}
 
-	{
-		wikiStub.setZId( 'Z10029', readJSON( './test/features/v1/test_data/empty_string_Z10029.json' ) );
-		wikiStub.setZId( 'Z10031', readJSON( './test/features/v1/test_data/one_character_Z10031.json' ) );
-		const input = {
+		const emptyInput = {
 			Z1K1: 'Z7',
-			Z7K1: 'Z10031',
-			Z10031K1: ''
+			Z7K1: 'Z431',
+			Z431K1: ''
 		};
 		attemptOrchestration(
 			/* testName= */ 'one character(<empty>)',
-			/* functionCall= */ input,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'one_character_empty_expected.json' ),
-			/* expectedErrorState= */ false,
-			/* expectedErrorValue= */ null,
+			/* functionCall= */ emptyInput,
+			/* expectedResultFile= */ testOutputsDir( 'one_character_empty_expected.json' ),
 			/* expectedErrorFile= */ null,
+			setUpStubs,
 			/* expectedExtraMetadata= */ [],
 			/* expectedMissingMetadata= */ [ 'implementationId' ]
 		);
 	}
 
 	{
-		wikiStub.setZId( 'Z10101', {
-			Z1K1: 'Z2',
-			Z2K1: { Z1K1: 'Z6', Z6K1: 'Z10101' },
-			Z2K2: readJSON( testDataDir( 'Z10101.json' ) )
-		} );
-		wikiStub.setZId( 'Z10103', {
-			Z1K1: 'Z2',
-			Z2K1: { Z1K1: 'Z6', Z6K1: 'Z10103' },
-			Z2K2: readJSON( testDataDir( 'Z10103.json' ) )
-		} );
-		const genericIf = readJSON( testDataDir( 'generic-if.json' ) );
-		genericIf.Z1802K2 = 'Z10103';
+		const setUpStubs = () => {
+			wikiStub.setZId( 'Z401', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z401' },
+				Z2K2: readJSON( testObjectsDir( 'Z401.json' ) )
+			} );
+			wikiStub.setZId( 'Z403', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z403' },
+				Z2K2: readJSON( testObjectsDir( 'Z403.json' ) )
+			} );
+		};
+		const genericIf = readJSON( testInputsDir( 'generic-if.json' ) );
+		genericIf.Z1802K2 = 'Z403';
 		attemptOrchestration(
 			/* testName= */ 'generic if',
 			/* functionCall= */ genericIf,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'Z10103-expanded.json' )
+			/* expectedResultFile= */ testOutputsDir( 'Z403-expanded.json' ),
+			/* expectedErrorFile = */ null,
+			setUpStubs
 		);
 	}
 
 	{
-		wikiStub.setZId( 'Z88201', {
-			Z1K1: 'Z2',
-			Z2K1: { Z1K1: 'Z6', Z6K1: 'Z88201' },
-			Z2K2: readJSON( testDataDir( 'Z88201.json' ) )
-		} );
-		wikiStub.setZId( 'Z88203', {
-			Z1K1: 'Z2',
-			Z2K1: { Z1K1: 'Z6', Z6K1: 'Z88203' },
-			Z2K2: readJSON( testDataDir( 'Z88203.json' ) )
-		} );
-		const genericPair = readJSON( testDataDir( 'generic-pair.json' ) );
-		genericPair.Z1802K2 = 'Z88203';
+		const setUpStubs = () => {
+			wikiStub.setZId( 'Z401', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z401' },
+				Z2K2: readJSON( testObjectsDir( 'Z401-again.json' ) )
+			} );
+			wikiStub.setZId( 'Z403', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z403' },
+				Z2K2: readJSON( testObjectsDir( 'Z403-again.json' ) )
+			} );
+		};
+		const genericPair = readJSON( testInputsDir( 'generic-pair.json' ) );
+		genericPair.Z1802K2 = 'Z403';
 		attemptOrchestration(
 			/* testName= */ 'generic pair',
 			/* functionCall= */ genericPair,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'Z88203-expanded.json' )
+			/* expectedResultFile= */ testOutputsDir( 'Z403-expanded-again.json' ),
+			/* expectedErrorFile= */ null,
+			setUpStubs
 		);
 	}
 
 	{
-		wikiStub.setZId( 'Z88301', {
-			Z1K1: 'Z2',
-			Z2K1: { Z1K1: 'Z6', Z6K1: 'Z88301' },
-			Z2K2: readJSON( testDataDir( 'Z88301.json' ) )
-		} );
-		wikiStub.setZId( 'Z88303', {
-			Z1K1: 'Z2',
-			Z2K1: { Z1K1: 'Z6', Z6K1: 'Z88303' },
-			Z2K2: readJSON( testDataDir( 'Z88303.json' ) )
-		} );
-		wikiStub.setZId( 'Z88311', {
-			Z1K1: 'Z2',
-			Z2K1: { Z1K1: 'Z6', Z6K1: 'Z88311' },
-			Z2K2: readJSON( testDataDir( 'Z88311.json' ) )
-		} );
-		wikiStub.setZId( 'Z88321', {
-			Z1K1: 'Z2',
-			Z2K1: { Z1K1: 'Z6', Z6K1: 'Z88321' },
-			Z2K2: readJSON( testDataDir( 'Z88321.json' ) )
-		} );
-		const genericMap = readJSON( testDataDir( 'generic-map.json' ) );
-		genericMap.Z1802K2 = 'Z88303';
+		const setUpStubs = () => {
+			wikiStub.setZId( 'Z401', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z401' },
+				Z2K2: readJSON( testObjectsDir( 'Z401-map.json' ) )
+			} );
+			wikiStub.setZId( 'Z403', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z403' },
+				Z2K2: readJSON( testObjectsDir( 'Z403-map.json' ) )
+			} );
+			wikiStub.setZId( 'Z411', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z411' },
+				Z2K2: readJSON( testObjectsDir( 'Z411-map.json' ) )
+			} );
+			wikiStub.setZId( 'Z421', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z421' },
+				Z2K2: readJSON( testObjectsDir( 'Z421-map.json' ) )
+			} );
+		};
+		const genericMap = readJSON( testInputsDir( 'generic-map.json' ) );
+		genericMap.Z1802K2 = 'Z403';
 		attemptOrchestration(
 			/* testName= */ 'generic map',
 			/* functionCall= */ genericMap,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'Z88303-expanded.json' )
+			/* expectedResultFile= */ testOutputsDir( 'Z403-map-expanded.json' ),
+			/* expectedErrorFile= */ null,
+			setUpStubs
 		);
 	}
 
 	{
-		const mapCall = readJSON( testDataDir( 'invalid_key_type_passed_to_Z883.json' ) );
-		mapCall.Z883K1 = 'Z6';
+		// FIXME: This file is also used in typeErrorTests and may fit better there.
+		const mapCall = readJSON( testInputsDir( 'invalid_key_type_passed_to_Z883.json' ) );
+		const z6Call = { ...mapCall };
+		z6Call.Z883K1 = 'Z6';
 		attemptOrchestration(
 			/* testName= */ 'map key can be Z6/String',
-			/* functionCall= */ mapCall,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'map-key-z6-expected.json' )
+			/* functionCall= */ z6Call,
+			/* expectedResultFile= */ testOutputsDir( 'map-key-z6-expected.json' )
+		);
+		const z39Call = { ...mapCall };
+		z39Call.Z883K1 = 'Z39';
+		attemptOrchestration(
+			/* testName= */ 'map key can be Z39/Key Reference',
+			/* functionCall= */ z39Call,
+			/* expectedResultFile= */ testOutputsDir( 'map-key-z39-expected.json' )
 		);
 	}
 
 	{
-		wikiStub.setZId( 'Z10044', {
-			Z1K1: 'Z2',
-			Z2K1: { Z1K1: 'Z6', Z6K1: 'Z10044' },
-			Z2K2: readJSON( testDataDir( 'map-Z10044.json' ) )
-		} );
-		const mapCall = readJSON( testDataDir( 'map-Z10043.json' ) );
+		const setUpStubs = () => {
+			wikiStub.setZId( 'Z444', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z444' },
+				Z2K2: readJSON( testObjectsDir( 'map-Z444.json' ) )
+			} );
+		};
+		const mapCall = readJSON( testInputsDir( 'map-Z443.json' ) );
 		attemptOrchestration(
 			/* testName= */ 'map "echo" function to a list of items',
 			/* functionCall= */ mapCall,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'map_echo_expected.json' ),
-			/* expectedErrorState= */ false,
-			/* expectedErrorValue= */ null,
+			/* expectedResultFile= */ testOutputsDir( 'map_echo_expected.json' ),
 			/* expectedErrorFile= */ null,
+			setUpStubs,
 			/* expectedExtraMetadata= */ [],
 			/* expectedMissingMetadata= */ [ 'implementationId' ]
 		);
 	}
 
 	{
-		const mapCall = readJSON( testDataDir( 'invalid_key_type_passed_to_Z883.json' ) );
-		mapCall.Z883K1 = 'Z39';
-		attemptOrchestration(
-			/* testName= */ 'map key can be Z39/Key Reference',
-			/* functionCall= */ mapCall,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'map-key-z39-expected.json' )
-		);
-	}
+		const setUpStubs = () => {
+			wikiStub.setZId( 'Z401', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z401' },
+				Z2K2: readJSON( testObjectsDir( 'Z401-user-defined.json' ) )
+			} );
+			wikiStub.setZId( 'Z402', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z402' },
+				Z2K2: readJSON( testObjectsDir( 'Z402-user-defined.json' ) )
+			} );
+			wikiStub.setZId( 'Z403', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z403' },
+				Z2K2: readJSON( testObjectsDir( 'Z403-user-defined.json' ) )
+			} );
+		};
+		const userDefinedIf = readJSON( testInputsDir( 'user-defined-type.json' ) );
 
-	{
-		wikiStub.setZId( 'Z88401', {
-			Z1K1: 'Z2',
-			Z2K1: { Z1K1: 'Z6', Z6K1: 'Z88401' },
-			Z2K2: readJSON( testDataDir( 'Z88401.json' ) )
-		} );
-		wikiStub.setZId( 'Z88402', {
-			Z1K1: 'Z2',
-			Z2K1: { Z1K1: 'Z6', Z6K1: 'Z88402' },
-			Z2K2: readJSON( testDataDir( 'Z88402.json' ) )
-		} );
-		wikiStub.setZId( 'Z88403', {
-			Z1K1: 'Z2',
-			Z2K1: { Z1K1: 'Z6', Z6K1: 'Z88403' },
-			Z2K2: readJSON( testDataDir( 'Z88403.json' ) )
-		} );
-		const userDefinedIf = readJSON( testDataDir( 'user-defined-type.json' ) );
-		userDefinedIf.Z1802K2 = 'Z88403';
+		const goodUserDefinedIf = { ...userDefinedIf };
+		goodUserDefinedIf.Z1802K2 = 'Z403';
 		attemptOrchestration(
 			/* testName= */ 'good user-defined type',
-			/* functionCall= */ userDefinedIf,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'Z88403-expected.json' )
+			/* functionCall= */ goodUserDefinedIf,
+			/* expectedResultFile= */ testOutputsDir( 'Z403-user-defined-expected.json' ),
+			/* expectedErrorFile= */ null,
+			setUpStubs
 		);
-	}
 
-	{
-		wikiStub.setZId( 'Z88401', {
-			Z1K1: 'Z2',
-			Z2K1: { Z1K1: 'Z6', Z6K1: 'Z88401' },
-			Z2K2: readJSON( testDataDir( 'Z88401.json' ) )
-		} );
-		wikiStub.setZId( 'Z88402', {
-			Z1K1: 'Z2',
-			Z2K1: { Z1K1: 'Z6', Z6K1: 'Z88402' },
-			Z2K2: readJSON( testDataDir( 'Z88402.json' ) )
-		} );
-		wikiStub.setZId( 'Z88404', {
-			Z1K1: 'Z2',
-			Z2K1: { Z1K1: 'Z6', Z6K1: 'Z88403' },
-			Z2K2: readJSON( testDataDir( 'Z88403-bad.json' ) )
-		} );
-		const userDefinedIf = readJSON( testDataDir( 'user-defined-type.json' ) );
-		userDefinedIf.Z1802K2 = 'Z88404';
+		const badUserDefinedIf = { ...userDefinedIf };
+		badUserDefinedIf.Z1802K2 = 'Z404';
 		attemptOrchestration(
 			/* testName= */ 'bad user-defined type',
-			/* functionCall= */ userDefinedIf,
-			/* expectedResult= */ null,
+			/* functionCall= */ badUserDefinedIf,
 			/* expectedResultFile= */ null,
-			/* expectedErrorState= */ true,
-			/* expectedErrorValue= */ null,
-			/* expectedErrorFile= */ testDataDir( 'bad_user_defined_type_expected.json' ),
+			/* expectedErrorFile= */ testOutputsDir( 'bad_user_defined_type_expected.json' ),
+			setUpStubs,
 			/* expectedExtraMetadata= */ [],
 			// Error gets returned before implementation is selected
 			/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ],
@@ -793,20 +683,23 @@ describe( 'orchestrate', function () {
 	}
 
 	{
-		const Z10005 = readJSON( testDataDir( 'Z10005.json' ) );
-		wikiStub.setZId( 'Z10005', {
-			Z1K1: 'Z2',
-			Z2K1: { Z1K1: 'Z6', Z6K1: 'Z10005' },
-			Z2K2: Z10005
-		} );
-		const userDefinedEcho = readJSON( testDataDir( 'user-defined-type-as-reference.json' ) );
-		const typeOnly = readJSON( testDataDir( 'type-only.json' ) );
+		const setUpStubs = () => {
+			const Z405 = readJSON( testObjectsDir( 'Z405.json' ) );
+			wikiStub.setZId( 'Z405', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z405' },
+				Z2K2: Z405
+			} );
+		};
+		const userDefinedEcho = readJSON( testInputsDir( 'user-defined-type-as-reference.json' ) );
+		const typeOnly = readJSON( testInputsDir( 'type-only.json' ) );
 		userDefinedEcho.Z1903K1 = typeOnly;
 		attemptOrchestration(
 			/* testName= */ 'reference to user-defined type',
 			/* functionCall= */ userDefinedEcho,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'type-only_expected.json' )
+			/* expectedResultFile= */ testOutputsDir( 'type-only_expected.json' ),
+			/* expectedErrorFile= */ null,
+			setUpStubs
 		);
 	}
 
@@ -827,42 +720,37 @@ describe( 'orchestrate', function () {
 		attemptOrchestration(
 			/* testName= */ 'basic meta-data creation call',
 			/* functionCall= */ basicMetadataInsertionCall,
-			/* expectedResult= */ null,
 			/* expectedResultFile= */ null,
-			/* expectedErrorState= */ true,
-			/* expectedErrorValue= */ null,
-			/* expectedErrorFile= */ null,
+			/* expectedErrorFile= */ testOutputsDir( 'basic-metadata-insertion-expected.json' ),
+			/* setUpStubs= */ null,
 			/* expectedExtraMetadata= */ [ 'test' ]
 		);
 	}
 
 	{
-		const callToThrow = readJSON( testDataDir( 'throw.json' ) );
+		const callToThrow = readJSON( testInputsDir( 'throw.json' ) );
 		attemptOrchestration(
 			/* testName= */ 'throw throws Z5s',
 			/* functionCall= */ callToThrow,
-			/* expectedResult= */ null,
 			/* expectedResultFile= */ null,
-			/* expectedErrorState= */ true,
-			/* expectedErrorValue= */ null,
-			/* expectedErrorFile= */ testDataDir( 'throw_expected.json' )
+			/* expectedErrorFile= */ testOutputsDir( 'throw_expected.json' )
 		);
 	}
 
 	{
-		wikiStub.setZId( 'Z100101', {
-			Z1K1: 'Z2',
-			Z2K1: { Z1K1: 'Z6', Z6K1: 'Z100101' },
-			Z2K2: 'just an ol string'
-		} );
+		const setUpStubs = () => {
+			wikiStub.setZId( 'Z401', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z401' },
+				Z2K2: 'just an ol string'
+			} );
+		};
 		attemptOrchestration(
 			/* testName= */ 'referenced object is not correct type',
-			/* functionCall= */ readJSON( testDataDir( 'bad-reference.json' ) ),
-			/* expectedResult= */ null,
+			/* functionCall= */ readJSON( testInputsDir( 'bad-reference.json' ) ),
 			/* expectedResultFile= */ null,
-			/* expectedErrorState= */ true,
-			/* expectedErrorValue= */ null,
-			/* expectedErrorFile= */ testDataDir( 'bad-reference_expected.json' ),
+			/* expectedErrorFile= */ testOutputsDir( 'bad-reference_expected.json' ),
+			setUpStubs,
 			/* expectedExtraMetadata= */ [],
 			// Error gets returned before implementation is selected
 			/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
@@ -870,111 +758,105 @@ describe( 'orchestrate', function () {
 	}
 
 	{
-		wikiStub.setZId( 'Z1010101', null, /* error= */ true );
+		const setUpStubs = () => {
+			wikiStub.setZId( 'Z401', null, /* error= */ true );
+		};
 		const call = {
 			Z1K1: 'Z7',
 			Z7K1: 'Z801',
-			Z801K1: 'Z1010101'
+			Z801K1: 'Z401'
 		};
 		attemptOrchestration(
 			/* testName= */ 'attempt to retrieve object not present on wiki',
 			/* functionCall= */ call,
-			/* expectedResult= */ null,
 			/* expectedResultFile= */ null,
-			/* expectedErrorState= */ true,
-			/* expectedErrorValue= */ null,
-			/* expectedErrorFile= */ testDataDir( 'reference-to-unused-ZID_expected.json' )
+			/* expectedErrorFile= */ testOutputsDir( 'reference-to-unused-ZID_expected.json' ),
+			setUpStubs
 		);
 	}
 
 	{
-		wikiStub.setZId( 'Z10081', readJSON( testDataDir( 'Z10081.json' ) ) );
-		wikiStub.setZId( 'Z10086', readJSON( testDataDir( 'Z10086.json' ) ) );
-		wikiStub.setZId( 'Z10084', readJSON( testDataDir( 'Z10084.json' ) ) );
-		wikiStub.setZId( 'Z10085', readJSON( testDataDir( 'Z10085.json' ) ) );
+		const setUpStubs = () => {
+			wikiStub.setZId( 'Z481', readJSON( testObjectsDir( 'Z481.json' ) ) );
+			wikiStub.setZId( 'Z484', readJSON( testObjectsDir( 'Z484.json' ) ) );
+			wikiStub.setZId( 'Z485', readJSON( testObjectsDir( 'Z485.json' ) ) );
+			wikiStub.setZId( 'Z486', readJSON( testObjectsDir( 'Z486.json' ) ) );
+		};
 		const validateNonempty = {
 			Z1K1: 'Z7',
-			Z7K1: 'Z10084',
-			Z10084K1: {
-				Z1K1: 'Z10081',
-				Z10081K1: {
+			Z7K1: 'Z484',
+			Z484K1: {
+				Z1K1: 'Z481',
+				Z481K1: {
 					Z1K1: 'Z6',
 					Z6K1: 'x'
 				}
 			}
 		};
 		attemptOrchestration(
-			/* testName= */ 'Nonempty string with Z10084 validator',
+			/* testName= */ 'Nonempty string with Z484 validator',
 			/* functionCall= */ validateNonempty,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'Z10084_nonempty_string_expected.json' )
+			/* expectedResultFile= */ testOutputsDir( 'Z484_nonempty_string_expected.json' ),
+			/* expectedErrorFile= */ null,
+			setUpStubs
 		);
-	}
 
-	{
-		wikiStub.setZId( 'Z10081', readJSON( testDataDir( 'Z10081.json' ) ) );
-		wikiStub.setZId( 'Z10086', readJSON( testDataDir( 'Z10086.json' ) ) );
-		wikiStub.setZId( 'Z10084', readJSON( testDataDir( 'Z10084.json' ) ) );
-		wikiStub.setZId( 'Z10085', readJSON( testDataDir( 'Z10085.json' ) ) );
 		const validateEmpty = {
 			Z1K1: 'Z7',
-			Z7K1: 'Z10084',
-			Z10084K1: {
-				Z1K1: 'Z10081',
-				Z10081K1: {
+			Z7K1: 'Z484',
+			Z484K1: {
+				Z1K1: 'Z481',
+				Z481K1: {
 					Z1K1: 'Z6',
 					Z6K1: ''
 				}
 			}
 		};
-
 		attemptOrchestration(
-			/* testName= */ 'Empty string with Z10084 validator',
+			/* testName= */ 'Empty string with Z484 validator',
 			/* functionCall= */ validateEmpty,
-			/* expectedResult= */ null,
 			/* expectedResultFile= */ null,
-			/* expectedErrorState= */ true,
-			/* expectedErrorValue= */ null,
-			/* expectedErrorFile= */ testDataDir( 'Z10084_empty_string_expected.json' )
+			/* expectedErrorFile= */ testOutputsDir( 'Z484_empty_string_expected.json' ),
+			setUpStubs
 		);
 	}
 
 	{
-		wikiStub.setZId( 'Z10088', {
-			Z1K1: 'Z2',
-			Z2K1: { Z1K1: 'Z6', Z6K1: 'Z10088' },
-			Z2K2: readJSON( testDataDir( 'curry-implementation-Z10088.json' ) )
-		} );
-		wikiStub.setZId( 'Z10087', {
-			Z1K1: 'Z2',
-			Z2K1: { Z1K1: 'Z6', Z6K1: 'Z10087' },
-			Z2K2: readJSON( testDataDir( 'curry-Z10087.json' ) )
-		} );
-		wikiStub.setZId( 'Z30086', {
-			Z1K1: 'Z2',
-			Z2K1: { Z1K1: 'Z6', Z6K1: 'Z30086' },
-			Z2K2: readJSON( testDataDir( 'curry-call-Z30086.json' ) )
-		} );
-		wikiStub.setZId( 'Z10007', {
-			Z1K1: 'Z2',
-			Z2K1: { Z1K1: 'Z6', Z6K1: 'Z10007' },
-			Z2K2: readJSON( testDataDir( 'and-Z10007.json' ) )
-		} );
+		const setUpStubs = () => {
+			wikiStub.setZId( 'Z488', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z488' },
+				Z2K2: readJSON( testObjectsDir( 'curry-implementation-Z488.json' ) )
+			} );
+			wikiStub.setZId( 'Z487', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z487' },
+				Z2K2: readJSON( testObjectsDir( 'curry-Z487.json' ) )
+			} );
+			wikiStub.setZId( 'Z486', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z486' },
+				Z2K2: readJSON( testObjectsDir( 'curry-call-Z486.json' ) )
+			} );
+			wikiStub.setZId( 'Z437', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z437' },
+				Z2K2: readJSON( testObjectsDir( 'and-Z437.json' ) )
+			} );
+		};
 		const curryCall = {
 			Z1K1: 'Z7',
-			Z7K1: 'Z30086',
-			Z30086K1: 'Z10007',
-			Z30086K2: makeTrue(),
-			Z30086K3: makeTrue()
+			Z7K1: 'Z486',
+			Z486K1: 'Z437',
+			Z486K2: makeTrue(),
+			Z486K3: makeTrue()
 		};
 		attemptOrchestration(
 			/* testName= */ 'curry',
 			/* functionCall= */ curryCall,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'curry_expected.json' ),
-			/* expectedErrorState= */ false,
-			/* expectedErrorValue= */ null,
+			/* expectedResultFile= */ testOutputsDir( 'curry_expected.json' ),
 			/* expectedErrorFile= */ null,
+			setUpStubs,
 			/* expectedExtraMetadata= */ [],
 			/* expectedMissingMetadata= */ [ 'implementationId' ]
 		);
@@ -986,125 +868,132 @@ describe( 'orchestrate', function () {
 		// (calling argument f multiple times to make sure nothing funny is happening with the
 		// caching)
 		// h(x) = lambda y: x
-		wikiStub.setZId( 'Z10001', {
-			Z1K1: 'Z2',
-			Z2K1: { Z1K1: 'Z6', Z6K1: 'Z10001' },
-			Z2K2: readJSON( testDataDir( 'save-argument-scope-Z10001.json' ) )
-		} );
-		wikiStub.setZId( 'Z10002', {
-			Z1K1: 'Z2',
-			Z2K1: { Z1K1: 'Z6', Z6K1: 'Z10002' },
-			Z2K2: readJSON( testDataDir( 'save-argument-scope-Z10002.json' ) )
-		} );
+		const setUpStubs = () => {
+			wikiStub.setZId( 'Z401', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z401' },
+				Z2K2: readJSON( testObjectsDir( 'save-argument-scope-Z401.json' ) )
+			} );
+			wikiStub.setZId( 'Z402', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z402' },
+				Z2K2: readJSON( testObjectsDir( 'save-argument-scope-Z402.json' ) )
+			} );
+		};
 
 		// Expect:
 		// g(h(true)) = true
 		const call = {
 			Z1K1: 'Z7',
-			Z7K1: 'Z10001',
-			Z10001K1: {
+			Z7K1: 'Z401',
+			Z401K1: {
 				Z1K1: 'Z7',
-				Z7K1: 'Z10002',
-				Z10002K1: 'Z41'
+				Z7K1: 'Z402',
+				Z402K1: 'Z41'
 			}
 		};
 		attemptOrchestration(
 			/* testName= */ 'save argument scope',
 			/* functionCall= */ call,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'save-scope_expected.json' ),
-			/* expectedErrorState= */ false,
-			/* expectedErrorValue= */ null,
+			/* expectedResultFile= */ testOutputsDir( 'save-scope_expected.json' ),
 			/* expectedErrorFile= */ null,
+			setUpStubs,
 			/* expectedExtraMetadata= */ [],
 			/* expectedMissingMetadata= */ [ 'implementationId' ]
 		);
 	}
 
 	{
-		wikiStub.setZId(
-			'Z100920',
-			readJSON( testDataDir( 'Z100920-wrap.json' ) ) );
-		wikiStub.setZId(
-			'Z100930',
-			readJSON( testDataDir( 'Z100930-wrap-implementation.json' ) )
-		);
+		const setUpStubs = () => {
+			wikiStub.setZId(
+				'Z492',
+				readJSON( testObjectsDir( 'Z492-wrap.json' ) ) );
+			wikiStub.setZId(
+				'Z493',
+				readJSON( testObjectsDir( 'Z493-wrap-implementation.json' ) )
+			);
+		};
 		const wrapCall = {
 			Z1K1: 'Z7',
-			Z7K1: 'Z100920',
-			Z100920K1: 'Z6'
+			Z7K1: 'Z492',
+			Z492K1: 'Z6'
 		};
 		attemptOrchestration(
 			/* testName= */ 'wrap type',
 			/* functionCall= */ wrapCall,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'wrap_expected.json' )
+			/* expectedResultFile= */ testOutputsDir( 'wrap_expected.json' ),
+			/* expectedErrorFile= */ null,
+			setUpStubs
 		);
 	}
 
 	{
-		wikiStub.setZId(
-			'Z20022',
-			readJSON( testDataDir( 'Z20022-natural-number-type.json' ) ) );
-		wikiStub.setZId(
-			'Z20095',
-			readJSON( testDataDir( 'Z20095-natural-number-from-string.json' ) ) );
-		wikiStub.setZId(
-			'Z20096',
-			readJSON( testDataDir( 'Z20096-nnfs-implementation.json' ) ) );
+		const setUpStubs = () => {
+			wikiStub.setZId(
+				'Z422',
+				readJSON( testObjectsDir( 'Z422-natural-number-type.json' ) ) );
+			wikiStub.setZId(
+				'Z495',
+				readJSON( testObjectsDir( 'Z495-natural-number-from-string.json' ) ) );
+			wikiStub.setZId(
+				'Z496',
+				readJSON( testObjectsDir( 'Z496-nnfs-implementation.json' ) ) );
+		};
 		const naturalNumberCall = {
 			Z1K1: 'Z7',
-			Z7K1: 'Z20095',
-			Z20095K1: '15'
+			Z7K1: 'Z495',
+			Z495K1: '15'
 		};
 		attemptOrchestration(
 			/* testName= */ 'construct positive integer from string',
 			/* functionCall= */ naturalNumberCall,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'positive-integer-15.json' )
+			/* expectedResultFile= */ testOutputsDir( 'positive-integer-15.json' ),
+			/* expectedErrorFile= */ null,
+			setUpStubs
 		);
 	}
 
 	{
-		wikiStub.setZId( 'Z31000', {
-			Z1K1: 'Z2',
-			Z2K1: { Z1K1: 'Z6', Z6K1: 'Z31000' },
-			Z2K2: readJSON( testDataDir( 'bind-binary-Z31000.json' ) )
-		} );
-		wikiStub.setZId( 'Z31001', {
-			Z1K1: 'Z2',
-			Z2K1: { Z1K1: 'Z6', Z6K1: 'Z31001' },
-			Z2K2: readJSON( testDataDir( 'bind-binary-implementation-Z31001.json' ) )
-		} );
-		wikiStub.setZId( 'Z10007', {
-			Z1K1: 'Z2',
-			Z2K1: { Z1K1: 'Z6', Z6K1: 'Z10007' },
-			Z2K2: readJSON( testDataDir( 'and-Z10007.json' ) )
-		} );
+		const setUpStubs = () => {
+			wikiStub.setZId( 'Z430', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z430' },
+				Z2K2: readJSON( testObjectsDir( 'bind-binary-Z430.json' ) )
+			} );
+			wikiStub.setZId( 'Z431', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z431' },
+				Z2K2: readJSON( testObjectsDir( 'bind-binary-implementation-Z431.json' ) )
+			} );
+			wikiStub.setZId( 'Z437', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z437' },
+				Z2K2: readJSON( testObjectsDir( 'and-Z437.json' ) )
+			} );
+		};
 		const binaryBindCall = {
 			Z1K1: 'Z7',
-			Z7K1: 'Z31000',
-			Z31000K1: 'Z10007',
-			Z31000K2: makeTrue()
+			Z7K1: 'Z430',
+			Z430K1: 'Z437',
+			Z430K2: makeTrue()
 		};
 		attemptOrchestration(
 			/* testName= */ 'bind binary function',
 			/* functionCall= */ binaryBindCall,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'bind-binary-expected.json' )
+			/* expectedResultFile= */ testOutputsDir( 'bind-binary-expected.json' ),
+			/* expectedErrorFile= */ null,
+			setUpStubs
 		);
 	}
 
 	{
-		const noScrubs = readJSON( './test/features/v1/test_data/no-implementations.json' );
+		const noScrubs = readJSON( testInputsDir( 'no-implementations.json' ) );
 		attemptOrchestration(
 			/* testName= */ 'no implementations',
 			/* functionCall= */ noScrubs,
-			/* expectedResult= */ null,
 			/* expectedResultFile= */ null,
-			/* expectedErrorState= */ true,
-			/* expectedErrorValue= */ null,
-			/* expectedErrorFile= */ testDataDir( 'no-implementations-expected.json' ),
+			/* expectedErrorFile= */ testOutputsDir( 'no-implementations-expected.json' ),
+			/* setUpStubs= */ null,
 			/* expectedExtraMetadata= */ [],
 			// Error gets returned before implementation is selected
 			/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
@@ -1112,142 +1001,127 @@ describe( 'orchestrate', function () {
 	}
 
 	{
-		wikiStub.setZId( 'Z40002', readJSON( testDataDir( 'string-numeral-increment-Z40002.json' ) ) );
-		const call = {
-			Z1K1: 'Z7',
-			Z7K1: 'Z40002',
-			Z40002K1: '41'
+		const setUpStubs = () => {
+			evaluatorStub.setZId(
+				'Z402',
+				( zobject ) => makeMappedResultEnvelope(
+					( parseInt( zobject.functionArguments.Z402K1.object.Z6K1 ) + 1 ).toString() ) );
+			wikiStub.setZId( 'Z400', readJSON( testObjectsDir( 'scott-numeral-zero-Z400.json' ) ) );
+			wikiStub.setZId( 'Z401', readJSON( testObjectsDir( 'scott-numeral-succ-Z401.json' ) ) );
+			wikiStub.setZId( 'Z402', readJSON( testObjectsDir( 'string-numeral-increment-Z402.json' ) ) );
+			wikiStub.setZId( 'Z403', readJSON( testObjectsDir( 'scott-numeral-convert-Z403.json' ) ) );
+			wikiStub.setZId( 'Z404', readJSON( testObjectsDir( 'scott-numeral-ack-Z404.json' ) ) );
 		};
-		attemptOrchestration(
-			/* testName= */ 'Increment string numeral',
-			/* functionCall= */ call,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'expected-42.json' ),
-			/* expectedErrorState= */ false,
-			/* expectedErrorValue= */ null,
-			/* expectedErrorFile= */ null,
-			/* expectedExtraMetadata= */ [],
-			/* expectedMissingMetadata= */ [ 'implementationId' ]
-		);
-	}
 
-	{
-		wikiStub.setZId( 'Z40000', readJSON( testDataDir( 'scott-numeral-zero-Z40000.json' ) ) );
-		wikiStub.setZId( 'Z40001', readJSON( testDataDir( 'scott-numeral-succ-Z40001.json' ) ) );
-		wikiStub.setZId( 'Z40002', readJSON( testDataDir( 'string-numeral-increment-Z40002.json' ) ) );
-		wikiStub.setZId( 'Z40003', readJSON( testDataDir( 'scott-numeral-convert-Z40003.json' ) ) );
-		const call = {
-			Z1K1: 'Z7',
-			Z7K1: 'Z40003',
-			Z40003K1: 'Z40000'
-		};
-		attemptOrchestration(
-			/* testName= */ 'Scott numeral zero',
-			/* functionCall= */ call,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'expected-0.json' ),
-			/* expectedErrorState= */ false,
-			/* expectedErrorValue= */ null,
-			/* expectedErrorFile= */ null,
-			/* expectedExtraMetadata= */ [],
-			/* expectedMissingMetadata= */ [ 'implementationId' ]
-		);
-	}
-
-	{
-		wikiStub.setZId( 'Z40000', readJSON( testDataDir( 'scott-numeral-zero-Z40000.json' ) ) );
-		wikiStub.setZId( 'Z40001', readJSON( testDataDir( 'scott-numeral-succ-Z40001.json' ) ) );
-		wikiStub.setZId( 'Z40002', readJSON( testDataDir( 'string-numeral-increment-Z40002.json' ) ) );
-		wikiStub.setZId( 'Z40003', readJSON( testDataDir( 'scott-numeral-convert-Z40003.json' ) ) );
-		const call = {
-			Z1K1: 'Z7',
-			Z7K1: 'Z40003',
-			Z40003K1: {
+		{
+			const call = {
 				Z1K1: 'Z7',
-				Z7K1: 'Z40001',
-				Z40001K1: 'Z40000'
-			}
-		};
-		attemptOrchestration(
-			/* testName= */ 'Scott numeral one',
-			/* functionCall= */ call,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'expected-1.json' ),
-			/* expectedErrorState= */ false,
-			/* expectedErrorValue= */ null,
-			/* expectedErrorFile= */ null,
-			/* expectedExtraMetadata= */ [],
-			/* expectedMissingMetadata= */ [ 'implementationId' ]
-		);
-	}
+				Z7K1: 'Z402',
+				Z402K1: '41'
+			};
+			attemptOrchestration(
+				/* testName= */ 'Increment string numeral',
+				/* functionCall= */ call,
+				/* expectedResultFile= */ testOutputsDir( 'expected-42.json' ),
+				/* expectedErrorFile= */ null,
+				setUpStubs,
+				/* expectedExtraMetadata= */ [],
+				/* expectedMissingMetadata= */ [ 'implementationId' ]
+			);
+		}
 
-	{
-		wikiStub.setZId( 'Z40000', readJSON( testDataDir( 'scott-numeral-zero-Z40000.json' ) ) );
-		wikiStub.setZId( 'Z40001', readJSON( testDataDir( 'scott-numeral-succ-Z40001.json' ) ) );
-		wikiStub.setZId( 'Z40002', readJSON( testDataDir( 'string-numeral-increment-Z40002.json' ) ) );
-		wikiStub.setZId( 'Z40003', readJSON( testDataDir( 'scott-numeral-convert-Z40003.json' ) ) );
-		const call = {
-			Z1K1: 'Z7',
-			Z7K1: 'Z40003',
-			Z40003K1: {
+		{
+			const call = {
 				Z1K1: 'Z7',
-				Z7K1: 'Z40001',
-				Z40001K1: {
+				Z7K1: 'Z403',
+				Z403K1: 'Z400'
+			};
+			attemptOrchestration(
+				/* testName= */ 'Scott numeral zero',
+				/* functionCall= */ call,
+				/* expectedResultFile= */ testOutputsDir( 'expected-0.json' ),
+				/* expectedErrorFile= */ null,
+				setUpStubs,
+				/* expectedExtraMetadata= */ [],
+				/* expectedMissingMetadata= */ [ 'implementationId' ]
+			);
+		}
+
+		{
+			const call = {
+				Z1K1: 'Z7',
+				Z7K1: 'Z403',
+				Z403K1: {
 					Z1K1: 'Z7',
-					Z7K1: 'Z40001',
-					Z40001K1: 'Z40000'
+					Z7K1: 'Z401',
+					Z401K1: 'Z400'
 				}
-			}
-		};
-		attemptOrchestration(
-			/* testName= */ 'Scott numeral two',
-			/* functionCall= */ call,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'expected-2.json' ),
-			/* expectedErrorState= */ false,
-			/* expectedErrorValue= */ null,
-			/* expectedErrorFile= */ null,
-			/* expectedExtraMetadata= */ [],
-			/* expectedMissingMetadata= */ [ 'implementationId' ]
-		);
-	}
+			};
+			attemptOrchestration(
+				/* testName= */ 'Scott numeral one',
+				/* functionCall= */ call,
+				/* expectedResultFile= */ testOutputsDir( 'expected-1.json' ),
+				/* expectedErrorFile= */ null,
+				setUpStubs,
+				/* expectedExtraMetadata= */ [],
+				/* expectedMissingMetadata= */ [ 'implementationId' ]
+			);
+		}
 
-	{
-		// TODO(T310093): Speed this up until and bump up the input values, e.g. to Ackermann(2, 2).
-		wikiStub.setZId( 'Z40000', readJSON( testDataDir( 'scott-numeral-zero-Z40000.json' ) ) );
-		wikiStub.setZId( 'Z40001', readJSON( testDataDir( 'scott-numeral-succ-Z40001.json' ) ) );
-		wikiStub.setZId( 'Z40002', readJSON( testDataDir( 'string-numeral-increment-Z40002.json' ) ) );
-		wikiStub.setZId( 'Z40003', readJSON( testDataDir( 'scott-numeral-convert-Z40003.json' ) ) );
-		wikiStub.setZId( 'Z40004', readJSON( testDataDir( 'scott-numeral-ack-Z40004.json' ) ) );
-		const call = {
-			Z1K1: 'Z7',
-			Z7K1: 'Z40003',
-			Z40003K1: {
+		{
+			const call = {
 				Z1K1: 'Z7',
-				Z7K1: 'Z40004',
-				Z40004K1: {
+				Z7K1: 'Z403',
+				Z403K1: {
 					Z1K1: 'Z7',
-					Z7K1: 'Z40001',
-					Z40001K1: 'Z40000'
-				},
-				Z40004K2: {
-					Z1K1: 'Z7',
-					Z7K1: 'Z40001',
-					Z40001K1: 'Z40000'
+					Z7K1: 'Z401',
+					Z401K1: {
+						Z1K1: 'Z7',
+						Z7K1: 'Z401',
+						Z401K1: 'Z400'
+					}
 				}
-			}
-		};
-		attemptOrchestration(
-			/* testName= */ 'Scott numeral Ackermann(1, 1)',
-			/* functionCall= */ call,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'expected-3.json' ),
-			/* expectedErrorState= */ false,
-			/* expectedErrorValue= */ null,
-			/* expectedErrorFile= */ null,
-			/* expectedExtraMetadata= */ [],
-			/* expectedMissingMetadata= */ [ 'implementationId' ]
-		);
+			};
+			attemptOrchestration(
+				/* testName= */ 'Scott numeral two',
+				/* functionCall= */ call,
+				/* expectedResultFile= */ testOutputsDir( 'expected-2.json' ),
+				/* expectedErrorFile= */ null,
+				setUpStubs,
+				/* expectedExtraMetadata= */ [],
+				/* expectedMissingMetadata= */ [ 'implementationId' ]
+			);
+		}
+
+		{
+			const call = {
+				Z1K1: 'Z7',
+				Z7K1: 'Z403',
+				Z403K1: {
+					Z1K1: 'Z7',
+					Z7K1: 'Z404',
+					Z404K1: {
+						Z1K1: 'Z7',
+						Z7K1: 'Z401',
+						Z401K1: 'Z400'
+					},
+					Z404K2: {
+						Z1K1: 'Z7',
+						Z7K1: 'Z401',
+						Z401K1: 'Z400'
+					}
+				}
+			};
+			attemptOrchestration(
+				/* testName= */ 'Scott numeral Ackermann(1, 1)',
+				/* functionCall= */ call,
+				/* expectedResultFile= */ testOutputsDir( 'expected-3.json' ),
+				/* expectedErrorFile= */ null,
+				setUpStubs,
+				/* expectedExtraMetadata= */ [],
+				/* expectedMissingMetadata= */ [ 'implementationId' ]
+			);
+		}
 	}
 
 	{
@@ -1266,8 +1140,7 @@ describe( 'orchestrate', function () {
 		attemptOrchestration(
 			/* testName= */ 'Built-ins are resolved when they are an argument to a function.',
 			/* functionCall= */ call,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'expected-Z140.json' )
+			/* expectedResultFile= */ testOutputsDir( 'expected-Z140.json' )
 		);
 	}
 
@@ -1287,33 +1160,38 @@ describe( 'orchestrate', function () {
 		attemptOrchestration(
 			/* testName= */ 'Built-ins are still resolved when they are an argument to a function.',
 			/* functionCall= */ call,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'expected-Z40-Z4K2.json' )
+			/* expectedResultFile= */ testOutputsDir( 'expected-Z40-Z4K2.json' )
 		);
 	}
 
 	{
-		wikiStub.setZId( 'Z10144', readJSON( testDataDir( 'Z10144.json' ) ) );
-		wikiStub.setZId( 'Z10143', readJSON( testDataDir( 'Z10143.json' ) ) );
-		wikiStub.setZId( 'Z10139', readJSON( testDataDir( 'Z10139.json' ) ) );
-		wikiStub.setZId( 'Z10138', readJSON( testDataDir( 'Z10138.json' ) ) );
-		wikiStub.setZId( 'Z10015', readJSON( testDataDir( 'Z10015.json' ) ) );
+		const setUpStubs = () => {
+			evaluatorStub.setZId(
+				'Z443',
+				( zobject ) => makeMappedResultEnvelope(
+					JSON.stringify( zobject.functionArguments.Z443K1.object ) ) );
+			wikiStub.setZId( 'Z444', readJSON( testObjectsDir( 'Z444.json' ) ) );
+			wikiStub.setZId( 'Z443', readJSON( testObjectsDir( 'Z443.json' ) ) );
+			wikiStub.setZId( 'Z439', readJSON( testObjectsDir( 'Z439.json' ) ) );
+			wikiStub.setZId( 'Z438', readJSON( testObjectsDir( 'Z438.json' ) ) );
+			wikiStub.setZId( 'Z415', readJSON( testObjectsDir( 'Z415.json' ) ) );
+		};
 		const call = {
 			Z1K1: 'Z7',
-			Z7K1: 'Z10143',
-			Z10143K1: {
-				Z1K1: 'Z10139',
-				Z10139K1: '111',
-				Z10139K2: [
-					'Z10138',
+			Z7K1: 'Z443',
+			Z443K1: {
+				Z1K1: 'Z439',
+				Z439K1: '111',
+				Z439K2: [
+					'Z438',
 					{
-						Z1K1: 'Z10138',
-						Z10138K1: {
-							Z1K1: 'Z10015',
-							Z10015K1: '222'
+						Z1K1: 'Z438',
+						Z438K1: {
+							Z1K1: 'Z415',
+							Z415K1: '222'
 						},
-						Z10138K2: '333',
-						Z10138K3: '444'
+						Z438K2: '333',
+						Z438K3: '444'
 					}
 				]
 			}
@@ -1321,27 +1199,31 @@ describe( 'orchestrate', function () {
 		attemptOrchestration(
 			/* testName= */ 'Test with many on-wiki custom types',
 			/* functionCall= */ call,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'expected-on-wiki-types.json' )
+			/* expectedResultFile= */ testOutputsDir( 'expected-on-wiki-types.json' ),
+			/* expectedErrorFile= */ null,
+			setUpStubs
 		);
 	}
 
 	{
-		wikiStub.setZId( 'Z100005', readJSON( testDataDir( 'Z100005.json' ) ) );
+		const setUpStubs = () => {
+			wikiStub.setZId( 'Z405', readJSON( testObjectsDir( 'Z405-arg-value.json' ) ) );
+		};
 		const call = {
 			Z1K1: 'Z7',
 			Z7K1: 'Z801',
 			Z801K1: [
 				'Z6',
-				'Z100005',
+				'Z405',
 				'less precious string'
 			]
 		};
 		attemptOrchestration(
 			/* testName= */ 'Test that non-top-level argument values are resolved',
 			/* functionCall= */ call,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'expected-non-top-level-reference.json' )
+			/* expectedResultFile= */ testOutputsDir( 'expected-non-top-level-reference.json' ),
+			/* expectedErrorFile= */ null,
+			setUpStubs
 		);
 	}
 
@@ -1358,7 +1240,7 @@ describe( 'orchestrate', function () {
 							Z1K1: 'Z9',
 							Z9K1: 'Z6'
 						},
-						Z17K2: 'Z1000006K1',
+						Z17K2: 'Z406K1',
 						Z17K3: {
 							Z1K1: 'Z12',
 							Z12K1: [ 'Z11' ]
@@ -1375,7 +1257,7 @@ describe( 'orchestrate', function () {
 					'Z14',
 					{
 						Z1K1: 'Z14',
-						Z14K1: 'Z1000006',
+						Z14K1: 'Z406',
 						Z14K2: {
 							Z1K1: 'Z7',
 							Z7K1: 'Z801',
@@ -1383,25 +1265,23 @@ describe( 'orchestrate', function () {
 								'Z6',
 								{
 									Z1K1: 'Z18',
-									Z18K1: 'Z1000006K1'
+									Z18K1: 'Z406K1'
 								},
 								'less precious string'
 							]
 						}
 					}
 				],
-				Z8K5: 'Z1000006'
+				Z8K5: 'Z406'
 			},
-			Z1000006K1: 'a darling string'
+			Z406K1: 'a darling string'
 		};
 		attemptOrchestration(
 			/* testName= */ 'Test that non-top-level argument references are resolved',
 			/* functionCall= */ call,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'expected-non-top-level-argref.json' ),
-			/* expectedErrorState= */ false,
-			/* expectedErrorValue= */ null,
+			/* expectedResultFile= */ testOutputsDir( 'expected-non-top-level-argref.json' ),
 			/* expectedErrorFile= */ null,
+			/* setUpStubs= */ null,
 			/* expectedExtraMetadata= */ [],
 			/* expectedMissingMetadata= */ [ 'implementationId' ]
 		);
@@ -1425,7 +1305,7 @@ describe( 'orchestrate', function () {
 					'Z14',
 					{
 						Z1K1: 'Z14',
-						Z14K1: 'Z1000006',
+						Z14K1: 'Z406',
 						Z14K2: {
 							Z1K1: 'Z7',
 							Z7K1: 'Z801',
@@ -1444,11 +1324,11 @@ describe( 'orchestrate', function () {
 											'Z14',
 											{
 												Z1K1: 'Z14',
-												Z14K1: 'Z1000007',
+												Z14K1: 'Z407',
 												Z14K2: 'a real lousy string, just a jerk'
 											}
 										],
-										Z8K5: 'Z1000007'
+										Z8K5: 'Z407'
 									}
 								},
 								'less precious string'
@@ -1456,37 +1336,38 @@ describe( 'orchestrate', function () {
 						}
 					}
 				],
-				Z8K5: 'Z1000006'
+				Z8K5: 'Z406'
 			}
 		};
 		attemptOrchestration(
 			/* testName= */ 'Test that non-top-level function calls are resolved',
 			/* functionCall= */ call,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'expected-non-top-level-call.json' ),
-			/* expectedErrorState= */ false,
-			/* expectedErrorValue= */ null,
+			/* expectedResultFile= */ testOutputsDir( 'expected-non-top-level-call.json' ),
 			/* expectedErrorFile= */ null,
+			/* setUpStubs= */ null,
 			/* expectedExtraMetadata= */ [],
 			/* expectedMissingMetadata= */ [ 'implementationId' ]
 		);
 	}
 
 	{
-		wikiStub.setZId( 'Z20015', readJSON( testDataDir( 'Z20015.json' ) ) );
+		const setUpStubs = () => {
+			wikiStub.setZId( 'Z415', readJSON( testObjectsDir( 'Z415-reified-integer.json' ) ) );
+		};
 		const call = {
 			Z1K1: 'Z7',
 			Z7K1: 'Z805',
 			Z805K1: {
-				Z1K1: 'Z20015',
-				Z20015K1: '1'
+				Z1K1: 'Z415',
+				Z415K1: '1'
 			}
 		};
 		attemptOrchestration(
 			/* testName= */ 'Test that reify avoids infinite expansions',
 			/* functionCall= */ call,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'expected-reified-integer.json' )
+			/* expectedResultFile= */ testOutputsDir( 'expected-reified-integer.json' ),
+			/* expectedErrorFile= */ null,
+			setUpStubs
 		);
 	}
 
@@ -1505,12 +1386,14 @@ describe( 'orchestrate', function () {
 		attemptOrchestration(
 			/* testName= */ 'Test that Z828 retrieves a Z2 for a built-in',
 			/* functionCall= */ call,
-			/* expectedResult= */ readJSON( schemataDefinitionsDir( 'Z811.json' ) )
+			/* expectedResultFile= */ schemataDefinitionsDir( 'Z811.json' )
 		);
 	}
 
 	{
-		wikiStub.setZId( 'Z10015', readJSON( testDataDir( 'Z10015.json' ) ) );
+		const setUpStubs = () => {
+			wikiStub.setZId( 'Z415', readJSON( testObjectsDir( 'Z415.json' ) ) );
+		};
 		const call = {
 			Z1K1: 'Z7',
 			Z7K1: 'Z828',
@@ -1518,20 +1401,21 @@ describe( 'orchestrate', function () {
 				Z1K1: 'Z99',
 				Z99K1: {
 					Z1K1: 'Z9',
-					Z9K1: 'Z10015'
+					Z9K1: 'Z415'
 				}
 			}
 		};
 		attemptOrchestration(
 			/* testName= */ 'Test that Z828 retrieves a Z2 from the mock wiki',
 			/* functionCall= */ call,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'Z10015.json' )
+			/* expectedResultFile= */ testOutputsDir( 'Z415.json' ),
+			/* expectedErrorFile= */ null,
+			/* setUpStubs= */ setUpStubs
 		);
 	}
 
 	{
-		// An exception is generated in wikiStub, because it doesn't know about Z1001555
+		// An exception is generated in wikiStub because it doesn't know about Z499
 		const call = {
 			Z1K1: 'Z7',
 			Z7K1: 'Z828',
@@ -1546,79 +1430,75 @@ describe( 'orchestrate', function () {
 		attemptOrchestration(
 			/* testName= */ 'Test that Z828 catches an error thrown by dereference()',
 			/* functionCall= */ call,
-			/* expectedResult= */ null,
 			/* expectedResultFile= */ null,
-			/* expectedErrorState= */ true,
-			/* expectedErrorValue= */ null,
-			/* expectedErrorFile= */ testDataDir( 'error_thrown_by_dereference_expected.json' )
+			/* expectedErrorFile= */ testOutputsDir( 'error_thrown_by_dereference_expected.json' )
 		);
 	}
 
 	{
-		wikiStub.setZId( 'Z20321', readJSON( testDataDir( 'Z20321.json' ) ) );
-		wikiStub.setZId( 'Z20322', readJSON( testDataDir( 'Z20322.json' ) ) );
-		const call = {
-			Z1K1: 'Z7',
-			Z7K1: 'Z805',
-			Z805K1: {
-				Z1K1: 'Z20321',
-				Z20321K1: 'Z20322'
-			}
+		const setUpStubs = () => {
+			wikiStub.setZId( 'Z421', readJSON( testObjectsDir( 'Z421-kleenean.json' ) ) );
+			wikiStub.setZId( 'Z422', readJSON( testObjectsDir( 'Z422-kleenean.json' ) ) );
 		};
-		attemptOrchestration(
-			/* testName= */ 'Test that unresolved Z9s pass validation',
-			/* functionCall= */ call,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'expected-reified-kleenean.json' ),
-			/* expectedErrorState= */ false,
-			/* expectedErrorValue= */ null,
-			/* expectedErrorFile = */ null
-		);
+
+		{
+			const call = {
+				Z1K1: 'Z7',
+				Z7K1: 'Z805',
+				Z805K1: {
+					Z1K1: 'Z421',
+					Z421K1: 'Z422'
+				}
+			};
+			attemptOrchestration(
+				/* testName= */ 'Test that unresolved Z9s pass validation',
+				/* functionCall= */ call,
+				/* expectedResultFile= */ testOutputsDir( 'expected-reified-kleenean.json' ),
+				/* expectedErrorFile = */ null,
+				setUpStubs
+			);
+		}
+
+		{
+			const call = {
+				Z1K1: 'Z7',
+				Z7K1: 'Z801',
+				Z801K1: {
+					Z1K1: 'Z421',
+					Z421K1: 'Z422'
+				}
+			};
+			attemptOrchestration(
+				/* testName= */ 'Test that cyclical references are handled kinda intelligently',
+				/* functionCall= */ call,
+				/* expectedResultFile= */ testOutputsDir( 'expected-echoed-kleenean-reference.json' ),
+				/* expectedErrorFile = */ null,
+				setUpStubs
+			);
+		}
 	}
 
 	{
-		wikiStub.setZId( 'Z30321', readJSON( testDataDir( 'Z30321.json' ) ) );
-		wikiStub.setZId( 'Z30322', readJSON( testDataDir( 'Z30322.json' ) ) );
+		const setUpStubs = () => {
+			wikiStub.setZId( 'Z431', readJSON( testObjectsDir( 'Z431.json' ) ) );
+			wikiStub.setZId( 'Z432', readJSON( testObjectsDir( 'Z432.json' ) ) );
+			wikiStub.setZId( 'Z441', readJSON( testObjectsDir( 'Z441.json' ) ) );
+			wikiStub.setZId( 'Z442', readJSON( testObjectsDir( 'Z442.json' ) ) );
+		};
 		const call = {
 			Z1K1: 'Z7',
 			Z7K1: 'Z801',
 			Z801K1: {
-				Z1K1: 'Z30321',
-				Z30321K1: 'Z30322'
-			}
-		};
-		attemptOrchestration(
-			/* testName= */ 'Test that cyclical references are handled kinda intelligently',
-			/* functionCall= */ call,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'expected-echoed-kleenean-reference.json' ),
-			/* expectedErrorState= */ false,
-			/* expectedErrorValue= */ null,
-			/* expectedErrorFile = */ null
-		);
-	}
-
-	{
-		wikiStub.setZId( 'Z40321', readJSON( testDataDir( 'Z40321.json' ) ) );
-		wikiStub.setZId( 'Z40322', readJSON( testDataDir( 'Z40322.json' ) ) );
-		wikiStub.setZId( 'Z40421', readJSON( testDataDir( 'Z40421.json' ) ) );
-		wikiStub.setZId( 'Z40422', readJSON( testDataDir( 'Z40422.json' ) ) );
-		const call = {
-			Z1K1: 'Z7',
-			Z7K1: 'Z801',
-			Z801K1: {
-				Z1K1: 'Z40321',
-				Z40321K1: 'Z40322'
+				Z1K1: 'Z431',
+				Z431K1: 'Z432'
 			}
 		};
 		attemptOrchestration(
 			/* testName= */ 'Test that mutually recursive cyclical references are handled kinda intelligently',
 			/* functionCall= */ call,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'expected-echoed-unkleenean-reference.json' ),
-			/* expectedErrorState= */ false,
-			/* expectedErrorValue= */ null,
-			/* expectedErrorFile = */ null
+			/* expectedResultFile= */ testOutputsDir( 'expected-echoed-unkleenean-reference.json' ),
+			/* expectedErrorFile = */ null,
+			setUpStubs
 		);
 	}
 
@@ -1705,11 +1585,9 @@ describe( 'orchestrate', function () {
 		attemptOrchestration(
 			/* testName= */ 'Test really tricksy deep-nested function calls in arguments',
 			/* functionCall= */ call,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'expected-tricksy-deep-function-call.json' ),
-			/* expectedErrorState= */ false,
-			/* expectedErrorValue= */ null,
+			/* expectedResultFile= */ testOutputsDir( 'expected-tricksy-deep-function-call.json' ),
 			/* expectedErrorFile= */ null,
+			/* setUpStubs= */ null,
 			/* expectedExtraMetadata= */ [],
 			/* expectedMissingMetadata= */ [ 'implementationId' ]
 		);
@@ -1717,377 +1595,279 @@ describe( 'orchestrate', function () {
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z802 with reference to Z902',
-		/* functionCall= */ readJSON( testDataDir( 'Z802_false.json' ) ),
-		/* expectedResult= */ null,
-		/* expectedResultFile= */ testDataDir( 'Z902_false_expected.json' )
+		/* functionCall= */ readJSON( testInputsDir( 'Z802_false.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'Z902_false_expected.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for the false Z902 (if), the dissembler',
-		/* functionCall= */ readJSON( testDataDir( 'Z902_false.json' ) ),
-		/* expectedResult= */ null,
-		/* expectedResultFile= */ testDataDir( 'Z902_false_expected.json' )
+		/* functionCall= */ readJSON( testInputsDir( 'Z902_false.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'Z902_false_expected.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for the true Z902 (if), the good if',
-		/* functionCall= */ readJSON( testDataDir( 'Z902_true.json' ) ),
-		/* expectedResult= */ null,
-		/* expectedResultFile= */ testDataDir( 'Z902_true_expected.json' )
-	);
-
-	attemptOrchestration(
-		/* testName= */ 'function call for Z803 with reference to Z903',
-		/* functionCall= */ readJSON( testDataDir( 'Z903.json' ) ),
-		/* expectedResult= */ 'funicle'
+		/* functionCall= */ readJSON( testInputsDir( 'Z902_true.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'Z902_true_expected.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z903 (value by key)',
-		/* functionCall= */ readJSON( testDataDir( 'Z903.json' ) ),
-		/* expectedResult= */ 'funicle'
+		/* functionCall= */ readJSON( testInputsDir( 'Z903.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_funicle.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z903 (value by key) with bad key',
-		/* functionCall= */ readJSON( testDataDir( 'Z903_bad_key.json' ) ),
-		/* expectedResult= */ null,
+		/* functionCall= */ readJSON( testInputsDir( 'Z903_bad_key.json' ) ),
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ testDataDir( 'Z903_bad_key_expected.json' )
+		/* expectedErrorFile= */ testOutputsDir( 'Z903_bad_key_expected.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z804',
-		/* functionCall= */ readJSON( testDataDir( 'Z804.json' ) ),
-		/* expectedResult= */ null,
-		/* expectedResultFile= */ testDataDir( 'Z804_expected.json' ),
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z804.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'Z804_expected.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z805 with reference to Z905',
-		/* functionCall= */ readJSON( testDataDir( 'Z805.json' ) ),
-		/* expectedResult= */ null,
-		/* expectedResultFile= */ testDataDir( 'Z905_expected.json' ),
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z805.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'Z905_expected.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z905 (reify)',
-		/* functionCall= */ readJSON( testDataDir( 'Z905.json' ) ),
-		/* expectedResult= */ null,
-		/* expectedResultFile= */ testDataDir( 'Z905_expected.json' ),
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z905.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'Z905_expected.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z808 with reference to Z908',
-		/* functionCall= */ readJSON( testDataDir( 'Z808.json' ) ),
-		/* expectedResult= */ null,
-		/* expectedResultFile= */ testDataDir( 'Z908_expected.json' ),
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z808.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'Z908_expected.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z908 (abstract)',
-		/* functionCall= */ readJSON( testDataDir( 'Z908.json' ) ),
-		/* expectedResult= */ null,
-		/* expectedResultFile= */ testDataDir( 'Z908_expected.json' ),
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z908.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'Z908_expected.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call (short form) for Z810/Cons onto empty List',
-		/* functionCall= */ readJSON( testDataDir( 'Z810.json' ) ),
-		/* expectedResult= */ null,
-		/* expectedResultFile= */ testDataDir( 'Z910_expected.json' ),
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z810.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'Z910_expected.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call (short form) for Z810/Cons onto empty Z881',
-		/* functionCall= */ readJSON( testDataDir( 'Z810_empty_Z881.json' ) ),
-		/* expectedResult= */ null,
-		/* expectedResultFile= */ testDataDir( 'Z910_empty_Z881_expected.json' ),
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z810_empty_Z881.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'Z910_empty_Z881_expected.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call (short form) for Z810/Cons onto non-empty Z881',
-		/* functionCall= */ readJSON( testDataDir( 'Z810_full_Z881.json' ) ),
-		/* expectedResult= */ null,
-		/* expectedResultFile= */ testDataDir( 'Z910_full_Z881_expected.json' ),
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z810_full_Z881.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'Z910_full_Z881_expected.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z910/Cons onto empty List',
-		/* functionCall= */ readJSON( testDataDir( 'Z910.json' ) ),
-		/* expectedResult= */ null,
-		/* expectedResultFile= */ testDataDir( 'Z910_expected.json' ),
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z910.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'Z910_expected.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z910/Cons onto empty Z881',
-		/* functionCall= */ readJSON( testDataDir( 'Z910_empty_Z881.json' ) ),
-		/* expectedResult= */ null,
-		/* expectedResultFile= */ testDataDir( 'Z910_empty_Z881_expected.json' ),
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z910_empty_Z881.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'Z910_empty_Z881_expected.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z910/Cons onto non-empty Z881',
-		/* functionCall= */ readJSON( testDataDir( 'Z910_full_Z881.json' ) ),
-		/* expectedResult= */ null,
-		/* expectedResultFile= */ testDataDir( 'Z910_full_Z881_expected.json' ),
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z910_full_Z881.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'Z910_full_Z881_expected.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call (short form) for Z811/Head with non-empty List',
-		/* functionCall= */ readJSON( testDataDir( 'Z811.json' ) ),
-		/* expectedResult= */ 'arbitrary ZObject',
-		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z811.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_arbitrary_zobject.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call (short form) for Z811/Head with non-empty Z881',
-		/* functionCall= */ readJSON( testDataDir( 'Z811_full_Z881.json' ) ),
-		/* expectedResult= */ 'i met a traveler from an antique land',
-		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z811_full_Z881.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_traveler.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call (short form) for Z811/Head with empty Z881',
-		/* functionCall= */ readJSON( testDataDir( 'Z811_empty_Z881.json' ) ),
-		/* expectedResult= */ null,
+		/* functionCall= */ readJSON( testInputsDir( 'Z811_empty_Z881.json' ) ),
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ testDataDir( 'Z811-short-form-empty-Z881_expected-error.json' )
+		/* expectedErrorFile= */ testOutputsDir( 'Z811-short-form-empty-Z881_expected-error.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z911 (head) with non-empty List',
-		/* functionCall= */ readJSON( testDataDir( 'Z911.json' ) ),
-		/* expectedResult= */ 'arbitrary ZObject',
-		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z911.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_arbitrary_zobject.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z811/Head with reference to Z911 and non-empty Z881',
-		/* functionCall= */ readJSON( testDataDir( 'Z911_full_Z881.json' ) ),
-		/* expectedResult= */ 'i met a traveler from an antique land',
-		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z911_full_Z881.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_traveler.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z911 (head) with empty List',
-		/* functionCall= */ readJSON( testDataDir( 'Z911_empty.json' ) ),
-		/* expectedResult= */ null,
+		/* functionCall= */ readJSON( testInputsDir( 'Z911_empty.json' ) ),
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ testDataDir( 'Z911_empty_Z881_expected_error.json' )
+		/* expectedErrorFile= */ testOutputsDir( 'Z911_empty_Z881_expected_error.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z811/Head with reference to Z911 and empty Z881',
-		/* functionCall= */ readJSON( testDataDir( 'Z911_empty_Z881.json' ) ),
-		/* expectedResult= */ null,
+		/* functionCall= */ readJSON( testInputsDir( 'Z911_empty_Z881.json' ) ),
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ testDataDir( 'Z811-reference-to-Z911-empty-Z881_expected-error.json' )
+		/* expectedErrorFile= */ testOutputsDir( 'Z811-reference-to-Z911-empty-Z881_expected-error.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call (short form) for Z812/Tail with non-empty List',
-		/* functionCall= */ readJSON( testDataDir( 'Z812.json' ) ),
-		/* expectedResult= */ [ 'Z6', 'specific ZObject' ],
-		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z812.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected-Z812.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call (short form) for Z812/Tail with non-empty Z881',
-		/* functionCall= */ readJSON( testDataDir( 'Z812_full_Z881.json' ) ),
-		/* expectedResult= */ null,
-		/* expectedResultFile= */ testDataDir( 'Z912_full_Z881_expected.json' ),
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z812_full_Z881.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'Z912_full_Z881_expected.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call (short form) for Z812/Tail with empty Z881',
-		/* functionCall= */ readJSON( testDataDir( 'Z812_empty_Z881.json' ) ),
-		/* expectedResult= */ null,
+		/* functionCall= */ readJSON( testInputsDir( 'Z812_empty_Z881.json' ) ),
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ testDataDir( 'Z812-short-form-empty-Z881_expected-error.json' )
+		/* expectedErrorFile= */ testOutputsDir( 'Z812-short-form-empty-Z881_expected-error.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z812/Tail with reference to Z912 and non-empty List',
-		/* functionCall= */ readJSON( testDataDir( 'Z912.json' ) ),
-		/* expectedResult= */ [ 'Z6', 'specific ZObject' ],
-		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z912.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected-Z812.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z812/Tail with reference to Z912 and non-empty Z881',
-		/* functionCall= */ readJSON( testDataDir( 'Z912_full_Z881.json' ) ),
-		/* expectedResult= */ null,
-		/* expectedResultFile= */ testDataDir( 'Z912_full_Z881_expected.json' ),
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z912_full_Z881.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'Z912_full_Z881_expected.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z812/Tail with reference to Z912 and empty List',
-		/* functionCall= */ readJSON( testDataDir( 'Z912_empty.json' ) ),
-		/* expectedResult= */ null,
+		/* functionCall= */ readJSON( testInputsDir( 'Z912_empty.json' ) ),
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ testDataDir( 'Z912_empty_Z881_expected_error.json' )
+		/* expectedErrorFile= */ testOutputsDir( 'Z912_empty_Z881_expected_error.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z812/Tail with reference to Z912 and empty Z881',
-		/* functionCall= */ readJSON( testDataDir( 'Z912_empty_Z881.json' ) ),
-		/* expectedResult= */ null,
+		/* functionCall= */ readJSON( testInputsDir( 'Z912_empty_Z881.json' ) ),
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ testDataDir( 'Z812-reference-to-Z912-empty-Z881_expected-error.json' )
+		/* expectedErrorFile= */ testOutputsDir( 'Z812-reference-to-Z912-empty-Z881_expected-error.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call (short form) for Z813/Empty with an empty List (benjamin)',
-		/* functionCall= */ readJSON( testDataDir( 'Z813_empty_benjamin.json' ) ),
-		/* expectedResult= */ { Z1K1: 'Z40', Z40K1: 'Z41' },
-		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z813_empty_benjamin.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_Z813_empty_benjamin.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call (short form) for Z813/Empty with an empty Z881',
-		/* functionCall= */ readJSON( testDataDir( 'Z813_empty_Z881.json' ) ),
-		/* expectedResult= */ { Z1K1: 'Z40', Z40K1: 'Z41' },
-		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z813_empty_Z881.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_Z813_empty_benjamin.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call (short form) for Z813/Empty with a non-empty Z881',
-		/* functionCall= */ readJSON( testDataDir( 'Z813_full_Z881.json' ) ),
-		/* expectedResult= */ { Z1K1: 'Z40', Z40K1: 'Z42' },
-		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z813_full_Z881.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_Z813_full_benjamin.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call (short form) for Z813/Empty with a non-empty List (benjamin)',
-		/* functionCall= */ readJSON( testDataDir( 'Z813_full_Z881.json' ) ),
-		/* expectedResult= */ { Z1K1: 'Z40', Z40K1: 'Z42' },
-		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z813_full_Z881.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_Z813_full_benjamin.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z813/Empty with reference to Z913 and an empty List (benjamin)',
-		/* functionCall= */ readJSON( testDataDir( 'Z913_empty_benjamin.json' ) ),
-		/* expectedResult= */ { Z1K1: 'Z40', Z40K1: 'Z41' },
-		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z913_empty_benjamin.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_Z813_empty_benjamin.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z813/Empty with reference to Z913 and an empty Z881',
-		/* functionCall= */ readJSON( testDataDir( 'Z913_empty_Z881.json' ) ),
-		/* expectedResult= */ { Z1K1: 'Z40', Z40K1: 'Z41' },
-		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z913_empty_Z881.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_Z813_empty_benjamin.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z813/Empty with reference to Z913 and a non-empty List (benjamin)',
-		/* functionCall= */ readJSON( testDataDir( 'Z913_full_benjamin.json' ) ),
-		/* expectedResult= */ { Z1K1: 'Z40', Z40K1: 'Z42' },
-		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z913_full_benjamin.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_Z813_full_benjamin.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z813/Empty with reference to Z913 and an non-empty Z881',
-		/* functionCall= */ readJSON( testDataDir( 'Z913_full_Z881.json' ) ),
-		/* expectedResult= */ { Z1K1: 'Z40', Z40K1: 'Z42' },
-		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z913_full_Z881.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_Z813_full_benjamin.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z821 (first)',
-		/* functionCall= */ readJSON( testDataDir( 'Z821.json' ) ),
-		/* expectedResult= */ 'first element of pair',
-		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z821.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_first_element.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z821 (first) with reference to Z921',
-		/* functionCall= */ readJSON( testDataDir( 'Z921.json' ) ),
-		/* expectedResult= */ 'first element of pair',
-		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z921.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_first_element.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z822 (second)',
-		/* functionCall= */ readJSON( testDataDir( 'Z822.json' ) ),
-		/* expectedResult= */ '2nd element of pair',
-		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z822.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_second_element.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z822 (second) with reference to Z922',
-		/* functionCall= */ readJSON( testDataDir( 'Z922.json' ) ),
-		/* expectedResult= */ '2nd element of pair',
-		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z922.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_second_element.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z868',
-		/* functionCall= */ readJSON( testDataDir( 'Z868.json' ) ),
-		/* expectedResult= */ null,
-		/* expectedResultFile= */ testDataDir( 'Z968_expected.json' ),
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z868.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'Z968_expected.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z968 (string to code points)',
-		/* functionCall= */ readJSON( testDataDir( 'Z968.json' ) ),
-		/* expectedResult= */ null,
-		/* expectedResultFile= */ testDataDir( 'Z968_expected.json' ),
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z968.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'Z968_expected.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z968 (string to code points) with combined Emoji',
-		/* functionCall= */ readJSON( testDataDir( 'Z968_emoji.json' ) ),
-		/* expectedResult= */ null,
-		/* expectedResultFile= */ testDataDir( 'Z968_emoji_expected.json' ),
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z968_emoji.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'Z968_emoji_expected.json' )
 	);
 
 	{
@@ -2135,8 +1915,7 @@ describe( 'orchestrate', function () {
 		attemptOrchestration(
 			/* testName= */ 'find a letter using Z872 (filter)',
 			/* functionCall= */ call,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'Z872_2_a.json' )
+			/* expectedResultFile= */ testOutputsDir( 'Z872_2_a.json' )
 		);
 	}
 
@@ -2152,11 +1931,8 @@ describe( 'orchestrate', function () {
 		attemptOrchestration(
 			/* testName= */ 'Z872 (filter) but the function does not return Boolean',
 			/* functionCall= */ call,
-			/* expectedResult= */ null,
 			/* expectedResultFile= */ null,
-			/* expectedErrorState= */ true,
-			/* expectedErrorValue= */ null,
-			/* expectedErrorFile= */ testDataDir( 'Z872_non_bool_expected.json' )
+			/* expectedErrorFile= */ testOutputsDir( 'Z872_non_bool_expected.json' )
 		);
 	}
 
@@ -2174,8 +1950,7 @@ describe( 'orchestrate', function () {
 		attemptOrchestration(
 			/* testName= */ 'function call for Z873 (map)',
 			/* functionCall= */ call,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'Z873_expected.json' )
+			/* expectedResultFile= */ testOutputsDir( 'Z873_expected.json' )
 		);
 	}
 
@@ -2194,11 +1969,9 @@ describe( 'orchestrate', function () {
 		attemptOrchestration(
 			/* testName= */ 'orchestrator rate limit: too many inputs to a map!',
 			/* functionCall= */ call,
-			/* expectedResult= */ null,
 			/* expectedResultFile= */ null,
-			/* expectedErrorState= */ true,
-			/* expectedErrorValue= */ null,
-			/* expectedErrorFile= */ testDataDir( 'orchestrator_rate_limit_expected.json' ),
+			/* expectedErrorFile= */ testOutputsDir( 'orchestrator_rate_limit_expected.json' ),
+			/* setUpStubs= */ null,
 			/* expectedExtraMetadata= */ [],
 			/* expectedMissingMetadata= */ [],
 			/* implementationSelector= */ null,
@@ -2272,8 +2045,7 @@ describe( 'orchestrate', function () {
 		attemptOrchestration(
 			/* testName= */ 'implement "all" using Z876 (reduce): false',
 			/* functionCall= */ call,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'Z876_all_false_expected.json' )
+			/* expectedResultFile= */ testOutputsDir( 'Z876_all_false_expected.json' )
 		);
 	}
 
@@ -2341,8 +2113,7 @@ describe( 'orchestrate', function () {
 		attemptOrchestration(
 			/* testName= */ 'implement "all" using Z876 (reduce): true',
 			/* functionCall= */ call,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'Z876_all_true_expected.json' )
+			/* expectedResultFile= */ testOutputsDir( 'Z876_all_true_expected.json' )
 		);
 	}
 
@@ -2406,17 +2177,14 @@ describe( 'orchestrate', function () {
 		attemptOrchestration(
 			/* testName= */ 'implement "all" using Z876 (reduce): empty list',
 			/* functionCall= */ call,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'Z876_all_empty_expected.json' )
+			/* expectedResultFile= */ testOutputsDir( 'Z876_all_empty_expected.json' )
 		);
 	}
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z883 (short form)',
-		/* functionCall= */ readJSON( testDataDir( 'Z883.json' ) ),
-		/* expectedResult= */ null,
-		/* expectedResultFile= */ testDataDir( 'Z883_expected.json' ),
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z883.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'Z883_expected.json' )
 	);
 
 	{
@@ -2428,266 +2196,242 @@ describe( 'orchestrate', function () {
 		attemptOrchestration(
 			/* testName= */ 'function call for Z885',
 			/* functionCall= */ call,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'Z885_expected.json' )
+			/* expectedResultFile= */ testOutputsDir( 'Z885_expected.json' )
 		);
 	}
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z886 (short form)',
-		/* functionCall= */ readJSON( testDataDir( 'Z886.json' ) ),
-		/* expectedResult= */ 'mus',
-		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z886.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_mus.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z886 (short form) with Z881 input',
-		/* functionCall= */ readJSON( testDataDir( 'Z886_with_Z881.json' ) ),
-		/* expectedResult= */ 'mus',
-		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z886_with_Z881.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_mus.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z986 (code points to string)',
-		/* functionCall= */ readJSON( testDataDir( 'Z986.json' ) ),
-		/* expectedResult= */ 'mus',
-		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z986.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_mus.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z986 (code points to string) with Z881 input',
-		/* functionCall= */ readJSON( testDataDir( 'Z986_with_Z881.json' ) ),
-		/* expectedResult= */ 'mus',
-		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z986_with_Z881.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_mus.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z986 (code points to string) with combining characters',
-		/* functionCall= */ readJSON( testDataDir( 'Z986_emoji.json' ) ),
-		/* expectedResult= */ null,
-		/* expectedResultFile= */ testDataDir( 'Z986_emoji_expected.json' ),
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z986_emoji.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'Z986_emoji_expected.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z986 (code points to string) with combining characters, with Z881 input',
-		/* functionCall= */ readJSON( testDataDir( 'Z986_emoji_with_Z881.json' ) ),
-		/* expectedResult= */ null,
-		/* expectedResultFile= */ testDataDir( 'Z986_emoji_expected.json' ),
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z986_emoji_with_Z881.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'Z986_emoji_expected.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z888 with reference to Z988',
-		/* functionCall= */ readJSON( testDataDir( 'Z888_same.json' ) ),
-		/* expectedResult= */ { Z1K1: 'Z40', Z40K1: 'Z41' },
-		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z888_same.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_same.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z988 (same), and the arguments are truly same',
-		/* functionCall= */ readJSON( testDataDir( 'Z988_same.json' ) ),
-		/* expectedResult= */ { Z1K1: 'Z40', Z40K1: 'Z41' },
-		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z988_same.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_same.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z988 (same), and lo, they are not same',
-		/* functionCall= */ readJSON( testDataDir( 'Z988_different.json' ) ),
-		/* expectedResult= */ { Z1K1: 'Z40', Z40K1: 'Z42' },
-		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z988_different.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_different.json' )
+	);
+
+	attemptOrchestration(
+		/* testName= */ 'non-normalized function call with array',
+		/* functionCall= */ readJSON( testInputsDir( 'Z988_different_non-normalized.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_different.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z899 with reference to Z999',
-		/* functionCall= */ readJSON( testDataDir( 'Z899.json' ) ),
-		/* expectedResult= */ 'Z11',
-		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z899.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_Z11.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z999 (unquote)',
-		/* functionCall= */ readJSON( testDataDir( 'Z999.json' ) ),
-		/* expectedResult= */ 'Z11',
-		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z999.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_Z11.json' )
 	);
 
 	// TODO (T341518): Catch this error more explicitly.
 	attemptOrchestration(
 		/* testName= */ 'function call for Z899 (unquote) with degenerate input',
-		/* functionCall= */ readJSON( testDataDir( 'Z899-degenerate.json' ) ),
-		/* expectedResult= */ null,
+		/* functionCall= */ readJSON( testInputsDir( 'Z899-degenerate.json' ) ),
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ testDataDir( 'Z899-degenerate_expected.json' ),
+		/* expectedErrorFile= */ testOutputsDir( 'Z899-degenerate_expected.json' ),
+		/* setUpStubs= */ null,
 		/* expectedExtraMetadata= */ [],
 		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
 	);
 
 	attemptOrchestration(
-		/* testName= */ 'non-normalized function call with array',
-		/* functionCall= */ readJSON( testDataDir( 'Z988_different_non-normalized.json' ) ),
-		/* expectedResult= */ { Z1K1: 'Z40', Z40K1: 'Z42' },
-		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true
-	);
-
-	attemptOrchestration(
 		/* testName= */ 'composition',
-		/* functionCall= */ readJSON( testDataDir( 'composition.json' ) ),
-		/* expectedResult= */ { Z1K1: 'Z40', Z40K1: 'Z42' },
-		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
+		/* functionCall= */ readJSON( testInputsDir( 'composition.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_composition.json' ),
 		/* expectedErrorFile= */ null,
+		/* setUpStubs= */ null,
 		/* expectedExtraMetadata= */ [],
 		/* expectedMissingMetadata= */ [ 'implementationId' ]
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'composition consisting of an argument reference',
-		/* functionCall= */ readJSON( testDataDir( 'composition_arg_only.json' ) ),
-		/* expectedResult= */ { Z1K1: 'Z40', Z40K1: 'Z41' },
-		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
+		/* functionCall= */ readJSON( testInputsDir( 'composition_arg_only.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_composition_arg_only.json' ),
 		/* expectedErrorFile= */ null,
+		/* setUpStubs= */ null,
 		/* expectedExtraMetadata= */ [],
 		/* expectedMissingMetadata= */ [ 'implementationId' ]
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'composition consisting of an argument reference again',
-		/* functionCall= */ readJSON( testDataDir( 'composition_arg_only_false.json' ) ),
-		/* expectedResult= */ { Z1K1: 'Z40', Z40K1: 'Z42' },
-		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
+		/* functionCall= */ readJSON( testInputsDir( 'composition_arg_only_false.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_composition_arg_only_false.json' ),
 		/* expectedErrorFile= */ null,
+		/* setUpStubs= */ null,
 		/* expectedExtraMetadata= */ [],
 		/* expectedMissingMetadata= */ [ 'implementationId' ]
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z960 (language code to language)',
-		/* functionCall= */ readJSON( testDataDir( 'Z6_english.json' ) ),
-		/* expectedResult= */ { Z1K1: 'Z60', Z60K1: 'en' },
-		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z6_english.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_Z6_english.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z889/List equality with reference to Z989 and lists of different length',
-		/* functionCall= */ readJSON( testDataDir( 'Z989_different_length.json' ) ),
-		/* expectedResult= */ { Z1K1: 'Z40', Z40K1: 'Z42' },
-		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z989_different_length.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_Z989_different_length.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z889/List equality with reference to Z989 and lists with different elements',
-		/* functionCall= */ readJSON( testDataDir( 'Z989_different_elements.json' ) ),
-		/* expectedResult= */ { Z1K1: 'Z40', Z40K1: 'Z42' },
-		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z989_different_elements.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_Z989_different_elements.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call for Z889/List equality with reference to Z989 and equal lists',
-		/* functionCall= */ readJSON( testDataDir( 'Z989_equal.json' ) ),
-		/* expectedResult= */ { Z1K1: 'Z40', Z40K1: 'Z41' },
-		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true
+		/* functionCall= */ readJSON( testInputsDir( 'Z989_equal.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_Z989_equal.json' )
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call containing multilingual text with multiple languages (implicit test for Z212)',
-		/* functionCall= */ readJSON( testDataDir( 'call-with-multilingual-text-with-multiple-langs.json' ) ),
-		/* expectedResult= */ 'abc',
-		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ false,
-		/* expectedErrorValue= */ null,
+		/* functionCall= */ readJSON( testInputsDir( 'call-with-multilingual-text-with-multiple-langs.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_abc.json' ),
 		/* expectedErrorFile= */ null,
+		/* setUpStubs= */ null,
 		/* expectedExtraMetadata= */ [],
 		/* expectedMissingMetadata= */ [ 'implementationId' ]
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call containing multilingual text with duplicate languages (implicit test for Z212)',
-		/* functionCall= */ readJSON( testDataDir( 'call-with-multilingual-text-with-duplicate-langs.json' ) ),
-		/* expectedResult= */ null,
+		/* functionCall= */ readJSON( testInputsDir( 'call-with-multilingual-text-with-duplicate-langs.json' ) ),
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ testDataDir( 'multilingual-text-duplicate-langs-error.json' ),
+		/* expectedErrorFile= */ testOutputsDir( 'multilingual-text-duplicate-langs-error.json' ),
+		/* setUpStubs= */ null,
 		/* expectedExtraMetadata= */ [],
 		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call with wrong typed implementation Z20 instead of a Z14 in Z8K4',
-		/* functionCall= */ readJSON( testDataDir( 'function-call-with-wrong-typed-implementation.json' ) ),
-		/* expectedResult= */ null,
+		/* functionCall= */ readJSON( testInputsDir( 'function-call-with-wrong-typed-implementation.json' ) ),
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ testDataDir( 'wrong-typed-implementation-expected.json' ),
+		/* expectedErrorFile= */ testOutputsDir( 'wrong-typed-implementation-expected.json' ),
+		/* setUpStubs= */ null,
 		/* expectedExtraMetadata= */ [],
 		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
 	);
 
 	attemptOrchestration(
 		/* testName= */ 'function call with empty object in Z14K2',
-		/* functionCall= */ readJSON( testDataDir( 'function-call-with-empty-Z14K2.json' ) ),
-		/* expectedResult= */ null,
+		/* functionCall= */ readJSON( testInputsDir( 'function-call-with-empty-Z14K2.json' ) ),
 		/* expectedResultFile= */ null,
-		/* expectedErrorState= */ true,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ testDataDir( 'empty-Z14K2_expected.json' ),
+		/* expectedErrorFile= */ testOutputsDir( 'empty-Z14K2_expected.json' ),
+		/* setUpStubs= */ null,
 		/* expectedExtraMetadata= */ [],
 		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
 	);
 
-	attemptOrchestration(
-		/* testName= */ 'test use of Z61 objects',
-		/* functionCall= */ readJSON( testDataDir( 'zObject-function-call.json' ) ),
-		/* expectedResult= */ null,
-		/* expectedResultFile= */ testDataDir( 'zObject-orchestrated-result.json' ),
-		/* expectedErrorState= */ false,
-		/* expectedErrorValue= */ null,
-		/* expectedErrorFile= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [ 'implementationId' ],
-		/* implementationSelector= */ null
-	);
+	{
+		const setUpStubs = () => {
+			evaluatorStub.setZId( 'Z400', () => makeMappedResultEnvelope( { Z1K1: 'Z6', Z6K1: '13' }, null ) );
+		};
+		attemptOrchestration(
+			/* testName= */ 'test use of Z61 objects',
+			/* functionCall= */ readJSON( testInputsDir( 'zObject-function-call.json' ) ),
+			/* expectedResultFile= */ testOutputsDir( 'zObject-orchestrated-result.json' ),
+			/* expectedErrorFile= */ null,
+			setUpStubs,
+			/* expectedExtraMetadata= */ [],
+			/* expectedMissingMetadata= */ [ 'implementationId' ]
+		);
+	}
 
 	{
-		// Set evaluator response for test "Test with custom (de)serializers"
-		const Z8000 = readJSON( testDataDir( 'Z8000_type.json' ) );
-		wikiStub.setZId( 'Z8000', {
-			Z1K1: 'Z2',
-			Z2K1: { Z1K1: 'Z6', Z6K1: 'Z8000' },
-			Z2K2: Z8000
-		} );
-		const theFunctionCall = readJSON( testDataDir( 'Z7999_function_call.json' ) );
+		const setUpStubs = () => {
+			evaluatorStub.setZId(
+				'Z499',
+				( zobject ) => {
+					const resultObject = {
+						deserializer: zobject.functionArguments.Z499K1.deserializer,
+						serializer: zobject.serializer
+					};
+					// The goal of this test is simply to verify that deserializer/
+					// serializer fields are populated. To effect that end, we create
+					// a (hopefully deterministically sorted) string containin that
+					// information. Note that the code snippets in Z499 are all lies
+					// and are not used in this test.
+					return makeMappedResultEnvelope( {
+						Z1K1: {
+							Z1K1: 'Z9',
+							Z9K1: 'Z400'
+						},
+						Z400K1: {
+							Z1K1: 'Z6',
+							Z6K1: JSON.stringify( resultObject )
+						}
+					} );
+				} );
+			// Create type with custom (de)serializers
+			const Z400 = readJSON( testObjectsDir( 'Z400_type.json' ) );
+			wikiStub.setZId( 'Z400', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z400' },
+				Z2K2: Z400
+			} );
+		};
+		const theFunctionCall = readJSON( testInputsDir( 'Z499_function_call.json' ) );
 		attemptOrchestration(
 			/* testName= */ 'Test with custom (de)serializers',
 			/* functionCall= */ theFunctionCall,
-			/* expectedResult= */ null,
-			/* expectedResultFile= */ testDataDir( 'custom_derializers_expected.json' ),
-			/* expectedErrorState= */ false,
-			/* expectedErrorValue= */ null,
+			/* expectedResultFile= */ testOutputsDir( 'custom_derializers_expected.json' ),
 			/* expectedErrorFile= */ null,
+			setUpStubs,
 			/* expectedExtraMetadata= */ [],
 			/* expectedMissingMetadata= */ [ 'implementationId' ],
 			/* implementationSelector= */ null,
@@ -2704,7 +2448,7 @@ describe( 'orchestrate', function () {
 	// (We could use a modified form of attemptOrchestration, but let's continue to
 	// call orchestrate() manually for this test as an example of that approach).
 	it( 'function call for Z823/Get envelope', async function () {
-		const input = readJSON( testDataDir( 'Z823.json' ) );
+		const input = readJSON( testInputsDir( 'Z823.json' ) );
 		// This will be the first element of the typed pair.
 		const expectedOutput = { Z1K1: 'Z6', Z6K1: 'arbitrary ZObject' };
 		const invariants = getTestInvariants(

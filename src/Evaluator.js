@@ -98,7 +98,7 @@ class Evaluator {
 			theMessage = theMessage.toString();
 			logger.trace( 'WS message received', { message: theMessage } );
 			if ( theMessage.startsWith( 'call' ) ) {
-				const { orchestrate } = require( './orchestrate' );
+				const { orchestrate } = require( './orchestrate.js' );
 				theMessage = theMessage.replace( /^call\s*/, '' );
 				const Z7 = JSON.parse( theMessage );
 				if ( this.invariants_.getRemainingTime() > 0 ) {
