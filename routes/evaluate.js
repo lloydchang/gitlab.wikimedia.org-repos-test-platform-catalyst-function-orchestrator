@@ -97,7 +97,7 @@ router.post( '/', async function ( req, res ) {
 
 		// Capture all stray config.
 		const orchestratorConfig = {
-			doValidate: req.body.doValidate || false
+			doValidate: req.body.doValidate === undefined ? true : req.body.doValidate
 		};
 
 		// Initialize invariants.
