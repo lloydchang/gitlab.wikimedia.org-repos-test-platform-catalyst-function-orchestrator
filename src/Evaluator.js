@@ -40,7 +40,7 @@ class Evaluator {
 		this.evaluatorUri_ = evaluatorConfig.evaluatorUri;
 		this.invariants_ = null;
 		this.timeout_ = 10000; // wait 10 seconds
-		this.programmingLanguages_ = Object.freeze( evaluatorConfig.programmingLanguages );
+		this.programmingLanguages_ = Object.freeze( evaluatorConfig.programmingLanguages || [] );
 		Object.defineProperty( this, 'programmingLanguages', {
 			get: function () {
 				return this.programmingLanguages_;
