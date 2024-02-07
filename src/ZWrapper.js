@@ -282,6 +282,13 @@ class ZWrapper {
 		key, invariants, ignoreList, resolveInternals, doValidate, getNameFunction, setNameFunction
 	) {
 		let newValue, resultEnvelope;
+		if ( !this.keys_.has( key ) ) {
+			return makeWrappedResultEnvelope(
+				null,
+				makeErrorInNormalForm(
+					error.invalid_key,
+					[ wrapInKeyReference( key ) ] ) );
+		}
 		const currentValue = getNameFunction( key );
 		if ( currentValue instanceof ZWrapper ) {
 			resultEnvelope = await ( currentValue.resolveInternal_(
@@ -431,10 +438,6 @@ class ZWrapper {
 			return makeWrappedResultEnvelope( this, null );
 		}
 		const key = keys.shift();
-		if ( !( this.keys_.has( key ) ) ) {
-			// TODO (T309809): Return an error in this case.
-			return makeWrappedResultEnvelope( this, null );
-		}
 		if ( !this.resolved_.has( key ) ) {
 			result = await this.resolveKeyInternal_(
 				key, invariants, ignoreList, resolveInternals, doValidate );

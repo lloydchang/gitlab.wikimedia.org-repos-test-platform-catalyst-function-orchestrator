@@ -3,6 +3,7 @@
 const assert = require( '../utils/assert.js' );
 const { ZWrapper } = require( '../../src/ZWrapper.js' );
 const { BaseFrame, EmptyFrame } = require( '../../src/frame.js' );
+const { getError } = require( '../../function-schemata/javascript/src/utils.js' );
 
 describe( 'ZWrapper test', function () {
 
@@ -79,6 +80,58 @@ describe( 'ZWrapper test', function () {
 
 		assert.isNull( theGrift, 'This is insurance that an error was thrown.' );
 		assert.isTrue( theError.toString().includes( 'Invalid identity' ) );
+	} );
+
+	it( 'ZWrapper resolveKey for nonexistent key', async () => {
+		const theGoodNumber = {
+			Z1K1: {
+				Z1K1: 'Z9',
+				Z9K1: 'Z420'
+			},
+			Z420K1: {
+				Z1K1: 'Z6',
+				Z6K1: 'something innocuous'
+			}
+		};
+		const theGoodWrapper = ZWrapper.create( theGoodNumber, new EmptyFrame() );
+		const theGoodResult = ( await theGoodWrapper.resolveKey( [ 'Z420K2' ] ) ).asJSON();
+		const expectedBadNumber = {
+			Z1K1: {
+				Z1K1: 'Z9',
+				Z9K1: 'Z5'
+			},
+			Z5K1: {
+				Z1K1: 'Z9',
+				Z9K1: 'Z525'
+			},
+			Z5K2: {
+				Z1K1: {
+					Z1K1: {
+						Z1K1: 'Z9',
+						Z9K1: 'Z7'
+					},
+					Z7K1: {
+						Z1K1: 'Z9',
+						Z9K1: 'Z885'
+					},
+					Z885K1: {
+						Z1K1: 'Z9',
+						Z9K1: 'Z525'
+					}
+				},
+				Z525K1: {
+					Z1K1: {
+						Z1K1: 'Z9',
+						Z9K1: 'Z39'
+					},
+					Z39K1: {
+						Z1K1: 'Z6',
+						Z6K1: 'Z420K2'
+					}
+				}
+			}
+		};
+		assert.deepEqual( expectedBadNumber, getError( theGoodResult ) );
 	} );
 
 	it( 'ZWrapper debugObject', () => {
