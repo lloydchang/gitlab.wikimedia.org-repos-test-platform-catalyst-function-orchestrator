@@ -15,6 +15,8 @@ const path = require( 'path' );
 const normalize = require( '../../function-schemata/javascript/src/normalize.js' );
 const { getWrappedZObjectFromVersionedBinary } = require( '../../function-schemata/javascript/src/serialize.js' );
 
+const { LoggerWrapper } = require( '../../function-schemata/javascript/src/LoggerWrapper.js' );
+
 // This require() is apparently the secret stuff that makes MSW work with Node.
 require( 'cross-fetch/polyfill' );
 const { http, HttpResponse } = require( 'msw' );
@@ -150,6 +152,20 @@ class EvaluatorStub {
 	}
 }
 
+class TestLogger {
+	constructor() {
+		this.events_ = [];
+	}
+
+	log( ...args ) {
+		this.events_.push( args );
+	}
+
+	child() {
+		return new TestLogger();
+	}
+}
+
 /**
  * Sets up the mocking for GET requests to a mediaWiki URI so that it will
  * return preset ZObjects saved in a stub.
@@ -234,6 +250,7 @@ function mockLocalhost() {
 function getTestInvariants(
 	doValidate, remainingTime, wikiUri, evalUri, requestId, allowCustomDerializers = false
 ) {
+	const testLogger = new LoggerWrapper( new TestLogger() );
 	const resolver = new ReferenceResolver( wikiUri );
 	const softwareLanguages = [
 		'Z600', 'Z601', 'Z602', 'Z603', 'Z604', 'Z605', 'Z606', 'Z607', 'Z608',
@@ -250,13 +267,14 @@ function getTestInvariants(
 			evaluatorUri: evalUri,
 			evaluatorWs: null,
 			useReentrance: false,
-			allowCustomDerializers: allowCustomDerializers } )
+			allowCustomDerializers: allowCustomDerializers }, testLogger )
 	];
 	const orchestratorConfig = { doValidate: doValidate };
 	function getRemainingTime() {
 		return remainingTime;
 	}
-	return new Invariants( resolver, evaluators, orchestratorConfig, getRemainingTime, requestId );
+	return new Invariants(
+		resolver, evaluators, orchestratorConfig, getRemainingTime, requestId, testLogger );
 }
 
 function getServerWithMocks() {

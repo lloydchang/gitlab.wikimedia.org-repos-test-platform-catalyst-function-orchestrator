@@ -103,10 +103,10 @@ router.post( '/', async function ( req, res ) {
 		// Initialize invariants.
 		const resolver = new ReferenceResolver( wikiUri, wikifunctionsVirtualHost );
 		const evaluators = evaluatorConfigs.map(
-			( evaluatorConfig ) => new Evaluator( evaluatorConfig ) );
+			( evaluatorConfig ) => new Evaluator( evaluatorConfig, logger ) );
 		const invariants = new Invariants(
 			resolver, evaluators, orchestratorConfig, getRemainingTime,
-			requestId );
+			requestId, logger );
 		// Orchestrate!
 		const response = await orchestrate( ZObject, invariants );
 		clearTimeout( timer );

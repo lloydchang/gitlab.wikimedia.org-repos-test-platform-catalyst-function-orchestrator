@@ -11,7 +11,6 @@ const { Invariants } = require( './Invariants.js' );
 const { ZWrapper } = require( './ZWrapper.js' );
 const ImplementationSelector = require( './implementationSelector.js' );
 const { cpuUsage, memoryUsage } = require( 'node:process' );
-const { getLogger } = require( './logger.js' );
 const os = require( 'os' );
 
 /**
@@ -47,7 +46,6 @@ function Z7OrError( zobject ) {
 async function orchestrate( zobject, invariants, implementationSelector = null ) {
 	const startTime = new Date();
 	const startUsage = cpuUsage();
-	const logger = getLogger();
 
 	let currentResponseEnvelope;
 	if ( isError( zobject ) ) {
@@ -60,7 +58,7 @@ async function orchestrate( zobject, invariants, implementationSelector = null )
 		);
 	}
 
-	logger.trace( 'Incoming request', { call: JSON.stringify( zobject ), 'x-request-id': invariants.requestId } );
+	invariants.logger.trace( 'Incoming request', { call: JSON.stringify( zobject ), 'x-request-id': invariants.requestId } );
 
 	const callTuples = [
 		[ normalize, [ /* generically= */true, /* withVoid= */ true ], 'normalize' ],
@@ -81,7 +79,7 @@ async function orchestrate( zobject, invariants, implementationSelector = null )
 	} catch ( e ) {
 		const message = `Call tuples failed in returnOnFirstError. Error: ${ e }.`;
 		console.trace( e ); // eslint-disable-line no-console
-		logger.error( message, { error: e, 'x-request-id': invariants.requestId } );
+		invariants.logger.error( message, { error: e, 'x-request-id': invariants.requestId } );
 		// The zobject provides context for a Z507/Evaluation error (and will be quoted there)
 		const zerror = ErrorFormatter.wrapMessageInEvaluationError( message, zobject );
 		// This currentResponseEnvelope will be JSON, not a ZWrapper.

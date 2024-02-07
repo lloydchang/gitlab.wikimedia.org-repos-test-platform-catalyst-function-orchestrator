@@ -1,7 +1,6 @@
 'use strict';
 
 const fetch = require( '../lib/fetch.js' );
-const { getLogger } = require( '../src/logger.js' );
 const { convertWrappedZObjectToVersionedBinary } = require( '../function-schemata/javascript/src/serialize.js' );
 const WebSocket = require( 'ws' );
 
@@ -25,10 +24,10 @@ function convertWrappedZObjectToCurrentVersionedBinary(
  * runs native code implementations.
  */
 class Evaluator {
-	constructor( evaluatorConfig ) {
+	constructor( evaluatorConfig, logger ) {
+		this.logger_ = logger;
 		this.useReentrance_ = evaluatorConfig.useReentrance;
 		this.evaluatorWs_ = evaluatorConfig.evaluatorWs;
-		const logger = getLogger();
 		if ( this.evaluatorWs_ === null && this.useReentrance_ ) {
 			logger.warn(
 				'useReentrance was specified but no websocket location was supplied; setting useReentrance to false',
@@ -90,13 +89,12 @@ class Evaluator {
 	async evaluateReentrant_( functionCall ) {
 		const evaluatePromise = this.evaluate_( functionCall );
 		const client = new WebSocket( this.evaluatorWs_ );
-		const logger = getLogger();
 		client.on( 'open', () => {
-			logger.trace( 'WS connection opened', {} );
+			this.logger_.trace( 'WS connection opened', {} );
 		} );
 		client.on( 'message', async ( theMessage ) => {
 			theMessage = theMessage.toString();
-			logger.trace( 'WS message received', { message: theMessage } );
+			this.logger_.trace( 'WS message received', { message: theMessage } );
 			if ( theMessage.startsWith( 'call' ) ) {
 				const { orchestrate } = require( './orchestrate.js' );
 				theMessage = theMessage.replace( /^call\s*/, '' );
@@ -112,7 +110,7 @@ class Evaluator {
 			}
 		} );
 		client.on( 'close', () => {
-			logger.trace( 'WS connection closed', {} );
+			this.logger_.trace( 'WS connection closed', {} );
 		} );
 		const result = await evaluatePromise;
 		// TODO: How to wait until connection opens?

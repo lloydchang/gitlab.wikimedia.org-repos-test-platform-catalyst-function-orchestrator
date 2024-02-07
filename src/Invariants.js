@@ -7,12 +7,13 @@ const softwareLanguages = readJSON( dataDir( 'definitions/softwareLanguages.json
  * Encapsulates objects which will not change over the course of a function execution.
  */
 class Invariants {
-	constructor( resolver, evaluators, orchestratorConfig, getRemainingTime, requestId ) {
+	constructor( resolver, evaluators, orchestratorConfig, getRemainingTime, requestId, logger ) {
 		this.resolver_ = resolver;
 		this.languageToEvaluatorIndex_ = new Map();
 		this.orchestratorConfig_ = Object.freeze( orchestratorConfig );
 		this.getRemainingTime_ = getRemainingTime;
 		this.requestId_ = requestId;
+		this.logger_ = logger;
 
 		// We rely on the ordering of these evaluators, so we prohibit modifications
 		// of the list.
@@ -40,6 +41,11 @@ class Invariants {
 		Object.defineProperty( this, 'requestId', {
 			get: function () {
 				return this.requestId_;
+			}
+		} );
+		Object.defineProperty( this, 'logger', {
+			get: function () {
+				return this.logger_;
 			}
 		} );
 	}

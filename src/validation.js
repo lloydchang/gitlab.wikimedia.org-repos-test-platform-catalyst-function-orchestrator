@@ -6,7 +6,6 @@ const { ZWrapper } = require( './ZWrapper.js' );
 const { quoteZObject, makeWrappedResultEnvelope } = require( './utils.js' );
 const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error.js' );
 const { convertZListToItemArray } = require( '../function-schemata/javascript/src/utils.js' );
-const { getLogger } = require( './logger.js' );
 const { EmptyFrame } = require( './frame.js' );
 
 function createValidatorZ7( Z8, ...Z1s ) {
@@ -71,8 +70,7 @@ async function runTypeValidatorDynamic( Z1, Z4, invariants ) {
 		// TODO (T296681): Catch errors when async functions reject.
 		return await runValidationFunction( validationFunction, invariants, Z1 );
 	} catch ( err ) {
-		const logger = getLogger();
-		logger.error( 'Error dynamically running built-in type validator', { err: err } );
+		invariants.logger.error( 'Error dynamically running built-in type validator', { err: err } );
 		return makeWrappedResultEnvelope(
 			null,
 			makeErrorInNormalForm( error.zid_not_found, [ validationFunction.Z8K5.Z9K1 ] )
