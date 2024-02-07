@@ -43,12 +43,12 @@ describe( 'mockedServices – Validation tests', function () {
 	attemptOrchestration(
 		/* testName= */ 'validation error: invalid argument type for function call but doValidate=false',
 		/* functionCall= */ readJSON( testInputsDir( 'invalid_call_argument_type.json' ) ),
-		/* expectedResultFile= */ null,
-		/* expectedErrorFile= */ testOutputsDir( 'dont_validate_invalid_call_argument_type_expected.json' ),
+		/* expectedResultFile= */ testOutputsDir( 'invalid_call_argument_type_dovalidate_false_expected.json' ),
+		/* expectedErrorFile= */ null,
 		/* setUpStubs= */ null,
 		/* expectedExtraMetadata= */ [],
 		// Error gets returned before implementation is selected
-		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ],
+		/* expectedMissingMetadata= */ [],
 		/* implementationSelector= */ null,
 		/* doValidate= */ false
 	);

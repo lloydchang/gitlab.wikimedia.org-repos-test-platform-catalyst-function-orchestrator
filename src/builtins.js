@@ -54,7 +54,7 @@ const fs = require( 'fs' );
  * @return {boolean} Whether the input corresponds to Z41 (true) or not
  */
 function isTrue( ZBoolean ) {
-	return ZBoolean.Z40K1.Z9K1 === makeTrue().Z40K1.Z9K1;
+	return ZBoolean.Z40K1 && ZBoolean.Z40K1.Z9K1 === makeTrue().Z40K1.Z9K1;
 }
 
 /**
