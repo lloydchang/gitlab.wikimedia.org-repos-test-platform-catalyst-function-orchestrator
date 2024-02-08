@@ -207,11 +207,10 @@ async function eagerlyEvaluate(
 		if ( ignoreKeys.has( key ) ) {
 			continue;
 		}
-		if ( keyList !== null && keyList.seenKeys.has( key ) ) {
-			if ( keyList.seenTypes.has( typeIdentity ) ) {
+		if ( keyList !== null ) {
+			if ( keyList.seenKeys.has( key ) && keyList.seenTypes.has( typeIdentity ) ) {
 				continue;
 			} else if ( keyList.length > 20 ) {
-				// TODO (T332944): Test that this error is propagated correctly.
 				return makeWrappedResultEnvelope(
 					null,
 					makeErrorInNormalForm(

@@ -1954,6 +1954,95 @@ describe( 'orchestrate', function () {
 		);
 	}
 
+	function getTypeFor( ZID, nextZID ) {
+		const theType = {
+			Z1K1: 'Z4',
+			Z4K1: ZID,
+			Z4K2: [
+				'Z3',
+				{
+					Z1K1: 'Z3',
+					Z3K1: nextZID,
+					Z3K2: ZID + 'K1',
+					Z3K3: {
+						Z1K1: 'Z12',
+						Z12K1: [
+							'Z11',
+							{
+								Z1K1: 'Z11',
+								Z11K1: 'Z1002',
+								Z11K2: 'value'
+							}
+						]
+					}
+				}
+			],
+			Z4K3: 'Z831'
+		};
+		return normalize( theType ).Z22K1;
+	}
+
+	function getPersistentObjectFor( ZID, theObject ) {
+		return {
+			Z1K1: 'Z2',
+			Z2K1: {
+				Z1K1: 'Z6',
+				Z6K1: ZID
+			},
+			Z2K2: theObject,
+			Z2K3: {
+				Z1K1: 'Z12',
+				Z12K1: [ 'Z11' ]
+			},
+			Z2K4: {
+				Z1K1: 'Z32',
+				Z32K1: [ 'Z31' ]
+			}
+		};
+	}
+
+	function toZID( someInteger ) {
+		return 'Z' + someInteger;
+	}
+
+	{
+		// Create types with ZIDs from Z400 to Z448; each one will have a member
+		// called Z4??K1, which will be of type Z4??, whose ZID will be one greater
+		// than that of the current object. Also create persistent objects with ZIDs
+		// from Z450 to Z458, with the property that the ZID of each object will
+		// be exactly 50 greater than the ZID of its type.
+		const setUpStubs = () => {
+			for ( let index = 400; index < 449; ++index ) {
+				const typeZID = toZID( index );
+				const nextTypeZID = toZID( index + 1 );
+				const objectZID = toZID( index + 50 );
+				const nextObjectZID = toZID( index + 51 );
+				const theType = getTypeFor( typeZID, nextTypeZID );
+				const theObject = {
+					Z1K1: typeZID,
+					[ typeZID + 'K1' ]: nextObjectZID
+				};
+				wikiStub.setZId( typeZID, getPersistentObjectFor( typeZID, theType ) );
+				wikiStub.setZId( objectZID, getPersistentObjectFor( objectZID, theObject ) );
+			}
+		};
+		// Object Z450 has type Z400. It will point to its member (Z400K1: Z451),
+		// which will likewise point to the next object in the chain (Z401K1: Z452),
+		// etc., ad infinitum, if infinity were approximately 49.
+		const call = {
+			Z1K1: 'Z7',
+			Z7K1: 'Z801',
+			Z801K1: 'Z450'
+		};
+		attemptOrchestration(
+			/* testName= */ 'eager evaluation limit: the object is too deep',
+			/* functionCall= */ call,
+			/* expectedResultFile= */ null,
+			/* expectedErrorFile= */ testOutputsDir( 'orchestrator_recursion_limit_expected.json' ),
+			/* setUpStubs= */ setUpStubs
+		);
+	}
+
 	{
 		const theStrings = [ 'Z6' ];
 		for ( let i = 0; i < 61; ++i ) {
