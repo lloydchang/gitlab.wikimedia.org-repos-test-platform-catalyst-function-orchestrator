@@ -3,16 +3,32 @@ include:
     file: includes/images.yaml
   - project: repos/releng/docpub
     file: includes/publish.yml
+    # OSV CI template
+  - project: repos/security/gitlab-ci-security-templates
+    ref: v0.1.5
+    file: generic-osv/osv-ci.yaml
 
 variables:
   GIT_SUBMODULE_STRATEGY: recursive
+  WM_APPSEC_GOLANG_IMAGE: "bookworm:20231015" # For the AppSec template by Security team
 
 stages:
+  - test
   - build-and-test-image
   - benchmark-image
   - publish-images
   - build-coverage-report
   - publish-coverage-report
+
+# Copied from https://gitlab.wikimedia.org/repos/mediawiki/services/ipoid/-/blob/main/.gitlab-ci.yml
+# This workflow should alleviate the problem of 'double pipelines' run during merge request updates,
+# by consolidating all jobs into a single merge_request pipeline
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
 
 build-and-test-image:
   extends: .kokkuri:build-and-run-image
