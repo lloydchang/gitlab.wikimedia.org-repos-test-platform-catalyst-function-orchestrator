@@ -3,7 +3,7 @@
 const assert = require( '../utils/assert.js' );
 const { ZWrapper } = require( '../../src/ZWrapper.js' );
 const { BaseFrame, EmptyFrame } = require( '../../src/frame.js' );
-const { getError } = require( '../../function-schemata/javascript/src/utils.js' );
+const { getError, makeVoid } = require( '../../function-schemata/javascript/src/utils.js' );
 
 describe( 'ZWrapper test', function () {
 
@@ -62,24 +62,13 @@ describe( 'ZWrapper test', function () {
 			}
 		};
 		const napoleonHill = ZWrapper.create( functionallyTheTruth, new EmptyFrame() );
-		let theGrift = null;
-		let theError = null;
-		// This call throws an error because the new heuristics identify the
+		const theGrift = await napoleonHill.resolveKey( [ 'Z40K1' ], /* invariants= */ null );
+		// This call used to throw an error because the heuristics identified the
 		// Z40K1 here as a function call even though it is not remotely a valid
-		// function call. The specific error is a an implementation detail. That
-		// means that this test is a change detector. Once type-checking gets
-		// better again, this call to resolveKey() will fail differently, most
-		// likely with a proper error in Z22K2.
-		//
-		// Also, we can't use assert.throws() with async code.
-		try {
-			theGrift = await napoleonHill.resolveKey( [ 'Z40K1' ], /* invariants= */ null );
-		} catch ( error ) {
-			theError = error;
-		}
-
-		assert.isNull( theGrift, 'This is insurance that an error was thrown.' );
-		assert.isTrue( theError.toString().includes( 'Invalid identity' ) );
+		// function call. The specific error is an implementation detail. That
+		// means that this test is a change detector. Type-checking is now better,
+		// so this call to resolveKey() fails with a proper error.
+		assert.deepEqual( makeVoid(), theGrift.Z22K1.asJSON() );
 	} );
 
 	it( 'ZWrapper resolveKey for nonexistent key', async () => {
