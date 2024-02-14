@@ -5,11 +5,20 @@ const {
 	SchemaFactory,
 	validatesAsZObject,
 	validatesAsFunctionCall,
-	validatesAsReference,
-	ZObjectKeyFactory
+	validatesAsReference
 } = require( '../function-schemata/javascript/src/schema.js' );
-const { isUserDefined, getHead, getTail, makeMappedResultEnvelope, isVoid, isZMap, makeEmptyZMap,
-	getZMapValue, setZMapValue } = require( '../function-schemata/javascript/src/utils.js' );
+const {
+	isUserDefined,
+	getHead,
+	getTail,
+	makeMappedResultEnvelope,
+	isVoid,
+	isZMap,
+	makeEmptyZMap,
+	getZMapValue,
+	setZMapValue,
+	ZObjectKeyFactory
+} = require( '../function-schemata/javascript/src/utils.js' );
 const { EmptyFrame } = require( './frame.js' );
 
 const normalFactory = SchemaFactory.NORMAL();
