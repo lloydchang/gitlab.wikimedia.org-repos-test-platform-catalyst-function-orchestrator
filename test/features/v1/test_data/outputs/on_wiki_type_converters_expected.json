@@ -1,0 +1,4 @@
+{
+	"Z1K1": "Z481",
+	"Z481K1": "{\"to_code_K1\":{\"codeString\":\"def Z483(x):\\n\\treturn int(x['Z481K1']['Z6K1'])\",\"functionName\":\"Z483\"},\"to_code_K2\":{\"codeString\":\"def Z483(x):\\n\\treturn int(x['Z481K1']['Z6K1'])\",\"functionName\":\"Z483\"},\"from_code\":{\"codeString\":\"def Z482(x):\\n\\treturn {\\n\\t\\t\\\"Z1K1\\\": {\\n\\t\\t\\t\\\"Z1K1\\\":\\\"Z9\\\",\\n\\t\\t\\t\\\"Z9K1\\\":\\\"Z481\\\"\\n\\t\\t},\\n\\t\\t\\\"Z481K1\\\": {\\n\\t\\t\\t\\\"Z1K1\\\": \\\"Z6\\\",\\n\\t\\t\\t\\\"Z6K1\\\": str(x)\\n\\t\\t}\\n\\t}\",\"functionName\":\"Z482\"}}"
+}

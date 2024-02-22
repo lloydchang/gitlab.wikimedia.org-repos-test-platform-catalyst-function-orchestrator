@@ -1,7 +1,7 @@
 'use strict';
 
 const builtins = require( './builtins.js' );
-const { makeWrappedResultEnvelope, responseEnvelopeContainsError } = require( './utils.js' );
+const { makeWrappedResultEnvelope, responseEnvelopeContainsError, traverseZList } = require( './utils.js' );
 const { ZWrapper } = require( './ZWrapper.js' );
 const { convertItemArrayToZList } = require( '../function-schemata/javascript/src/utils.js' );
 const { Invariants } = require( './Invariants.js' );
@@ -175,6 +175,40 @@ class BuiltIn extends Implementation {
 	}
 }
 
+async function resolveCodeObject( codeObject, implementation ) {
+	// Code string.
+	const envelope = await codeObject.resolveKey(
+		[ 'Z16K1', 'Z61K1' ],
+		implementation.invariants_,
+		/* ignoreList= */ null,
+		/* resolveInternals= */ false,
+		implementation.doValidate_ );
+	if ( responseEnvelopeContainsError( envelope ) ) {
+		return envelope;
+	}
+	// Programming language string.
+	return await codeObject.resolveKey(
+		[ 'Z16K2' ],
+		implementation.invariants_,
+		/* ignoreList= */ null,
+		/* resolveInternals= */ false,
+		implementation.doValidate_ );
+}
+
+async function resolveCodeConverterList( codeConverterList, converterKey, implementation ) {
+	return await traverseZList(
+		codeConverterList,
+		async ( tail ) => {
+			await tail.resolveKey(
+				[ 'K1', converterKey ],
+				implementation.invariants_,
+				/* ignoreList= */ null,
+				/* resolveInternals= */ false,
+				implementation.doValidate_ );
+			await resolveCodeObject( tail.K1[ converterKey ], implementation );
+		} );
+}
+
 class Evaluated extends Implementation {
 
 	constructor( Z14, ZID ) {
@@ -230,16 +264,11 @@ class Evaluated extends Implementation {
 			[ 'Z14K3' ], implementation.invariants_,
 			/* ignoreList= */ null,
 			/* resolveInternals= */ false, implementation.doValidate_ ) );
-		// Code string.
-		await ( firstImplementation.Z14K3.resolveKey(
-			[ 'Z16K2' ], implementation.invariants_,
-			/* ignoreList= */ null,
-			/* resolveInternals= */ false, implementation.doValidate_ ) );
-		// Programming language string.
-		await ( firstImplementation.Z14K3.resolveKey(
-			[ 'Z16K1', 'Z61K1' ], implementation.invariants_,
-			/* ignoreList= */ null,
-			/* resolveInternals= */ false, implementation.doValidate_ ) );
+		const codeObjectEnvelope = await resolveCodeObject(
+			firstImplementation.Z14K3, implementation );
+		if ( responseEnvelopeContainsError( codeObjectEnvelope ) ) {
+			return codeObjectEnvelope;
+		}
 
 		Z7.Z7K1.Z8K4.K1 = firstImplementation.asJSON();
 		firstImplementation = Z7.Z7K1.Z8K4.K1;
@@ -262,18 +291,28 @@ class Evaluated extends Implementation {
 					if ( responseEnvelopeContainsError( typeResult ) ) {
 						return typeResult;
 					}
-					Z7[ argumentDict.name ].Z1K1 = typeResult.Z22K1.asJSON();
+					const theType = typeResult.Z22K1;
+					const toCodeConverterList = theType.Z4K7;
+					if ( toCodeConverterList !== undefined ) {
+						await resolveCodeConverterList( toCodeConverterList, 'Z46K3', implementation );
+					}
+					Z7[ argumentDict.name ].Z1K1 = theType.asJSON();
 				}
 			}
-			const returnType = Z7K1.Z8K2.Z1K1;
+			const returnType = Z7K1.Z8K2;
 			if ( returnType instanceof ZWrapper ) {
-				const serializerResult = await Z7K1.Z8K2.Z1K1.resolve(
+				const typeResult = await Z7K1.Z8K2.resolve(
 					implementation.invariants_
 				);
-				if ( responseEnvelopeContainsError( serializerResult ) ) {
-					return serializerResult;
+				if ( responseEnvelopeContainsError( typeResult ) ) {
+					return typeResult;
 				}
-				Z7.Z7K1.Z8K2.Z1K1 = serializerResult.Z22K1.asJSON();
+				const theType = typeResult.Z22K1;
+				const fromCodeConverterList = theType.Z4K8;
+				if ( fromCodeConverterList !== undefined ) {
+					await resolveCodeConverterList( fromCodeConverterList, 'Z64K3', implementation );
+				}
+				Z7.Z7K1.Z8K2 = theType.asJSON();
 			}
 		}
 		let fetchedResult;
