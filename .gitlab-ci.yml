@@ -13,12 +13,12 @@ variables:
   WM_APPSEC_GOLANG_IMAGE: "bookworm:20231015" # For the AppSec template by Security team
 
 stages:
-  - test
   - build-and-test-image
   - benchmark-image
   - publish-images
   - build-coverage-report
   - publish-coverage-report
+  - test
 
 # Copied from https://gitlab.wikimedia.org/repos/mediawiki/services/ipoid/-/blob/main/.gitlab-ci.yml
 # This workflow should alleviate the problem of 'double pipelines' run during merge request updates,
