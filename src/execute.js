@@ -607,11 +607,11 @@ async function addImplementationMetadata( implementation, result ) {
 	const implementationId = implementation.getZID(); // Can be null
 	let implementationType;
 	if ( implementation instanceof Composition ) {
-		implementationType = 'Composition';
+		implementationType = 'Z14K2';
 	} else if ( implementation instanceof Evaluated ) {
-		implementationType = 'Evaluated';
+		implementationType = 'Z14K3';
 	} else {
-		implementationType = 'BuiltIn';
+		implementationType = 'Z14K4';
 	}
 	const newPairs = [];
 	if ( implementationId !== null ) {
