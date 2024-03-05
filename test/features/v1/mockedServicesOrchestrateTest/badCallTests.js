@@ -1,7 +1,8 @@
 'use strict';
 
-const { testOutputsDir } = require( '../../../utils/testFileUtils.js' );
+const { testInputsDir, testOutputsDir } = require( '../../../utils/testFileUtils.js' );
 const { attemptOrchestration } = require( '../mswTestRunner.js' );
+const { readJSON } = require( '../../../../src/fileUtils.js' );
 const { getServerWithMocks } = require( '../../../utils/mockUtils.js' );
 
 describe( 'mockedServices – Bad call tests', function () {
@@ -169,5 +170,14 @@ describe( 'mockedServices – Bad call tests', function () {
 		/* expectedExtraMetadata= */ [],
 		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
 	);
+
+	{
+		attemptOrchestration(
+			/* testName= */ 'input to Z804: missing keys',
+			/* functionCall= */ readJSON( testInputsDir( 'Z804_missing_keys.json' ) ),
+			/* expectedResultFile= */ null,
+			/* expectedErrorFile= */ testOutputsDir( 'Z804_missing_keys_expected.json' )
+		);
+	}
 
 } );

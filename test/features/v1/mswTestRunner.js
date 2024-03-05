@@ -38,8 +38,6 @@ function createExpectation( expectedValue, failureString, doCanonicalize = false
  * @param {boolean} doValidate whether to perform static validation
  * @param {boolean} skip whether to skip this test
  * @param {string} requestId request ID to inject for this request
- * @param {boolean} allowCustomDerializers whether the Evaluator should allow custom
- *      serialization
  */
 function attemptOrchestrationTestMode(
 	testName,
@@ -52,8 +50,8 @@ function attemptOrchestrationTestMode(
 	implementationSelector,
 	doValidate,
 	skip,
-	requestId,
-	allowCustomDerializers ) {
+	requestId
+) {
 
 	( skip ? it.skip : it )(
 		'orchestration test: ' + testName,
@@ -69,8 +67,7 @@ function attemptOrchestrationTestMode(
 			let result = {};
 			let thrownError = null;
 
-			const invariants = getTestInvariants(
-				doValidate, 15, WIKI_URI, EVAL_URI, requestId, allowCustomDerializers );
+			const invariants = getTestInvariants( doValidate, 15, WIKI_URI, EVAL_URI, requestId );
 
 			try {
 				result = await orchestrate( functionCall, invariants, implementationSelector );
@@ -135,16 +132,15 @@ function attemptOrchestrationRegenerationMode(
 	implementationSelector,
 	doValidate,
 	skip,
-	requestId,
-	allowCustomDerializers ) {
+	requestId
+) {
 	( skip ? it.skip : it )(
 		'regenerating output for ' + testName,
 		async () => {
 			if ( setUpStubs !== null ) {
 				setUpStubs();
 			}
-			const invariants = getTestInvariants(
-				doValidate, 15, WIKI_URI, EVAL_URI, requestId, allowCustomDerializers );
+			const invariants = getTestInvariants( doValidate, 15, WIKI_URI, EVAL_URI, requestId );
 
 			// Run the orchestrator.
 			let result;
@@ -201,8 +197,6 @@ for ( const argument of process.argv ) {
  * @param {boolean} doValidate whether to perform static validation
  * @param {boolean} skip whether to skip this test
  * @param {string} requestId request ID to inject for this request
- * @param {boolean} allowCustomDerializers whether the Evaluator should allow custom
- *      serialization
  */
 function attemptOrchestration(
 	testName,
@@ -215,16 +209,16 @@ function attemptOrchestration(
 	implementationSelector = null,
 	doValidate = true,
 	skip = false,
-	requestId = null,
-	allowCustomDerializers = false ) {
+	requestId = null
+) {
 	if ( requestId === null ) {
 		requestId = uuid.v1();
 	}
 	if ( regenerationMode ) {
 		attemptOrchestrationRegenerationMode(
 			testName, functionCall, expectedResultFile, expectedErrorFile,
-			setUpStubs, implementationSelector, doValidate, skip, requestId,
-			allowCustomDerializers );
+			setUpStubs, implementationSelector, doValidate, skip, requestId
+		);
 		return;
 	}
 	let expectedResult = null;
@@ -246,8 +240,8 @@ function attemptOrchestration(
 		implementationSelector,
 		doValidate,
 		skip,
-		requestId,
-		allowCustomDerializers );
+		requestId
+	);
 }
 
 module.exports = { attemptOrchestration, WIKI_URI, EVAL_URI };

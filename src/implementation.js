@@ -281,40 +281,41 @@ class Evaluated extends Implementation {
 		if ( evaluator === null ) {
 			throw new EvaluatorError( `No evaluator is available for ${ programmingLanguage }` );
 		}
-		if ( evaluator.allowCustomDerializers ) {
-			for ( const argumentDict of argumentList ) {
-				const argumentType = argumentDict.argument.Z1K1;
-				if ( argumentType instanceof ZWrapper ) {
-					const typeResult = await argumentDict.argument.Z1K1.resolve(
-						implementation.invariants_
-					);
-					if ( responseEnvelopeContainsError( typeResult ) ) {
-						return typeResult;
-					}
-					const theType = typeResult.Z22K1;
-					const toCodeConverterList = theType.Z4K7;
-					if ( toCodeConverterList !== undefined ) {
-						await resolveCodeConverterList( toCodeConverterList, 'Z46K3', implementation );
-					}
-					Z7[ argumentDict.name ].Z1K1 = theType.asJSON();
-				}
-			}
-			const returnType = Z7K1.Z8K2;
-			if ( returnType instanceof ZWrapper ) {
-				const typeResult = await Z7K1.Z8K2.resolve(
+
+		// Do type conversion of inputs, if necessary.
+		for ( const argumentDict of argumentList ) {
+			const argumentType = argumentDict.argument.Z1K1;
+			if ( argumentType instanceof ZWrapper ) {
+				const typeResult = await argumentDict.argument.Z1K1.resolve(
 					implementation.invariants_
 				);
 				if ( responseEnvelopeContainsError( typeResult ) ) {
 					return typeResult;
 				}
 				const theType = typeResult.Z22K1;
-				const fromCodeConverterList = theType.Z4K8;
-				if ( fromCodeConverterList !== undefined ) {
-					await resolveCodeConverterList( fromCodeConverterList, 'Z64K3', implementation );
+				const toCodeConverterList = theType.Z4K7;
+				if ( toCodeConverterList !== undefined ) {
+					await resolveCodeConverterList( toCodeConverterList, 'Z46K3', implementation );
 				}
-				Z7.Z7K1.Z8K2 = theType.asJSON();
+				Z7[ argumentDict.name ].Z1K1 = theType.asJSON();
 			}
 		}
+		const returnType = Z7K1.Z8K2;
+		if ( returnType instanceof ZWrapper ) {
+			const typeResult = await Z7K1.Z8K2.resolve(
+				implementation.invariants_
+			);
+			if ( responseEnvelopeContainsError( typeResult ) ) {
+				return typeResult;
+			}
+			const theType = typeResult.Z22K1;
+			const fromCodeConverterList = theType.Z4K8;
+			if ( fromCodeConverterList !== undefined ) {
+				await resolveCodeConverterList( fromCodeConverterList, 'Z64K3', implementation );
+			}
+			Z7.Z7K1.Z8K2 = theType.asJSON();
+		}
+
 		let fetchedResult;
 		try {
 			fetchedResult = await evaluator.evaluate( Z7 );

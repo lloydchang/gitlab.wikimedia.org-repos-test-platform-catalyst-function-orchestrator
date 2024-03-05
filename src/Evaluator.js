@@ -7,7 +7,7 @@ const WebSocket = require( 'ws' );
 const AVRO_SCHEMA_VERSION_ = '0.1.0';
 
 function convertWrappedZObjectToCurrentVersionedBinary(
-	functionCall, useReentrance, remainingTime, requestId, useCustomDerializers ) {
+	functionCall, useReentrance, remainingTime, requestId ) {
 	return convertWrappedZObjectToVersionedBinary(
 		{
 			zobject: functionCall,
@@ -16,7 +16,7 @@ function convertWrappedZObjectToCurrentVersionedBinary(
 			requestId: requestId
 		},
 		/* version= */ AVRO_SCHEMA_VERSION_,
-		/* useCustomDerializers= */ useCustomDerializers );
+		/* useCustomDerializers= */ true );
 }
 
 /**
@@ -46,12 +46,6 @@ class Evaluator {
 				return this.programmingLanguages_;
 			}
 		} );
-		this.allowCustomDerializers_ = evaluatorConfig.allowCustomDerializers || false;
-		Object.defineProperty( this, 'allowCustomDerializers', {
-			get: function () {
-				return this.allowCustomDerializers_;
-			}
-		} );
 	}
 
 	async evaluate( functionCall ) {
@@ -68,7 +62,7 @@ class Evaluator {
 			this.useReentrance_,
 			this.invariants_.getRemainingTime(),
 			this.invariants_.requestId,
-			/* useCustomDerializers= */ this.allowCustomDerializers );
+			true );
 		return await fetch(
 			this.evaluatorUri_, {
 				method: 'POST',

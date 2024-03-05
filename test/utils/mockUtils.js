@@ -248,7 +248,7 @@ function mockLocalhost() {
 }
 
 function getTestInvariants(
-	doValidate, remainingTime, wikiUri, evalUri, requestId, allowCustomDerializers = false
+	doValidate, remainingTime, wikiUri, evalUri, requestId
 ) {
 	const testLogger = new LoggerWrapper( new TestLogger() );
 	const resolver = new ReferenceResolver( wikiUri );
@@ -257,17 +257,20 @@ function getTestInvariants(
 		'Z610', 'Z611', 'Z612', 'Z613', 'Z614', 'Z615', 'Z620'
 	];
 	const evaluators = [
-		new Evaluator( {
-			programmingLanguages: [
-				'javascript-es2020', 'javascript-es2019', 'javascript-es2018',
-				'javascript-es2017', 'javascript-es2016', 'javascript-es2015',
-				'javascript', 'python-3-9', 'python-3-8', 'python-3-7', 'python-3',
-				'python'
-			].concat( softwareLanguages ),
-			evaluatorUri: evalUri,
-			evaluatorWs: null,
-			useReentrance: false,
-			allowCustomDerializers: allowCustomDerializers }, testLogger )
+		new Evaluator(
+			{
+				programmingLanguages: [
+					'javascript-es2020', 'javascript-es2019', 'javascript-es2018',
+					'javascript-es2017', 'javascript-es2016', 'javascript-es2015',
+					'javascript', 'python-3-9', 'python-3-8', 'python-3-7', 'python-3',
+					'python'
+				].concat( softwareLanguages ),
+				evaluatorUri: evalUri,
+				evaluatorWs: null,
+				useReentrance: false
+			},
+			testLogger
+		)
 	];
 	const orchestratorConfig = { doValidate: doValidate };
 	function getRemainingTime() {
