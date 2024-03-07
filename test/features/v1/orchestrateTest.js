@@ -1,10 +1,11 @@
 'use strict';
 
-const preq = require( 'preq' );
 const { strictEqual } = require( 'assert' );
 const assert = require( '../../utils/assert.js' );
 const Server = require( '../../utils/server.js' );
 const { getMissingZ5 } = require( '../../../function-schemata/javascript/test/testUtils.js' );
+
+const fetch = require( '../../../lib/fetch.js' );
 
 describe( 'orchestration endpoint', function () {
 
@@ -22,8 +23,8 @@ describe( 'orchestration endpoint', function () {
 
 	after( () => server.stop() );
 
-	const testZ5 = function ( input, codes ) {
-		return preq
+	const testZ5 = async function ( input, codes ) {
+		return await fetch
 			.post( {
 				uri: uri,
 				headers: {

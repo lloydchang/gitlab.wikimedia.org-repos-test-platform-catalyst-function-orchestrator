@@ -1,7 +1,8 @@
 'use strict';
 
-const preq = require( 'preq' );
 const TestRunner = require( 'service-runner/test/TestServer' );
+
+const fetch = require( '../../lib/fetch.js' );
 
 class TestServiceTemplateNodeRunner extends TestRunner {
 	constructor( configPath = `${ __dirname }/../../config.yaml` ) {
@@ -21,7 +22,7 @@ class TestServiceTemplateNodeRunner extends TestRunner {
 		const uri = `http://localhost:${ myService.conf.port }/`;
 		if ( !this._spec ) {
 			// We only want to load this once.
-			preq.get( `${ uri }?spec` )
+			fetch( `${ uri }?spec` )
 				.then( ( res ) => {
 					if ( !res.body ) {
 						throw new Error( 'Failed to get spec' );
