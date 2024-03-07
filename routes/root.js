@@ -1,7 +1,6 @@
 'use strict';
 
 const sUtil = require( '../lib/util' );
-const swaggerUi = require( '../lib/swagger-ui' );
 
 /**
  * The main router object
@@ -32,8 +31,6 @@ router.get( '/', ( req, res, next ) => {
 
 	if ( {}.hasOwnProperty.call( req.query || {}, 'spec' ) ) {
 		res.json( app.conf.spec );
-	} else if ( {}.hasOwnProperty.call( req.query || {}, 'doc' ) ) {
-		return swaggerUi.processRequest( app, req, res );
 	} else {
 		next();
 	}
