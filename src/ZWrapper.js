@@ -243,11 +243,12 @@ class ZWrapper {
 				}
 			}
 			if ( isGenericType( nextObject ) ) {
-				const executionResult = await nextObject.resolveKey( [ 'Z1K1' ], invariants, ignoreList, resolveInternals, doValidate );
+				const executionResult = await nextObject.resolveEphemeral(
+					[ 'Z1K1' ], invariants, ignoreList, resolveInternals, doValidate );
 				if ( responseEnvelopeContainsError( executionResult ) ) {
 					return executionResult;
 				}
-				const Z4 = nextObject.Z1K1;
+				const Z4 = nextObject.getNameEphemeral( 'Z1K1' );
 				if ( !isZType( Z4 ) ) {
 					const subError = ErrorFormatter.createZErrorInstance(
 						error.unknown_error,

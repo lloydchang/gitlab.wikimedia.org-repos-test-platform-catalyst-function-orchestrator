@@ -128,7 +128,7 @@ function isGenericType( Z1 ) {
 		const { ZWrapper } = require( './ZWrapper.js' );
 		let keys;
 		if ( Z1 instanceof ZWrapper ) {
-			Z1K1 = Z1.asJSON().Z1K1;
+			Z1K1 = Z1.asJSONEphemeral().Z1K1;
 			keys = Z1.keys();
 		} else {
 			keys = Object.keys( Z1 );

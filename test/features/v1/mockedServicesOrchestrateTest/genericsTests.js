@@ -167,4 +167,13 @@ describe( 'mockedServices – Generics tests', function () {
 		);
 	}
 
+	{
+		const functionCall = readJSON( testInputsDir( 'echo-ephemeral.json' ) );
+		attemptOrchestration(
+			/* testName= */ 'ephemeral resolution test',
+			/* functionCall= */ functionCall,
+			/* expectedResultFile= */ testOutputsDir( 'echo-ephemeral-expanded.json' )
+		);
+	}
+
 } );
