@@ -2108,8 +2108,8 @@ describe( 'orchestrate', function () {
 						deserializer: zobject.functionArguments.Z499K1.deserializer,
 						serializer: zobject.serializer
 					};
-					// The goal of this test is simply to verify that deserializer/
-					// serializer fields are populated. To effect that end, we create
+					// The goal of this test is simply to verify that type converter
+					// fields are populated. To effect that end, we create
 					// a (hopefully deterministically sorted) string containin that
 					// information. Note that the code snippets in Z499 are all lies
 					// and are not used in this test.

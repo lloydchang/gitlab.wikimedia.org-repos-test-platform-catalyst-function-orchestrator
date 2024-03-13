@@ -244,7 +244,7 @@ class Evaluated extends Implementation {
 
 		Z7.Z7K1.Z8K4 = Z8K4.asJSON();
 
-		// Return type may be a function call and must be resolved to allow for serialization.
+		// Return type may be a function call and must be resolved to allow for binary encoding.
 		const returnTypeEnvelope = await ( Z7K1.Z8K2.resolve(
 			this.invariants_, /* ignoreList= */ null,
 			/* resolveInternals= */ true, this.doValidate_ ) );

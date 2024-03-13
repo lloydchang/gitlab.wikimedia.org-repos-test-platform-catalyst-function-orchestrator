@@ -68,7 +68,7 @@ class ZWrapper {
 		if ( keys.length === 0 ) {
 			// This implies the original object was not an Object, get me? An integer,
 			// a Boolean, a list. Something just awful.
-			throw new Error( 'Unserializable input: ' + JSON.stringify( zobjectJSON ) );
+			throw new Error( 'Non-Object input: ' + JSON.stringify( zobjectJSON ) );
 		}
 		for ( const key of Object.keys( zobjectJSON ) ) {
 			let value = zobjectJSON[ key ];

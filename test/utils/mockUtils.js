@@ -13,7 +13,7 @@ const { Invariants } = require( '../../src/Invariants.js' );
 const { ReferenceResolver } = require( '../../src/db.js' );
 const path = require( 'path' );
 const normalize = require( '../../function-schemata/javascript/src/normalize.js' );
-const { getWrappedZObjectFromVersionedBinary } = require( '../../function-schemata/javascript/src/serialize.js' );
+const { getWrappedZObjectFromVersionedBinary } = require( '../../function-schemata/javascript/src/binaryFormatter.js' );
 
 const { LoggerWrapper } = require( '../../function-schemata/javascript/src/LoggerWrapper.js' );
 

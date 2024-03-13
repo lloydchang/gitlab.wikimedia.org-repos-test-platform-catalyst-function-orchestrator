@@ -1,7 +1,7 @@
 'use strict';
 
 const fetch = require( '../lib/fetch.js' );
-const { convertWrappedZObjectToVersionedBinary } = require( '../function-schemata/javascript/src/serialize.js' );
+const { convertWrappedZObjectToVersionedBinary } = require( '../function-schemata/javascript/src/binaryFormatter.js' );
 const WebSocket = require( 'ws' );
 
 const AVRO_SCHEMA_VERSION_ = '0.1.0';
@@ -16,7 +16,7 @@ function convertWrappedZObjectToCurrentVersionedBinary(
 			requestId: requestId
 		},
 		/* version= */ AVRO_SCHEMA_VERSION_,
-		/* useCustomDerializers= */ true );
+		/* enableTypeConverters= */ true );
 }
 
 /**
@@ -57,7 +57,7 @@ class Evaluator {
 	}
 
 	async evaluate_( functionCall ) {
-		const serialized = convertWrappedZObjectToCurrentVersionedBinary(
+		const binaryForm = convertWrappedZObjectToCurrentVersionedBinary(
 			functionCall,
 			this.useReentrance_,
 			this.invariants_.getRemainingTime(),
@@ -66,7 +66,7 @@ class Evaluator {
 		return await fetch(
 			this.evaluatorUri_, {
 				method: 'POST',
-				body: serialized,
+				body: binaryForm,
 				headers: { 'Content-type': 'application/octet-stream' }
 			}
 		);
