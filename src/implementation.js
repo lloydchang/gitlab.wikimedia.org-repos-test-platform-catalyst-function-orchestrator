@@ -205,6 +205,7 @@ async function resolveCodeConverterList( codeConverterList, converterKey, implem
 				/* ignoreList= */ null,
 				/* resolveInternals= */ false,
 				implementation.doValidate_ );
+			// TODO (T360243): Error early here if resolution failed.
 			await resolveCodeObject( tail.K1[ converterKey ], implementation );
 		} );
 }
