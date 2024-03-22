@@ -2055,16 +2055,6 @@ describe( 'orchestrate', function () {
 	);
 
 	attemptOrchestration(
-		/* testName= */ 'function call containing multilingual text with duplicate languages (implicit test for Z212)',
-		/* functionCall= */ readJSON( testInputsDir( 'call-with-multilingual-text-with-duplicate-langs.json' ) ),
-		/* expectedResultFile= */ null,
-		/* expectedErrorFile= */ testOutputsDir( 'multilingual-text-duplicate-langs-error.json' ),
-		/* setUpStubs= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
-	);
-
-	attemptOrchestration(
 		/* testName= */ 'function call with wrong typed implementation Z20 instead of a Z14 in Z8K4',
 		/* functionCall= */ readJSON( testInputsDir( 'function-call-with-wrong-typed-implementation.json' ) ),
 		/* expectedResultFile= */ null,

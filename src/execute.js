@@ -461,24 +461,7 @@ async function validateFunctionInternals( zobject, invariants ) {
 	if ( responseEnvelopeContainsError( functionValidationResult ) ) {
 		return functionValidationResult;
 	}
-
-	// If validation of any Z17/Argument declaration's labels goes badly, we should
-	// return the first error. We will return null if no error occurs.
-	let badEnvelope = null;
-	await traverseZList( zobject.Z7K1.Z8K1, async function ( tail ) {
-		// No reason to keep going if an error has already occurred.
-		if ( badEnvelope !== null ) {
-			return;
-		}
-		const labels = tail.K1.Z17K3;
-		const labelsEnvelope = await runBuiltinTypeValidator( labels );
-		if ( responseEnvelopeContainsError( labelsEnvelope ) ) {
-			badEnvelope = labelsEnvelope;
-		}
-	} );
-
-	// This will be either the first error encountered when validating Labels or null.
-	return badEnvelope;
+	return null;
 }
 
 /**
