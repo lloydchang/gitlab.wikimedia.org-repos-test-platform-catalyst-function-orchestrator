@@ -29,11 +29,14 @@ let execute = null;
 
 async function validateAsType( Z1, invariants, typeZObject = null ) {
 	const wrapInZ9 = ( ZID ) => {
-		// A lone reference doesn't need any scope.
-		return ZWrapper.create( {
-			Z1K1: 'Z9',
-			Z9K1: ZID
-		}, new EmptyFrame() );
+		return ZWrapper.create(
+			{
+				Z1K1: 'Z9',
+				Z9K1: ZID
+			},
+			// A lone reference doesn't need any scope.
+			new EmptyFrame()
+		);
 	};
 	const callTuples = [];
 	let resolvedType = Z1.getNameEphemeral( 'Z1K1' );
@@ -700,9 +703,12 @@ async function executeInternal(
 	const typeKey = createZObjectKey( zobject );
 	if ( typeKey.ZID_ === 'Z881' && !resolveInternals ) {
 		// TODO (T305459): Tighten number of cases where `resolveInternals` is set to false.
-		// Use an empty scope for the outer object, the nested object should already have its own
-		// scope, if any.
-		return ZWrapper.create( await resolveListType( zobject.Z881K1 ), new EmptyFrame() );
+		return ZWrapper.create(
+			await resolveListType( zobject.Z881K1 ),
+			// Use an empty scope for the outer object, the nested object should already have its
+			// own scope, if any.
+			new EmptyFrame()
+		);
 	}
 
 	// Resolve all argument declarations.

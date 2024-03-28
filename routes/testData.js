@@ -2,6 +2,7 @@
 
 const fs = require( 'fs' );
 const sUtil = require( '../lib/util' );
+const { deepCopy } = require( '../function-schemata/javascript/src/utils.js' );
 
 /**
  * The main router object
@@ -21,7 +22,7 @@ router.get( '/test-data/:fileName', function ( req, res ) {
 	}
 	// eslint-disable-next-line security/detect-non-literal-fs-filename
 	const contents = fs.readFileSync( jsonFile, { encoding: 'utf8' } );
-	const result = { value: JSON.stringify( JSON.parse( contents ) ) };
+	const result = { value: deepCopy( contents ) };
 	res.json( result );
 } );
 

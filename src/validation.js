@@ -31,9 +31,12 @@ function createValidatorZ7( Z8, ...Z1s ) {
 		nextZ1 = nextZ1.copy();
 		result[ argument.Z17K2.Z6K1 ] = nextZ1;
 	}
-	// Use an empty scope for the outer object, the nested objects should already have their own
-	// scope, if any.
-	return ZWrapper.create( result, new EmptyFrame() );
+	return ZWrapper.create(
+		result,
+		// Use an empty scope for the outer object, the nested objects should already have their own
+		// scope, if any.
+		new EmptyFrame()
+	);
 }
 
 async function runValidationFunction( Z8, invariants, ...Z1s ) {

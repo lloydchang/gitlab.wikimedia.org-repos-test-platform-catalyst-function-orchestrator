@@ -1122,9 +1122,7 @@ const validatorZIDs = [
 	for ( const entry of definitions.entries() ) {
 		const ZID = entry[ 0 ];
 		const definition = entry[ 1 ];
-		const normalizedDefinition = (
-			normalize( definition, /* generically= */ true, /* withVoid= */ true )
-		).Z22K1;
+		const normalizedDefinition = ( normalize( definition ) ).Z22K1;
 		builtinReferences.set( ZID, normalizedDefinition );
 	}
 }() );

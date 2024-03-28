@@ -377,23 +377,28 @@ async function returnOnFirstError( Z22, callTuples, callback = null, addZ22 = tr
 
 function quoteZObject( ZObject ) {
 	const { ZWrapper } = require( './ZWrapper.js' );
-	// Use an empty scope for the outer object, the nested object should already have its own
-	// scope, if any.
-	return ZWrapper.create( {
-		Z1K1: {
-			Z1K1: 'Z9',
-			Z9K1: 'Z99'
+	return ZWrapper.create(
+		{
+			Z1K1: {
+				Z1K1: 'Z9',
+				Z9K1: 'Z99'
+			},
+			Z99K1: ZObject
 		},
-		Z99K1: ZObject
-	},
-	new EmptyFrame() );
+		// Use an empty scope for the outer object, the nested object should already have its own
+		// scope, if any.
+		new EmptyFrame()
+	);
 }
 
 function makeWrappedResultEnvelope( ...args ) {
 	const { ZWrapper } = require( './ZWrapper.js' );
-	// Use an empty scope for the outer object, the nested object should already have its own
-	// scope, if any.
-	return ZWrapper.create( makeMappedResultEnvelope( ...args ), new EmptyFrame() );
+	return ZWrapper.create(
+		makeMappedResultEnvelope( ...args ),
+		// Use an empty scope for the outer object, the nested object should already have its own
+		// scope, if any.
+		new EmptyFrame()
+	);
 }
 
 function getEvaluatorConfigsForEnvironment( environment, useReentrance ) {

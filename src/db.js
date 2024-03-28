@@ -2,6 +2,7 @@
 
 const fetch = require( '../lib/fetch.js' );
 const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error.js' );
+const { deepCopy } = require( '../function-schemata/javascript/src/utils.js' );
 const normalize = require( '../function-schemata/javascript/src/normalize.js' );
 const { makeWrappedResultEnvelope } = require( './utils.js' );
 const { ZWrapper } = require( './ZWrapper.js' );
@@ -35,13 +36,14 @@ class ReferenceResolver {
 			if ( builtin !== null ) {
 				dereferencedZObject = makeWrappedResultEnvelope( { Z2K1: { Z1K1: 'Z6', Z6K1: ZID }, Z2K2: builtin } );
 			} else if ( previouslyDereferenced !== undefined ) {
-				// stringify / parse are used here to create a deep copy. Otherwise, we'd
-				// end up with circular references in some of the results here.
-				// Dereferenced objects are created in an empty scope because they are not supposed
-				// to refer to any local variable.
-				dereferencedZObject = JSON.parse( JSON.stringify(
-					previouslyDereferenced.asJSON() ) );
-				dereferencedZObject = ZWrapper.create( dereferencedZObject, new EmptyFrame() );
+				dereferencedZObject = ZWrapper.create(
+					// Using a deep copy to avoid ending up with circular references in some of the
+					// results here.
+					deepCopy( previouslyDereferenced.asJSON() ),
+					// Dereferenced objects are created in an empty scope because they are not
+					// supposed to refer to any local variable.
+					new EmptyFrame()
+				);
 			}
 			if ( dereferencedZObject !== undefined ) {
 				unresolved.delete( ZID );
@@ -78,11 +80,12 @@ class ReferenceResolver {
 					return;
 				}
 				const zobject = JSON.parse( fetchResult.wikilambda_fetch );
-				// Dereferenced objects are created in an empty scope because they are not supposed
-				// to refer to any local variable.
-				const normalized =
-					ZWrapper.create( normalize( zobject,
-						/* generically= */true, /* withVoid= */ true ), new EmptyFrame() );
+				const normalized = ZWrapper.create(
+					normalize( zobject ),
+					// Dereferenced objects are created in an empty scope because they are not
+					// supposed to refer to any local variable.
+					new EmptyFrame()
+				);
 				dereferenced.set( ZID, normalized );
 				this.referenceMap.set( ZID, normalized );
 			} ) );
