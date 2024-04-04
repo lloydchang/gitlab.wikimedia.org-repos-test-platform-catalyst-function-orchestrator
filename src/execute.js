@@ -283,15 +283,8 @@ class Frame extends BaseFrame {
 	}
 
 	async processArgument(
-		argumentDict, invariants, doValidate, resolveInternals,
+		argumentDict, invariants, doValidate, resolveInternals, doEagerlyEvaluate,
 		ignoreList ) {
-		// TODO (T296675): "doValidate" is a heavy-handed hack to avoid infinite
-		// recursion. Better solutions include
-		//  -   validating directly with schemata if the type is built-in,
-		//      otherwise using a Function;
-		//  -   validating directly with schemata in all the cases where
-		//      doValidate is currently false, otherwise using a Function;
-		//  -   caching and reusing the results of function calls
 		const argumentEnvelope = await ( argumentDict.argument.resolve(
 			invariants, ignoreList, resolveInternals, doValidate,
 			/* evenBuiltins= */ true ) );
@@ -299,21 +292,42 @@ class Frame extends BaseFrame {
 			return ArgumentState.ERROR( getError( argumentEnvelope ) );
 		}
 		const argument = argumentEnvelope.Z22K1;
+
+		// First evaluate the argument. Evaluation may be eager or shallow
+		// depending on the provided flag.
+		if ( doEagerlyEvaluate ) {
+			const eagerEvaluationEnvelope = await eagerlyEvaluate(
+				argument, invariants, /* ignoreList= */ null,
+				resolveInternals, doValidate );
+			if ( eagerEvaluationEnvelope !== null ) {
+				return ArgumentState.ERROR( getError( eagerEvaluationEnvelope ) );
+			}
+		}
+
+		// TODO (T296675): "doValidate" is a heavy-handed hack to avoid infinite
+		// recursion. Better solutions include
+		//  -   validating directly with schemata if the type is built-in,
+		//      otherwise using a Function;
+		//  -   validating directly with schemata in all the cases where
+		//      doValidate is currently false, otherwise using a Function;
+		//  -   caching and reusing the results of function calls
+		// Validate the argument as its declared type.
 		if ( doValidate && resolveInternals ) {
 			const typeError = await resolveTypes( argument, invariants );
 			if ( typeError !== null ) {
 				return typeError;
 			}
-			const actualResult = await validateAsType( argument, invariants );
-			if ( responseEnvelopeContainsError( actualResult ) ) {
+			const declaredType = argumentDict.declaredType;
+			const declaredResult = await validateAsType( argument, invariants, declaredType );
+			if ( responseEnvelopeContainsError( declaredResult ) ) {
 				return ArgumentState.ERROR(
 					makeErrorInNormalForm(
-						error.object_type_mismatch,
-						[ argument.getName( 'Z1K1' ), argument, getError( actualResult ) ]
-					)
-				);
+						error.argument_type_mismatch,
+						[ declaredType, argument.Z1K1, argument,
+							getError( declaredResult ) ] ) );
 			}
 		}
+
 		return ArgumentState.EVALUATED( {
 			name: argumentDict.name,
 			argument: argument
@@ -331,6 +345,7 @@ class Frame extends BaseFrame {
 	 *      without validating return type (if it's a Z7)
 	 * @param {boolean} resolveInternals if false, will evaluate typed lists via shortcut
 	 *      and will not validate attributes of Z7s
+	 * @param {boolean} doEagerlyEvaluate whether to eagerly evaluate the argument
 	 * @param {Set(MutationType)} ignoreList which types of mutations to ignore
 	 *      when resolving function calls and references
 	 * @return {Object} argument instantiated with given name in lowest enclosing scope
@@ -338,7 +353,8 @@ class Frame extends BaseFrame {
 	 */
 	async retrieveArgument(
 		argumentName, invariants, lazily = false,
-		doValidate = true, resolveInternals = true, ignoreList = null ) {
+		doValidate = true, resolveInternals = true, doEagerlyEvaluate = true,
+		ignoreList = null ) {
 		let boundValue = this.names_.get( argumentName );
 		let doSetBoundValue = false;
 
@@ -348,7 +364,7 @@ class Frame extends BaseFrame {
 			doSetBoundValue = true;
 			boundValue = await this.lastFrame_.retrieveArgument(
 				argumentName, invariants, lazily, doValidate,
-				resolveInternals, ignoreList );
+				resolveInternals, doEagerlyEvaluate, ignoreList );
 		} else if ( boundValue.state === 'UNEVALUATED' && !lazily ) {
 			doSetBoundValue = true;
 			// If boundValue is in the ERROR or EVALUATED state, it has already
@@ -358,7 +374,8 @@ class Frame extends BaseFrame {
 			// or Z7).
 			const argumentDict = boundValue.argumentDict;
 			const evaluatedArgument = await this.processArgument(
-				argumentDict, invariants, doValidate, resolveInternals, ignoreList );
+				argumentDict, invariants, doValidate, resolveInternals,
+				doEagerlyEvaluate, ignoreList );
 			if ( evaluatedArgument.state === 'ERROR' ) {
 				boundValue = evaluatedArgument;
 			} else if ( evaluatedArgument.state === 'EVALUATED' ) {
@@ -368,19 +385,6 @@ class Frame extends BaseFrame {
 					declaredType: argumentDict.declaredType
 				};
 				boundValue = ArgumentState.EVALUATED( newDict );
-				if ( doValidate && resolveInternals ) {
-					const argument = newDict.argument;
-					const declaredType = newDict.declaredType;
-					const declaredResult = await validateAsType(
-						argument, invariants, declaredType );
-					if ( responseEnvelopeContainsError( declaredResult ) ) {
-						boundValue = ArgumentState.ERROR(
-							makeErrorInNormalForm(
-								error.argument_type_mismatch,
-								[ declaredType, argument.Z1K1, argument,
-									getError( declaredResult ) ] ) );
-					}
-				}
 			} else {
 				// TODO (T296676): Throw error here, since this shouldn't happen.
 			}
@@ -652,18 +656,9 @@ async function runThatImplementation(
 				const instantiation = await newScope.retrieveArgument(
 					argumentDict.name, invariants,
 					implementation.hasLazyVariable( argumentDict.name ),
-					doValidate );
-				if (
-					instantiation.state !== 'ERROR' &&
-                        doEagerlyEvaluate &&
-                        !( implementation.hasLazyVariable( argumentDict.name ) ) ) {
-					const subResult = await eagerlyEvaluate(
-						instantiation.argumentDict.argument, invariants,
-						/* ignoreList= */ null, resolveInternals, doValidate );
-					if ( subResult !== null ) {
-						return ArgumentState.ERROR( getError( subResult ) );
-					}
-				}
+					doValidate,
+					resolveInternals,
+					doEagerlyEvaluate );
 				return instantiation;
 			}() );
 		}
