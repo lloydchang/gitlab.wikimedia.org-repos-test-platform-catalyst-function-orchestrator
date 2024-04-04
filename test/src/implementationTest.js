@@ -66,7 +66,7 @@ describe( 'Implementation test', function () {
 		);
 
 		const evaluatedImplementation = await Implementation.create( Z14, invariants, doValidate );
-		evaluatedImplementation.setInvariants( invariants );
+		evaluatedImplementation.invariants = invariants;
 		evaluatedImplementation.setScope( new EmptyFrame() );
 		const executionResult = await evaluatedImplementation.execute(
 			functionCall, /* argumentList= */ [] );

@@ -677,8 +677,8 @@ async function runThatImplementation(
 
 	// Equip the implementation for its journey and execute.
 	implementation.setScope( newScope );
-	implementation.setInvariants( invariants );
-	implementation.setDoValidate( doValidate );
+	implementation.invariants = invariants;
+	implementation.doValidate = doValidate;
 	return await implementation.execute( zobject, argumentInstantiations );
 }
 

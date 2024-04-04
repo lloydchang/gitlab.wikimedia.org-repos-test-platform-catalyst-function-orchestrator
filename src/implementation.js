@@ -33,6 +33,23 @@ class Implementation {
 		this.Z14_ = Z14;
 		// Persistent ID for the implementation; null if there is none
 		this.ZID_ = ZID;
+
+		Object.defineProperty( this, 'invariants', {
+			get: function () {
+				return this.invariants_;
+			},
+			set: function ( invariants ) {
+				this.invariants_ = invariants;
+			}
+		} );
+		Object.defineProperty( this, 'doValidate', {
+			get: function () {
+				return this.doValidate_;
+			},
+			set: function ( doValidate ) {
+				this.doValidate_ = doValidate;
+			}
+		} );
 	}
 
 	hasLazyVariable( variableName ) {
@@ -68,22 +85,14 @@ class Implementation {
 		this.scope_ = scope;
 	}
 
-	setInvariants( invariants ) {
-		this.invariants_ = invariants;
-	}
-
-	setDoValidate( doValidate ) {
-		this.doValidate_ = doValidate;
-	}
-
 	/**
 	 * Creates and returns a function implementation for the given Z14,
 	 * as an instance of one of the subclasses Composition, Evaluated,
 	 * or BuiltIn.  If an error occurs, an instance of subclass
 	 * ImplementationError is returned.
 	 *
-	 * invariants and doValidate are used locally in this method.  To set them for use
-	 * in other methods, use setInvariants and setDoValidate.
+	 * invariants and doValidate are used locally in this method. Otherwise, they
+	 * can be set and retrieved via their accessors (e.g. .invariants).
 	 *
 	 * @param {Object} Z14 the implementation
 	 * @param {Invariants} invariants
@@ -177,36 +186,38 @@ class BuiltIn extends Implementation {
 
 async function resolveCodeObject( codeObject, implementation ) {
 	// Code string.
-	const envelope = await codeObject.resolveKey(
+	const envelope = await codeObject.resolveEphemeral(
 		[ 'Z16K1', 'Z61K1' ],
-		implementation.invariants_,
+		implementation.invariants,
 		/* ignoreList= */ null,
 		/* resolveInternals= */ false,
-		implementation.doValidate_ );
+		implementation.doValidate );
 	if ( responseEnvelopeContainsError( envelope ) ) {
 		return envelope;
 	}
 	// Programming language string.
-	return await codeObject.resolveKey(
+	return await codeObject.resolveEphemeral(
 		[ 'Z16K2' ],
-		implementation.invariants_,
+		implementation.invariants,
 		/* ignoreList= */ null,
 		/* resolveInternals= */ false,
-		implementation.doValidate_ );
+		implementation.doValidate );
 }
 
 async function resolveCodeConverterList( codeConverterList, converterKey, implementation ) {
 	return await traverseZList(
 		codeConverterList,
 		async ( tail ) => {
-			await tail.resolveKey(
+			await tail.resolveEphemeral(
 				[ 'K1', converterKey ],
-				implementation.invariants_,
+				implementation.invariants,
 				/* ignoreList= */ null,
 				/* resolveInternals= */ false,
-				implementation.doValidate_ );
+				implementation.doValidate );
 			// TODO (T360243): Error early here if resolution failed.
-			await resolveCodeObject( tail.K1[ converterKey ], implementation );
+			await resolveCodeObject(
+				tail.getNameEphemeral( 'K1' ).getNameEphemeral( converterKey ),
+				implementation );
 		} );
 }
 
@@ -229,30 +240,30 @@ class Evaluated extends Implementation {
 		// to the function evaluator.
 		const Z7 = {};
 		Z7.Z1K1 = zobject.Z1K1.asJSON();
-		await ( zobject.resolveKey(
-			[ 'Z7K1', 'Z8K2' ], this.invariants_, /* ignoreList= */ null,
-			/* resolveInternals= */ true, this.doValidate_ ) );
+		await ( zobject.resolveEphemeral(
+			[ 'Z7K1', 'Z8K2' ], this.invariants, /* ignoreList= */ null,
+			/* resolveInternals= */ true, this.doValidate ) );
 		const Z7K1Envelope = await ( zobject.Z7K1.resolve(
-			this.invariants_, /* ignoreList= */ null,
-			/* resolveInternals= */ true, this.doValidate_ ) );
+			this.invariants, /* ignoreList= */ null,
+			/* resolveInternals= */ true, this.doValidate ) );
 		const Z7K1 = Z7K1Envelope.Z22K1;
-		Z7.Z7K1 = Z7K1.asJSON();
+		Z7.Z7K1 = Z7K1.asJSONEphemeral();
 		// TODO: Eliminate this back-and-forth ZWrapper conversion if possible.
 		const Z8K4 = ZWrapper.create(
-			convertItemArrayToZList( [ this.Z14_.asJSON() ] ), this.Z14_.scope_ );
+			convertItemArrayToZList( [ this.Z14_.asJSONEphemeral() ] ), this.Z14_.getScope() );
 
 		const implementation = this;
 
-		Z7.Z7K1.Z8K4 = Z8K4.asJSON();
+		Z7.Z7K1.Z8K4 = Z8K4.asJSONEphemeral();
 
 		// Return type may be a function call and must be resolved to allow for binary encoding.
 		const returnTypeEnvelope = await ( Z7K1.Z8K2.resolve(
-			this.invariants_, /* ignoreList= */ null,
-			/* resolveInternals= */ true, this.doValidate_ ) );
+			this.invariants, /* ignoreList= */ null,
+			/* resolveInternals= */ true, this.doValidate ) );
 		if ( responseEnvelopeContainsError( returnTypeEnvelope ) ) {
 			return returnTypeEnvelope;
 		}
-		Z7.Z7K1.Z8K2 = returnTypeEnvelope.Z22K1.asJSON();
+		Z7.Z7K1.Z8K2 = returnTypeEnvelope.Z22K1.asJSONEphemeral();
 		for ( const argumentDict of argumentList ) {
 			Z7[ argumentDict.name ] = argumentDict.argument.asJSON();
 		}
@@ -261,24 +272,25 @@ class Evaluated extends Implementation {
 		let firstImplementation = this.Z14_;
 
 		// Code implementation.
-		await ( firstImplementation.resolveKey(
-			[ 'Z14K3' ], implementation.invariants_,
+		await ( firstImplementation.resolveEphemeral(
+			[ 'Z14K3' ], implementation.invariants,
 			/* ignoreList= */ null,
-			/* resolveInternals= */ false, implementation.doValidate_ ) );
+			/* resolveInternals= */ false, implementation.doValidate ) );
 		const codeObjectEnvelope = await resolveCodeObject(
 			firstImplementation.Z14K3, implementation );
 		if ( responseEnvelopeContainsError( codeObjectEnvelope ) ) {
 			return codeObjectEnvelope;
 		}
 
-		Z7.Z7K1.Z8K4.K1 = firstImplementation.asJSON();
+		Z7.Z7K1.Z8K4.K1 = firstImplementation.asJSONEphemeral();
 		firstImplementation = Z7.Z7K1.Z8K4.K1;
 		const codeObject = firstImplementation.Z14K3;
-		const referenceObj = codeObject.Z16K1.Z9K1;
-		const explicitObj = codeObject.Z16K1.Z61K1.Z6K1;
+		const codingLanguageObject = codeObject.Z16K1;
+		const referenceObj = codingLanguageObject.Z9K1;
+		const explicitObj = codingLanguageObject.Z61K1.Z6K1;
 		const programmingLanguage =
-			validatesAsReference( codeObject.Z16K1 ).isValid() ? referenceObj : explicitObj;
-		const evaluator = this.invariants_.evaluatorFor( programmingLanguage );
+			validatesAsReference( codingLanguageObject ).isValid() ? referenceObj : explicitObj;
+		const evaluator = this.invariants.evaluatorFor( programmingLanguage );
 		if ( evaluator === null ) {
 			throw new EvaluatorError( `No evaluator is available for ${ programmingLanguage }` );
 		}
@@ -294,27 +306,27 @@ class Evaluated extends Implementation {
 					return typeResult;
 				}
 				const theType = typeResult.Z22K1;
-				const toCodeConverterList = theType.Z4K7;
+				const toCodeConverterList = theType.getNameEphemeral( 'Z4K7' );
 				if ( toCodeConverterList !== undefined ) {
 					await resolveCodeConverterList( toCodeConverterList, 'Z46K3', implementation );
 				}
-				Z7[ argumentDict.name ].Z1K1 = theType.asJSON();
+				Z7[ argumentDict.name ].Z1K1 = theType.asJSONEphemeral();
 			}
 		}
-		const returnType = Z7K1.Z8K2;
+		const returnType = Z7K1.getNameEphemeral( 'Z8K2' );
 		if ( returnType instanceof ZWrapper ) {
-			const typeResult = await Z7K1.Z8K2.resolve(
-				implementation.invariants_
+			const typeResult = await returnType.resolve(
+				implementation.invariants
 			);
 			if ( responseEnvelopeContainsError( typeResult ) ) {
 				return typeResult;
 			}
 			const theType = typeResult.Z22K1;
-			const fromCodeConverterList = theType.Z4K8;
+			const fromCodeConverterList = theType.getNameEphemeral( 'Z4K8' );
 			if ( fromCodeConverterList !== undefined ) {
 				await resolveCodeConverterList( fromCodeConverterList, 'Z64K3', implementation );
 			}
-			Z7.Z7K1.Z8K2 = theType.asJSON();
+			Z7.Z7K1.Z8K2 = theType.asJSONEphemeral();
 		}
 
 		let fetchedResult;
