@@ -8,6 +8,7 @@ const { Composition, Implementation, Evaluated, EvaluatorError, ZResponseError }
 const { FirstImplementationSelector } = require( './implementationSelector.js' );
 const {
 	createZObjectKey,
+	isZ24,
 	makeWrappedResultEnvelope,
 	quoteZObject,
 	returnOnFirstError,
@@ -809,7 +810,7 @@ async function executeInternal(
 	}
 
 	// Execute result if implementation is lazily evaluated.
-	if ( implementation.returnsLazy() ) {
+	if ( implementation.returnsLazy() && !isZ24( result.Z22K1 ) ) {
 		await ( result.resolveKey(
 			[ 'Z22K1' ], invariants, /* ignoreList= */ null,
 			/* resolveInternals= */ true, doValidate ) );

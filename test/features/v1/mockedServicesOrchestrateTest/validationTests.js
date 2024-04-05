@@ -41,6 +41,17 @@ describe( 'mockedServices – Validation tests', function () {
 	);
 
 	attemptOrchestration(
+		/* testName= */ 'validation error: argument mismatch error value',
+		/* functionCall= */ readJSON( testInputsDir( 'argument_mismatch.json' ) ),
+		/* expectedResultFile= */ null,
+		/* expectedErrorFile= */ testOutputsDir( 'argument_mismatch_expected.json' ),
+		/* setUpStubs= */ null,
+		/* expectedExtraMetadata= */ [],
+		// Error gets returned before implementation is selected
+		/* expectedMissingMetadata= */ []
+	);
+
+	attemptOrchestration(
 		/* testName= */ 'validation error: invalid argument type for function call but doValidate=false',
 		/* functionCall= */ readJSON( testInputsDir( 'invalid_call_argument_type.json' ) ),
 		/* expectedResultFile= */ testOutputsDir( 'invalid_call_argument_type_dovalidate_false_expected.json' ),

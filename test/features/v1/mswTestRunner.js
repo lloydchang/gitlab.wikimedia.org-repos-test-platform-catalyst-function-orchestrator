@@ -2,9 +2,10 @@
 
 const assert = require( '../../utils/assert.js' );
 const uuid = require( 'uuid' );
-const { getZMapValue, getError, isVoid, isZMap } =
+const { getZMapValue, getError, isZMap } =
 	require( '../../../function-schemata/javascript/src/utils.js' );
 const { orchestrate } = require( '../../../src/orchestrate.js' );
+const { isZ24 } = require( '../../../src/utils.js' );
 const { readJSON } = require( '../../../src/fileUtils.js' );
 const { writeJSON } = require( '../../utils/testFileUtils.js' );
 const { getTestInvariants, EVAL_URI, WIKI_URI } = require( '../../utils/mockUtils.js' );
@@ -13,7 +14,9 @@ const canonicalize = require( '../../../function-schemata/javascript/src/canonic
 function createExpectation( expectedValue, failureString, doCanonicalize = false ) {
 	if ( expectedValue === null ) {
 		return function ( actualResult ) {
-			assert.deepEqual( isVoid( actualResult ), true, failureString );
+			// We use isZ24 instead of isVoid because it's better that Z24 not
+			// be resolved to {Z1K1: Z21} when sending results to the frontend.
+			assert.deepEqual( isZ24( actualResult ), true, failureString );
 		};
 	}
 	if ( doCanonicalize ) {

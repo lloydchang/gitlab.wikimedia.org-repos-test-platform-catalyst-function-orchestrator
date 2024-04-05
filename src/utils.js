@@ -12,6 +12,7 @@ const {
 	getHead,
 	getTail,
 	makeMappedResultEnvelope,
+	isString,
 	isVoid,
 	isZMap,
 	makeEmptyZMap,
@@ -461,6 +462,14 @@ function getTimeoutForEnvironment( environment, defaultTimeout, logger ) {
 	return timeout;
 }
 
+function isZ24( ZObject ) {
+	let ZID = ZObject;
+	if ( !isString( ZObject ) ) {
+		ZID = ZObject.Z9K1;
+	}
+	return ZID === 'Z24';
+}
+
 module.exports = {
 	responseEnvelopeContainsError,
 	responseEnvelopeContainsValue,
@@ -472,6 +481,7 @@ module.exports = {
 	isError,
 	isGenericType,
 	isRefOrString,
+	isZ24,
 	makeBoolean,
 	makeWrappedResultEnvelope,
 	quoteZObject,
