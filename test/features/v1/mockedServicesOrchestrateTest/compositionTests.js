@@ -1,19 +1,44 @@
 'use strict';
 
+const {
+	makeMappedResultEnvelope
+} = require( '../../../../function-schemata/javascript/src/utils.js' );
 const { readJSON } = require( '../../../../src/fileUtils.js' );
 const { testInputsDir, testOutputsDir, testObjectsDir } = require( '../../../utils/testFileUtils.js' );
 const { getServerWithMocks } = require( '../../../utils/mockUtils.js' );
 const { attemptOrchestration } = require( '../mswTestRunner.js' );
 
+// For the 'scope is attached properly to all elements of list in composition' test.
+function Z456( theZList, theObject ) {
+	let prev = null;
+	let result = theZList;
+	let curr = theZList;
+	while ( curr !== undefined ) {
+		if ( curr.K1 === theObject ) {
+			if ( prev === null ) {
+				result = curr.K2;
+			} else {
+				prev.K2 = curr.K2;
+			}
+			break;
+		}
+		prev = curr;
+		curr = curr.K2;
+	}
+	return makeMappedResultEnvelope( result, null );
+}
+
 describe( 'mockedServices – Composition call tests', function () {
 
-	const { wikiStub, mockServiceWorker } = getServerWithMocks();
+	const { evaluatorStub, wikiStub, mockServiceWorker } = getServerWithMocks();
 
 	before( () => {
 		mockServiceWorker.listen();
 	} );
 
 	afterEach( () => {
+		wikiStub.reset();
+		evaluatorStub.reset();
 		mockServiceWorker.resetHandlers();
 	} );
 
@@ -200,6 +225,26 @@ describe( 'mockedServices – Composition call tests', function () {
 			setUpStubs,
 			/* expectedExtraMetadata= */[],
 			/* expectedMissingMetadata= */[ 'implementationId' ]
+		);
+	}
+
+	{
+		const setUpStubs = () => {
+			for ( const ZID of [ 'Z454', 'Z455', 'Z456', 'Z458', 'Z464' ] ) {
+				wikiStub.setZId( ZID, readJSON( testObjectsDir( 'scope-attachment-' + ZID + '.json' ) ) );
+			}
+			evaluatorStub.setZId( 'Z456', ( zobject ) => {
+				const listInput = zobject.functionArguments.Z456K1.object;
+				const objectInput = zobject.functionArguments.Z456K2.object;
+				return Z456( listInput, objectInput );
+			} );
+		};
+		attemptOrchestration(
+			/* testName= */ 'scope is attached properly to all elements of list in composition',
+			/* functionCall= */ readJSON( testInputsDir( 'scope-attachment-call.json' ) ),
+			/* expectedResultFile= */ testOutputsDir( 'scope-attachment-expected.json' ),
+			/* expectedErrorFile= */ null,
+			/* setUpStubs= */ setUpStubs
 		);
 	}
 

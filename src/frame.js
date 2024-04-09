@@ -32,7 +32,7 @@ class BaseFrame {
 		if ( argumentState !== undefined ) {
 			return true;
 		}
-		return this.lastFrame_.hasUnevaluatedVariable( variableName );
+		return this.lastFrame_.hasVariable( variableName );
 	}
 }
 

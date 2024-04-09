@@ -1660,11 +1660,11 @@ describe( 'orchestrate', function () {
 		// from Z450 to Z458, with the property that the ZID of each object will
 		// be exactly 50 greater than the ZID of its type.
 		const setUpStubs = () => {
-			for ( let index = 400; index < 449; ++index ) {
+			for ( let index = 4000; index < 4200; ++index ) {
 				const typeZID = toZID( index );
 				const nextTypeZID = toZID( index + 1 );
-				const objectZID = toZID( index + 50 );
-				const nextObjectZID = toZID( index + 51 );
+				const objectZID = toZID( index + 200 );
+				const nextObjectZID = toZID( index + 201 );
 				const theType = getTypeFor( typeZID, nextTypeZID );
 				const theObject = {
 					Z1K1: typeZID,
@@ -1674,13 +1674,13 @@ describe( 'orchestrate', function () {
 				wikiStub.setZId( objectZID, getPersistentObjectFor( objectZID, theObject ) );
 			}
 		};
-		// Object Z450 has type Z400. It will point to its member (Z400K1: Z451),
-		// which will likewise point to the next object in the chain (Z401K1: Z452),
+		// Object Z4200 has type Z4000. It will point to its member (Z4000K1: Z4201),
+		// which will likewise point to the next object in the chain (Z4001K1: Z4202),
 		// etc., ad infinitum, if infinity were approximately 49.
 		const call = {
 			Z1K1: 'Z7',
 			Z7K1: 'Z801',
-			Z801K1: 'Z450'
+			Z801K1: 'Z4200'
 		};
 		attemptOrchestration(
 			/* testName= */ 'eager evaluation limit: the object is too deep',

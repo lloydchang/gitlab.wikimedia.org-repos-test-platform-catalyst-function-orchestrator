@@ -20,7 +20,7 @@ const {
 const { MutationType, ZWrapper } = require( './ZWrapper.js' );
 const { resolveListType } = require( './builtins.js' );
 const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error.js' );
-const { convertZListToItemArray, findIdentity, getError, isString, wrapInQuote, wrapInKeyReference } = require( '../function-schemata/javascript/src/utils.js' );
+const { convertZListToItemArray, findIdentity, getError, isGlobalKey, isString, wrapInQuote, wrapInKeyReference } = require( '../function-schemata/javascript/src/utils.js' );
 const { validatesAsArgumentReference, validatesAsFunctionCall, validatesAsReference, validatesAsString, validatesAsType } = require( '../function-schemata/javascript/src/schema.js' );
 const { compareTypes } = require( '../function-schemata/javascript/src/compareTypes.js' );
 const { rateLimits } = require( './rateLimits.js' );
@@ -211,15 +211,15 @@ async function eagerlyEvaluate(
 		if ( ignoreKeys.has( key ) ) {
 			continue;
 		}
-		if ( keyList !== null ) {
+		if ( isGlobalKey( key ) && keyList !== null ) {
 			if ( keyList.seenKeys.has( key ) && keyList.seenTypes.has( typeIdentity ) ) {
 				continue;
-			} else if ( keyList.length > 20 ) {
+			} else if ( keyList.length > 80 ) {
 				return makeWrappedResultEnvelope(
 					null,
 					makeErrorInNormalForm(
 						error.orchestrator_recursion_limit,
-						[ '20', 'eagerlyEvaluate' ] ) );
+						[ '80', 'eagerlyEvaluate' ] ) );
 			}
 		}
 		const nextKeyList = new KeyList( key, keyList, typeIdentity );
