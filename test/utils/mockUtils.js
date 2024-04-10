@@ -185,7 +185,7 @@ function mockMediaWiki( mediaWikiUri, mediaWikiStub ) {
 		for ( const ZID of zids.split( '|' ) ) {
 			const retrievedObject = mediaWikiStub.getZId( ZID );
 			if ( retrievedObject.error ) {
-				// TODO (T333022): This behavior reflects the current wikilambda_fetch
+				// TODO (T297507): This behavior reflects the current wikilambda_fetch
 				// API; change it if that changes.
 				result = { problem: 'bad' };
 				break;

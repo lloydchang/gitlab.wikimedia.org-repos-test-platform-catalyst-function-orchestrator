@@ -56,6 +56,8 @@ class ReferenceResolver {
 			const url = new URL( this.wikiUri_ );
 			url.searchParams.append( 'action', 'wikilambda_fetch' );
 			url.searchParams.append( 'format', 'json' );
+			// (T362271) Manually set the ignored 'uselang' value to 'content', so requests cache
+			url.searchParams.append( 'uselang', 'content' );
 			url.searchParams.append( 'zids', [ ...unresolved ].join( '|' ) );
 
 			const fetchOptions = { method: 'GET' };
