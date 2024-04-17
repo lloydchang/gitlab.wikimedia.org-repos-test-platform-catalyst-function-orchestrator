@@ -1,7 +1,7 @@
 'use strict';
 
 const normalize = require( '../function-schemata/javascript/src/normalize.js' );
-const { makeMappedResultEnvelope, setMetadataValue, wrapInZ9 } = require( '../function-schemata/javascript/src/utils.js' );
+const { makeMappedResultEnvelope, setMetadataValue, wrapInZ9, wrapInQuote } = require( '../function-schemata/javascript/src/utils.js' );
 const { validatesAsFunctionCall } = require( '../function-schemata/javascript/src/schema.js' );
 const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error.js' );
 const ErrorFormatter = require( '../function-schemata/javascript/src/errorFormatter.js' );
@@ -27,7 +27,7 @@ function Z7OrError( zobject ) {
 	}
 	return makeMappedResultEnvelope(
 		null,
-		makeErrorInNormalForm( error.object_type_mismatch, [ wrapInZ9( 'Z7' ), zobject, status.getZ5() ] )
+		makeErrorInNormalForm( error.object_type_mismatch, [ wrapInZ9( 'Z7' ), wrapInQuote( zobject ), status.getZ5() ] )
 	);
 }
 
