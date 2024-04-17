@@ -10,17 +10,16 @@ worker_heap_limit_mb: 250
 # Logger info
 logging:
   level: trace
-#  streams:
-#  # Use gelf-stream -> logstash
-#  - type: gelf
-#    host: logstash1003.eqiad.wmnet
-#    port: 12201
+  streams:
+    - type: stdout
 
-# Statsd metrics reporter
-metrics: # eslint-disable-line yml/no-empty-mapping-value
-# type: log
-# host: localhost
-# port: 8125
+# Metrics reporters
+metrics:
+  - type: prometheus
+    port: 9100
+  - type: statsd
+    host: localhost
+    port: 8125
 
 services:
   - name: function-orchestrator
@@ -30,11 +29,13 @@ services:
     # version: ^0.4.0
     # per-service config
     conf:
+      # the port to bind to
       port: 6254
+      # IP address to bind to, all IPs by default
       # interface: localhost # uncomment to only listen on localhost
       # more per-service config settings
       # the location of the spec, defaults to spec.yaml if not specified
-      spec: ./spec.yaml
+      # spec: ./spec.template.yaml
       # allow cross-domain requests to the API (default '*')
       cors: "*"
       # to disable use:
@@ -63,17 +64,3 @@ services:
       # user_agent: service-template-node
       # max JSON POST body size limit
       # max_body_size: 100kb
-      # the template used for contacting the MW API
-      mwapi_req:
-        method: post
-        uri: https://{{domain}}/w/api.php
-        headers:
-          user-agent: "{{user-agent}}"
-        body: "{{ default(request.query, {}) }}"
-      # the template used for contacting RESTBase
-      restbase_req:
-        method: "{{request.method}}"
-        uri: https://{{domain}}/api/rest_v1/{+path}
-        query: "{{ default(request.query, {}) }}"
-        headers: "{{request.headers}}"
-        body: "{{request.body}}"

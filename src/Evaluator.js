@@ -73,12 +73,12 @@ class Evaluator {
 	}
 
 	/*
-     * Ignore the subsequent function for coverage purposes; we can't feasibly
-     * unit-test this functionality.
-     *
-     * TODO (T322056): Make EvaluatorStub able to recognize and handle multiple
-     * reentrant websocket-based function calls.
-     */
+	 * Ignore the subsequent function for coverage purposes; we can't feasibly
+	 * unit-test this functionality.
+	 *
+	 * TODO (T322056): Make EvaluatorStub able to recognize and handle multiple
+	 * reentrant websocket-based function calls.
+	 */
 	// istanbul ignore next
 	async evaluateReentrant_( functionCall ) {
 		const evaluatePromise = this.evaluate_( functionCall );

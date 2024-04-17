@@ -18,7 +18,7 @@ let app;
  */
 router.get( '/robots.txt', ( req, res ) => {
 
-	res.type( 'text/plain' ).end( 'User-agent: *\nDisallow: /\n' );
+	res.type( 'text/plain' ).send( 'User-agent: *\nDisallow: /\n' );
 
 } );
 

@@ -26,20 +26,30 @@ function initApp( options ) {
 	const app = express();
 
 	setLogger( options.logger );
-	const logger = getLogger();
 
 	// get the options and make them available in the app
-	app.logger = logger; // the logging device
-	app.metrics = options.metrics; // the metrics
-	app.conf = options.config; // this app's config options
-	app.info = packageInfo; // this app's package info
+	// the logging device
+	app.logger = getLogger();
+	// the metrics
+	app.metrics = options.metrics;
+	// this app's config options
+	app.conf = options.config;
+	// this app's package info
+	app.info = packageInfo;
 
-	// ensure some sane defaults
-	app.conf.port = app.conf.port || 8888;
-	app.conf.interface = app.conf.interface || '0.0.0.0';
-	// eslint-disable-next-line max-len
-	app.conf.compression_level = app.conf.compression_level === undefined ? 3 : app.conf.compression_level;
-	app.conf.cors = app.conf.cors === undefined ? '*' : app.conf.cors;
+	// ensure some reasonable defaults
+	if ( !app.conf.port ) {
+		app.conf.port = 8888;
+	}
+	if ( !app.conf.interface ) {
+		app.conf.interface = '0.0.0.0';
+	}
+	if ( app.conf.compression_level === undefined ) {
+		app.conf.compression_level = 3;
+	}
+	if ( app.conf.cors === undefined ) {
+		app.conf.cors = '*';
+	}
 	if ( app.conf.csp === undefined ) {
 		app.conf.csp = "default-src 'self'; object-src 'none'; media-src 'none'; img-src 'none'; style-src 'none'; base-uri 'self'; frame-ancestors 'self'";
 	}
@@ -82,7 +92,7 @@ function initApp( options ) {
 		try {
 			app.conf.spec = yaml.safeLoad( fs.readFileSync( app.conf.spec ) );
 		} catch ( e ) {
-			logger.log( 'warn/spec', `Could not load the spec: ${ e }` );
+			app.logger.log( 'warn/spec', `Could not load the spec: ${ e }` );
 			app.conf.spec = {};
 		}
 	}
@@ -148,17 +158,21 @@ function loadRoutes( app, dir ) {
 	// recursively load routes from .js files under routes/
 	return fs.readdirAsync( dir ).map( ( fname ) => {
 		return BBPromise.try( () => {
+			let route;
 			const resolvedPath = path.resolve( dir, fname );
 			const isDirectory = fs.statSync( resolvedPath ).isDirectory();
 			if ( isDirectory ) {
 				loadRoutes( app, resolvedPath );
 			} else if ( /\.js$/.test( fname ) ) {
 				// import the route file
-
 				// eslint-disable-next-line security/detect-non-literal-require
-				const route = require( `${ dir }/${ fname }` );
+				route = require( `${ dir }/${ fname }` );
 				return route( app );
 			}
+			// import the route file
+			// eslint-disable-next-line security/detect-non-literal-require
+			route = require( `${ __dirname }/routes/${ fname }` );
+			return route( app );
 		} ).then( ( route ) => {
 			if ( route === undefined ) {
 				return undefined;
@@ -216,7 +230,7 @@ function createServer( app ) {
 		);
 		server = addShutdown( server );
 	} ).then( () => {
-		getLogger().log( 'info',
+		app.logger.log( 'info',
 			`Worker ${ process.pid } listening on ${ app.conf.interface || '*' }:${ app.conf.port }` );
 
 		// Don't delay incomplete packets for 40ms (Linux default) on
@@ -237,8 +251,8 @@ function createServer( app ) {
  * service-runner and starts an HTTP server, attaching the application
  * object to it.
  *
- * @param {Object} options the options to initialise the app with
- * @return {BBPromise} HTTP server
+ * @param {Object} options
+ * @return {BBPromise}
  */
 module.exports = ( options ) => {
 
@@ -249,5 +263,4 @@ module.exports = ( options ) => {
 			app.use( '/static', express.static( `${ __dirname }/static` ) );
 			return app;
 		} ).then( createServer );
-
 };

@@ -165,8 +165,8 @@ async function eagerlyEvaluate(
 	zobject, invariants, ignoreList, resolveInternals, doValidate, keyList = null ) {
 	if (
 		!( zobject instanceof ZWrapper ) ||
-            validatesAsString( zobject ).isValid() ||
-            validatesAsReference( zobject ).isValid() ) {
+			validatesAsString( zobject ).isValid() ||
+			validatesAsReference( zobject ).isValid() ) {
 		return null;
 	}
 
@@ -181,7 +181,7 @@ async function eagerlyEvaluate(
 	function doResolve( key, someObject, someObjectJSON ) {
 		if (
 			validatesAsArgumentReference( someObjectJSON ).isValid() &&
-            !( ignoreList.has( MutationType.ARGUMENT_REFERENCE ) ) ) {
+			!( ignoreList.has( MutationType.ARGUMENT_REFERENCE ) ) ) {
 			if ( someObject.getScope().hasVariable( someObjectJSON.Z18K1.Z6K1 ) ) {
 				return true;
 			}
@@ -189,12 +189,12 @@ async function eagerlyEvaluate(
 		}
 		if (
 			validatesAsReference( someObjectJSON ).isValid() &&
-            !( ignoreList.has( MutationType.REFERENCE ) ) ) {
+			!( ignoreList.has( MutationType.REFERENCE ) ) ) {
 			return true;
 		}
 		if (
 			validatesAsFunctionCall( someObjectJSON ).isValid() &&
-            !( ignoreList.has( MutationType.FUNCTION_CALL ) ) ) {
+			!( ignoreList.has( MutationType.FUNCTION_CALL ) ) ) {
 			return true;
 		}
 		return false;

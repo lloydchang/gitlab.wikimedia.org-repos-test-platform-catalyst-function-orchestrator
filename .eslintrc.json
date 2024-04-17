@@ -4,6 +4,7 @@
 		"wikimedia/server"
 	],
 	"rules": {
+		"indent": [ "error", "tab" ],
 		"camelcase": [
 			"error",
 			{
@@ -12,7 +13,7 @@
 		],
 		"n/no-unsupported-features/node-builtins": [
 			"error", {
-				"version": ">=12.0.0",
+				"version": ">=18.0.0",
 				"ignores": []
 			}
 		],
