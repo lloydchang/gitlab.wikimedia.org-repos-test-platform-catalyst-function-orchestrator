@@ -51,11 +51,12 @@ async function propagateResult( requestId, res, result, logger ) {
 	logData.response = JSON.stringify( result );
 	logger.trace( 'Outgoing response', logData );
 
-	const canonicalized = canonicalize( result, /* withVoid= */ true );
+	const canonicalized = canonicalize( result );
 
 	if ( responseEnvelopeContainsError( canonicalized ) ) {
 		// If canonicalization fails, return normalized form instead.
-		logger.info( 'Could not canonicalize; outputting in normal form.', logData );
+		logger.info( 'Could not canonicalize; returning the error from function-schemata.', logData );
+		result = canonicalized;
 	} else {
 		result = canonicalized.Z22K1;
 	}
