@@ -4,6 +4,7 @@ const normalize = require( '../function-schemata/javascript/src/normalize.js' );
 const {
 	createSchema,
 	createZObjectKey,
+	isTrue,
 	makeBoolean,
 	traverseZList,
 	responseEnvelopeContainsError,
@@ -15,6 +16,8 @@ const {
 	builtInTypes,
 	convertArrayToKnownTypedList,
 	convertZListToItemArray,
+	findFunctionIdentity,
+	findIdentity,
 	getHead,
 	getTail,
 	isEmptyZList,
@@ -46,16 +49,6 @@ const fs = require( 'fs' );
 /**
  * HELPER FUNCTIONS
  */
-
-/**
- * Returns true if the input is equivalent to the builtin true value.
- *
- * @param {Object} ZBoolean A Z40/Boolean
- * @return {boolean} Whether the input corresponds to Z41 (true) or not
- */
-function isTrue( ZBoolean ) {
-	return ZBoolean.Z40K1 && ZBoolean.Z40K1.Z9K1 === makeTrue().Z40K1.Z9K1;
-}
 
 /**
  * Constructs a Z3 object with the given type and name.
@@ -654,10 +647,16 @@ function arrayValidator( list, key, identity ) {
 
 function BUILTIN_FUNCTION_VALIDATOR_( ZQuote ) {
 	const ZObject = unquoteBrashly( ZQuote );
+	// TODO (T364044): Use a unified findIdentity function rather than
+	// a type-specific one.
+	let functionIdentity = findFunctionIdentity( ZObject );
+	if ( functionIdentity ) {
+		functionIdentity = functionIdentity.Z9K1;
+	}
 	const errors = arrayValidator(
 		ZObject.Z8K1,
 		( x ) => x.Z17K2.Z6K1,
-		ZObject.Z8K5.Z9K1
+		functionIdentity
 	);
 
 	return makeValidatorResultEnvelope( ZQuote, errors );
@@ -665,10 +664,16 @@ function BUILTIN_FUNCTION_VALIDATOR_( ZQuote ) {
 
 function BUILTIN_Z4_TYPE_VALIDATOR_( ZQuote ) {
 	const ZObject = unquoteBrashly( ZQuote );
+	// TODO (T364044): Use a unified findIdentity function rather than
+	// a type-specific one.
+	let typeIdentity = findIdentity( ZObject );
+	if ( typeIdentity ) {
+		typeIdentity = typeIdentity.Z9K1;
+	}
 	const errors = arrayValidator(
 		ZObject.Z4K2,
 		( x ) => x.Z3K2.Z6K1,
-		ZObject.Z4K1.Z9K1
+		typeIdentity
 	);
 
 	return makeValidatorResultEnvelope( ZQuote, errors );

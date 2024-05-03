@@ -8,6 +8,7 @@ const { Composition, Implementation, Evaluated, EvaluatorError, ZResponseError }
 const { FirstImplementationSelector } = require( './implementationSelector.js' );
 const {
 	createZObjectKey,
+	isTrue,
 	isZ24,
 	makeWrappedResultEnvelope,
 	quoteZObject,
@@ -161,6 +162,38 @@ class KeyList {
 
 }
 
+async function getIdentityKeys( zobject, invariants ) {
+	const identityKeys = new Set();
+	const keysEnvelope = await ( zobject.resolveEphemeral(
+		[ 'Z1K1', 'Z4K2' ],
+		invariants,
+		/* ignoreList= */ null,
+		/* resolveInternals= */ false,
+		/* doValidate= */ false ) );
+	if ( responseEnvelopeContainsError( keysEnvelope ) ) {
+		return identityKeys;
+	}
+	await traverseZList(
+		zobject.getNameEphemeral( 'Z1K1' ).getNameEphemeral( 'Z4K2' ),
+		async function ( tail ) {
+			const keyEnvelope = await tail.resolveEphemeral(
+				[ 'K1' ],
+				invariants,
+				/* ignoreList= */ null,
+				/* resolveInternals= */ false,
+				/* doValidate= */ false );
+			if ( responseEnvelopeContainsError( keyEnvelope ) ) {
+				return;
+			}
+			const theKey = tail.getNameEphemeral( 'K1' );
+			if ( isTrue( theKey.Z3K4 ) ) {
+				identityKeys.add( theKey.Z3K2.Z6K1 );
+			}
+		}
+	);
+	return identityKeys;
+}
+
 async function eagerlyEvaluate(
 	zobject, invariants, ignoreList, resolveInternals, doValidate, keyList = null ) {
 	if (
@@ -174,9 +207,21 @@ async function eagerlyEvaluate(
 		ignoreList = new Set();
 	}
 	const ignoreKeys = new Set( [
-		'Z1K1', 'Z4K1', 'Z4K2', 'Z4K3',
-		'Z8K1', 'Z8K2', 'Z8K3', 'Z8K4', 'Z8K5',
-		'Z40K1', 'Z99K1' ] );
+		// These are the identity fields defined on built-in types.
+		// If we supported the `evenBuiltIns` argument in `resolveEphemeral`,
+		// then we could avoid specifying these keys and identify these keys
+		// using `getIdentityKeys`. However, this is inefficient and
+		// unnecessary.
+		'Z4K1', 'Z8K5', 'Z40K1',
+		// Z1K1/Type should not be recursively expanded.
+		'Z1K1',
+		// Non-identity members of a Type should not be expanded.
+		'Z4K2', 'Z4K3', 'Z4K4', 'Z4K5', 'Z4K6', 'Z4K7', 'Z4K8',
+		// Non-identity members of a Function should not be expanded.
+		'Z8K1', 'Z8K2', 'Z8K3', 'Z8K4',
+		// Just say, "no," to Quotes.
+		'Z99K1'
+	] );
 
 	function doResolve( key, someObject, someObjectJSON ) {
 		if (
@@ -201,14 +246,17 @@ async function eagerlyEvaluate(
 	}
 
 	const subResultPromises = [];
-	let typeIdentity;
+	let typeIdentity, identityKeys;
 	if ( isString( zobject.Z1K1 ) ) {
 		typeIdentity = zobject.Z1K1;
+		identityKeys = new Set();
 	} else {
 		typeIdentity = JSON.stringify( findIdentity( zobject.Z1K1 ) );
+		identityKeys = await getIdentityKeys( zobject, invariants );
 	}
+
 	for ( const key of zobject.keys() ) {
-		if ( ignoreKeys.has( key ) ) {
+		if ( identityKeys.has( key ) || ignoreKeys.has( key ) ) {
 			continue;
 		}
 		if ( isGlobalKey( key ) && keyList !== null ) {

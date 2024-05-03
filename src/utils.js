@@ -15,7 +15,9 @@ const {
 	isString,
 	isVoid,
 	isZMap,
+	isZReference,
 	makeEmptyZMap,
+	makeTrue,
 	getZMapValue,
 	setZMapValue,
 	ZObjectKeyFactory
@@ -462,6 +464,30 @@ function getTimeoutForEnvironment( environment, defaultTimeout, logger ) {
 	return timeout;
 }
 
+function getBooleanIdentity( ZBoolean ) {
+	if ( ZBoolean === undefined ) {
+		return null;
+	}
+	if ( isZReference( ZBoolean ) ) {
+		return ZBoolean;
+	}
+	return getBooleanIdentity( ZBoolean.Z40K1 );
+}
+
+/**
+ * Returns true if the input is equivalent to the builtin true value.
+ *
+ * @param {Object} ZBoolean A Z40/Boolean
+ * @return {boolean} Whether the input corresponds to Z41 (true) or not
+ */
+function isTrue( ZBoolean ) {
+	const identity = getBooleanIdentity( ZBoolean );
+	if ( identity === null ) {
+		return false;
+	}
+	return identity.Z9K1 === makeTrue().Z40K1.Z9K1;
+}
+
 function isZ24( ZObject ) {
 	let ZID = ZObject;
 	if ( !isString( ZObject ) ) {
@@ -481,6 +507,7 @@ module.exports = {
 	isError,
 	isGenericType,
 	isRefOrString,
+	isTrue,
 	isZ24,
 	makeBoolean,
 	makeWrappedResultEnvelope,
