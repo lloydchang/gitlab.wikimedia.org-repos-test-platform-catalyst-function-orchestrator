@@ -1,7 +1,7 @@
 # syntax=docker-registry.wikimedia.org/repos/releng/blubber/buildkit:v0.21.1
 
 version: v4
-base: docker-registry.wikimedia.org/nodejs18-slim
+base: docker-registry.wikimedia.org/nodejs20-slim
 lives:
   in: /srv/service
 runs:
@@ -10,7 +10,7 @@ runs:
 variants:
   build:
     copies: [local]
-    apt: { packages: [git, npm, build-essential, python3, pkg-config, wmf-certificates] }
+    apt: { packages: [git, build-essential, python3, pkg-config, wmf-certificates] }
     node: { requirements: [package.json, package-lock.json, function-schemata/package.json, function-schemata/package-lock.json] }
     runs:
       # Allow the application to write to the filesystem so we can generate coverage reports

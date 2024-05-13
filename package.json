@@ -28,7 +28,7 @@
 		"url": "https://phabricator.wikimedia.org/tag/abstract_wikipedia/"
 	},
 	"engines": {
-		"node": ">=18"
+		"node": ">=20"
 	},
 	"homepage": "http://meta.wikimedia.org/wiki/Abstract%20Wikipedia",
 	"dependencies": {
