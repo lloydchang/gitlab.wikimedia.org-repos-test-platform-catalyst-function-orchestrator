@@ -92,7 +92,7 @@ class Implementation {
 	 * ImplementationError is returned.
 	 *
 	 * invariants and doValidate are used locally in this method. Otherwise, they
-	 * can be set and retrieved via their accessors (e.g. .invariants).
+	 * can be set and retrieved via their accessors (e.g. invariants).
 	 *
 	 * @param {Object} Z14 the implementation
 	 * @param {Invariants} invariants
@@ -287,9 +287,11 @@ class Evaluated extends Implementation {
 		const codeObject = firstImplementation.Z14K3;
 		const codingLanguageObject = codeObject.Z16K1;
 		const referenceObj = codingLanguageObject.Z9K1;
-		const explicitObj = codingLanguageObject.Z61K1.Z6K1;
+		const referencedExplicitObj =
+			this.invariants.mappedProgrammingLangObj( codingLanguageObject );
 		const programmingLanguage =
-			validatesAsReference( codingLanguageObject ).isValid() ? referenceObj : explicitObj;
+			validatesAsReference( codingLanguageObject ).isValid() ?
+				referenceObj : referencedExplicitObj;
 		const evaluator = this.invariants.evaluatorFor( programmingLanguage );
 		if ( evaluator === null ) {
 			throw new EvaluatorError( `No evaluator is available for ${ programmingLanguage }` );

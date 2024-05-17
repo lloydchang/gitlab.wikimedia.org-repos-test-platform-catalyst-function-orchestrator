@@ -248,23 +248,27 @@ function mockLocalhost() {
 }
 
 function getTestInvariants(
-	doValidate, remainingTime, wikiUri, evalUri, requestId
+	doValidate, remainingTime, wikiUri, evalUri, requestId, invariantZIDs = []
 ) {
 	const testLogger = new LoggerWrapper( new TestLogger() );
 	const resolver = new ReferenceResolver( wikiUri );
-	const softwareLanguages = [
-		'Z600', 'Z601', 'Z602', 'Z603', 'Z604', 'Z605', 'Z606', 'Z607', 'Z608',
-		'Z610', 'Z611', 'Z612', 'Z613', 'Z614', 'Z615', 'Z620'
-	];
+	if ( !invariantZIDs.length ) { // if !empty, dependency injection of Z61 ids from tests
+		const softwareLanguages = [
+			'Z600', 'Z601', 'Z602', 'Z603', 'Z604', 'Z605', 'Z606', 'Z607', 'Z608',
+			'Z610', 'Z611', 'Z612', 'Z613', 'Z614', 'Z615', 'Z620'
+		];
+		invariantZIDs = [
+			'javascript-es2020', 'javascript-es2019', 'javascript-es2018',
+			'javascript-es2017', 'javascript-es2016', 'javascript-es2015',
+			'javascript', 'python-3-9', 'python-3-8', 'python-3-7', 'python-3',
+			'python'
+		].concat( softwareLanguages );
+	}
+
 	const evaluators = [
 		new Evaluator(
 			{
-				programmingLanguages: [
-					'javascript-es2020', 'javascript-es2019', 'javascript-es2018',
-					'javascript-es2017', 'javascript-es2016', 'javascript-es2015',
-					'javascript', 'python-3-9', 'python-3-8', 'python-3-7', 'python-3',
-					'python'
-				].concat( softwareLanguages ),
+				programmingLanguages: invariantZIDs,
 				evaluatorUri: evalUri,
 				evaluatorWs: null,
 				useReentrance: false

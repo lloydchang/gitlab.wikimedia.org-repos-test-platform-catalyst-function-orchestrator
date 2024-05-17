@@ -3,6 +3,7 @@
 const { dataDir } = require( '../function-schemata/javascript/src/fileUtils.js' );
 const { readJSON } = require( './fileUtils.js' );
 const softwareLanguages = readJSON( dataDir( 'definitions/softwareLanguages.json' ) );
+
 /**
  * Encapsulates objects which will not change over the course of a function execution.
  */
@@ -17,6 +18,7 @@ class Invariants {
 
 		// We rely on the ordering of these evaluators, so we prohibit modifications
 		// of the list.
+		// evaluators get decided based on idx/mapping
 		this.evaluators_ = Object.freeze( evaluators );
 		for ( let i = 0; i < evaluators.length; ++i ) {
 			const evaluator = this.evaluators_[ i ];
@@ -56,6 +58,14 @@ class Invariants {
 			return null;
 		}
 		return this.evaluators_[ evaluatorIndex ];
+	}
+
+	mappedProgrammingLangObj( codingLanguageObject ) {
+		const explicitStringLiteral = codingLanguageObject.Z61K1.Z6K1;
+		if ( explicitStringLiteral !== null ) {
+			// map string literal to its ZID via schemata
+			return softwareLanguages[ explicitStringLiteral ] || null;
+		}
 	}
 
 	getRemainingTime() {

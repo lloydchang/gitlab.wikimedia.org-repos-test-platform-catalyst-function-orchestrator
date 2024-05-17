@@ -41,6 +41,7 @@ function createExpectation( expectedValue, failureString, doCanonicalize = false
  * @param {boolean} doValidate whether to perform static validation
  * @param {boolean} skip whether to skip this test
  * @param {string} requestId request ID to inject for this request
+ * @param {Array} invariantZIDs list of Z ids
  */
 function attemptOrchestrationTestMode(
 	testName,
@@ -53,7 +54,8 @@ function attemptOrchestrationTestMode(
 	implementationSelector,
 	doValidate,
 	skip,
-	requestId
+	requestId,
+	invariantZIDs
 ) {
 
 	( skip ? it.skip : it )(
@@ -70,7 +72,9 @@ function attemptOrchestrationTestMode(
 			let result = {};
 			let thrownError = null;
 
-			const invariants = getTestInvariants( doValidate, 15, WIKI_URI, EVAL_URI, requestId );
+			const invariants = getTestInvariants(
+				doValidate, 15, WIKI_URI, EVAL_URI, requestId, invariantZIDs
+			);
 
 			try {
 				result = await orchestrate( functionCall, invariants, implementationSelector );
@@ -135,7 +139,8 @@ function attemptOrchestrationRegenerationMode(
 	implementationSelector,
 	doValidate,
 	skip,
-	requestId
+	requestId,
+	invariantZIDs
 ) {
 	( skip ? it.skip : it )(
 		'regenerating output for ' + testName,
@@ -143,7 +148,9 @@ function attemptOrchestrationRegenerationMode(
 			if ( setUpStubs !== null ) {
 				setUpStubs();
 			}
-			const invariants = getTestInvariants( doValidate, 15, WIKI_URI, EVAL_URI, requestId );
+			const invariants = getTestInvariants(
+				doValidate, 15, WIKI_URI, EVAL_URI, requestId, invariantZIDs
+			);
 
 			// Run the orchestrator.
 			let result;
@@ -184,12 +191,12 @@ for ( const argument of process.argv ) {
  *
  * If there is an expected result, it can be indicated with expectedResult
  * or expectedResultFile, but not both.  (If both are given, expectedResult
- * will be ignored.)  Similarly for expectedErrorValue and expectedErrorFile.
+ * will be ignored.)  Similarly, for expectedErrorValue and expectedErrorFile.
  *
  * When regenerationMode = true and there is a value for expectedResultFile, the expected
- * result will be written to that file.  Similarly for expectedErrorFile.
+ * result will be written to that file.  Similarly, for expectedErrorFile.
  *
- * @param {string} testName unique name to apppend to the test
+ * @param {string} testName unique name to append to the test
  * @param {Object} functionCall zobject, input to the orchestrator
  * @param {Mixed} expectedResultFile null, or name of file containing successful output
  * @param {Mixed} expectedErrorFile null, or name of file containing Z5
@@ -200,6 +207,7 @@ for ( const argument of process.argv ) {
  * @param {boolean} doValidate whether to perform static validation
  * @param {boolean} skip whether to skip this test
  * @param {string} requestId request ID to inject for this request
+ * @param {Array} invariantZIDs list of Z ids for supported programming languages
  */
 function attemptOrchestration(
 	testName,
@@ -212,7 +220,8 @@ function attemptOrchestration(
 	implementationSelector = null,
 	doValidate = true,
 	skip = false,
-	requestId = null
+	requestId = null,
+	invariantZIDs = []
 ) {
 	if ( requestId === null ) {
 		requestId = uuid.v1();
@@ -220,7 +229,7 @@ function attemptOrchestration(
 	if ( regenerationMode ) {
 		attemptOrchestrationRegenerationMode(
 			testName, functionCall, expectedResultFile, expectedErrorFile,
-			setUpStubs, implementationSelector, doValidate, skip, requestId
+			setUpStubs, implementationSelector, doValidate, skip, requestId, invariantZIDs
 		);
 		return;
 	}
@@ -243,7 +252,8 @@ function attemptOrchestration(
 		implementationSelector,
 		doValidate,
 		skip,
-		requestId
+		requestId,
+		invariantZIDs
 	);
 }
 
