@@ -16,10 +16,8 @@ const {
 	isVoid,
 	isZMap,
 	isZReference,
-	makeEmptyZMap,
 	makeTrue,
 	getZMapValue,
-	setZMapValue,
 	ZObjectKeyFactory
 } = require( '../function-schemata/javascript/src/utils.js' );
 const { EmptyFrame } = require( './frame.js' );
@@ -154,64 +152,6 @@ function isGenericType( Z1 ) {
 	}
 }
 
-/* eslint-disable jsdoc/no-undefined-types */
-/**
- * Same as utils.js:setMetadataValue() in function-schemata, *except* this method allows the
- * envelope (Z22 / Evaluation result) to be either a ZWrapper or a JSON object, and it takes
- * multiple key / value pairs (as a JavaScript Map).
- *
- * Ensures there is an entry in the metadata map of the given envelope for each key/value in
- * newPairs. If the envelope has no metadata map, creates one.  If there is already an entry
- * for a given key/value, overwrites the corresponding value.  Otherwise, creates a new entry.
- * N.B.: May modify the value of Z22K2 and the ZMap's K1 in place.
- *
- * @param {Object|ZWrapper} envelope a Z22/Evaluation result, in normal form
- * @param {Map} newPairs key/value pairs of ZObjects in normal form,
- * with each key an instance of Z6 or Z39
- * @return {Object|ZWrapper} the updated envelope, in normal form
- */
-function setMetadataValues( envelope, newPairs ) {
-	const { ZWrapper } = require( './ZWrapper.js' );
-	let scope = null;
-	let zMap = envelope.Z22K2;
-	if ( envelope instanceof ZWrapper ) {
-		// Get zMap as JSON, and save scope
-		if ( zMap ) {
-			scope = zMap.getScope();
-		} else {
-			// For this case we'll create a new ZMap, using the envelope's scope
-			scope = envelope.getScope();
-		}
-	}
-
-	function maybeMakeZWrapper( someMap ) {
-		if ( scope !== null ) {
-			return ZWrapper.create( someMap, scope );
-		}
-		return someMap;
-	}
-
-	// Do the ZMap creation (if needed) and insertions using JSON objects
-	if ( zMap === undefined || isVoid( zMap ) ) {
-		const keyType = { Z1K1: 'Z9', Z9K1: 'Z6' };
-		const valueType = { Z1K1: 'Z9', Z9K1: 'Z1' };
-		zMap = maybeMakeZWrapper( makeEmptyZMap( keyType, valueType ) );
-	}
-	for ( let [ key, value ] of newPairs ) {
-		key = maybeMakeZWrapper( key );
-		value = maybeMakeZWrapper( value );
-		zMap = setZMapValue( zMap, key, value, maybeMakeZWrapper );
-	}
-
-	if ( envelope instanceof ZWrapper ) {
-		envelope.setName( 'Z22K2', zMap );
-	} else {
-		envelope.Z22K2 = zMap;
-	}
-	return envelope;
-}
-/* eslint-enable jsdoc/no-undefined-types */
-
 /**
  * Determines whether a Z22 / Evaluation result contains an error.
  *
@@ -219,13 +159,22 @@ function setMetadataValues( envelope, newPairs ) {
  * @return {boolean} true if Z22K2 contains an error; false otherwise
  */
 function responseEnvelopeContainsError( envelope ) {
-	// If we've been called with a non-response envelope, it's not a Z22 with an error in it
+	const { ZEnvelopeWrapper, ZWrapper } = require( './ZWrapper.js' );
+	if ( envelope instanceof ZWrapper ) {
+		if ( envelope instanceof ZEnvelopeWrapper ) {
+			return envelope.containsError();
+		}
+		// If we've been called with a non-response envelope,
+		// it's not a Z22 with an error in it
+		return false;
+	}
 	if ( !envelope || !envelope.Z1K1 || !( envelope.Z22K1 && envelope.Z22K2 ) ) {
 		return false;
 	}
 
 	const metadata = envelope.Z22K2;
-	if ( isVoid( metadata ) ) {
+	if ( metadata === undefined || isVoid( metadata ) ) {
+		// envelope wasn't a Z22 or Z22 wasn't a ZMap
 		return false;
 	} else if ( isZMap( metadata ) ) {
 		const errorValue = getZMapValue( metadata, { Z1K1: 'Z6', Z6K1: 'errors' } );
@@ -513,7 +462,6 @@ module.exports = {
 	makeWrappedResultEnvelope,
 	quoteZObject,
 	returnOnFirstError,
-	setMetadataValues,
 	traverseZList,
 	unquoteBrashly,
 	unquoteVeryCarefully

@@ -87,10 +87,6 @@ async function orchestrate( zobject, invariants, implementationSelector = null )
 		currentResponseEnvelope = makeMappedResultEnvelope( null, zerror );
 	}
 
-	if ( currentResponseEnvelope instanceof ZWrapper ) {
-		currentResponseEnvelope = currentResponseEnvelope.asJSON();
-	}
-
 	const cpuUsageStats = cpuUsage( startUsage );
 	const cpuUsageStr = ( ( cpuUsageStats.user + cpuUsageStats.system ) / 1000 ) + ' ms';
 	const memoryUsageStr = Math.round( memoryUsage.rss() / 1024 / 1024 * 100 ) / 100 + ' MiB';
@@ -107,6 +103,10 @@ async function orchestrate( zobject, invariants, implementationSelector = null )
 	currentResponseEnvelope = setMetadataValue( currentResponseEnvelope, { Z1K1: 'Z6', Z6K1: 'orchestrationEndTime' }, { Z1K1: 'Z6', Z6K1: endTimeStr } );
 	currentResponseEnvelope = setMetadataValue( currentResponseEnvelope, { Z1K1: 'Z6', Z6K1: 'orchestrationDuration' }, { Z1K1: 'Z6', Z6K1: durationStr } );
 	currentResponseEnvelope = setMetadataValue( currentResponseEnvelope, { Z1K1: 'Z6', Z6K1: 'orchestrationHostname' }, { Z1K1: 'Z6', Z6K1: hostname } );
+
+	if ( currentResponseEnvelope instanceof ZWrapper ) {
+		currentResponseEnvelope = currentResponseEnvelope.asJSON();
+	}
 
 	return currentResponseEnvelope;
 }

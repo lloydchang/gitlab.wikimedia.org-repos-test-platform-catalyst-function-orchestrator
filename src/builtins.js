@@ -241,6 +241,9 @@ function BUILTIN_CONS_( ZObject, list ) {
 function BUILTIN_HEAD_( list ) {
 	if ( isEmptyZList( list ) ) {
 		const argument = wrapInKeyReference( 'Z811K1' );
+		if ( list instanceof ZWrapper ) {
+			list = list.asJSON();
+		}
 		const quote = wrapInQuote( list );
 		return makeMappedResultEnvelope(
 			null,
@@ -254,6 +257,9 @@ function BUILTIN_HEAD_( list ) {
 function BUILTIN_TAIL_( list ) {
 	if ( isEmptyZList( list ) ) {
 		const argument = wrapInKeyReference( 'Z812K1' );
+		if ( list instanceof ZWrapper ) {
+			list = list.asJSON();
+		}
 		const quote = wrapInQuote( list );
 		return makeMappedResultEnvelope(
 			null,

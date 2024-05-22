@@ -2,7 +2,7 @@
 
 const builtins = require( './builtins.js' );
 const { makeWrappedResultEnvelope, responseEnvelopeContainsError, traverseZList } = require( './utils.js' );
-const { ZWrapper } = require( './ZWrapper.js' );
+const { ZEnvelopeWrapper, ZWrapper } = require( './ZWrapper.js' );
 const { convertItemArrayToZList } = require( '../function-schemata/javascript/src/utils.js' );
 const { Invariants } = require( './Invariants.js' );
 const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error.js' );
@@ -71,7 +71,17 @@ class Implementation {
 	async execute( zobject, argumentList ) {
 		const executionResult = await this.executeInternal( zobject, argumentList );
 		try {
-			return ZWrapper.create( executionResult, this.scope_ );
+			if ( !( executionResult instanceof ZEnvelopeWrapper ) ) {
+				// TODO (T365194): This extra call to ZWrapper.create is just
+				// to "verify" (-ish) that the Z22K2/Metadata is in normal form
+				// and doesn't contain anything weird. If it does contain
+				// something weird, ZWrapper.create() throws an error here.
+				// We should either strengthen the evaluator's post-conditions
+				// to obviate this or do a proper validation check here.
+				ZWrapper.create( executionResult.Z22K2 );
+			}
+			const result = ZWrapper.create( executionResult, this.scope_ );
+			return result;
 		} catch ( err ) {
 			return makeWrappedResultEnvelope(
 				null,

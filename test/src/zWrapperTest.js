@@ -144,7 +144,14 @@ describe( 'ZWrapper test', function () {
 			recursiveNullZWrapper.debugObject()
 		);
 
-		const emptyEnvelopeObject = { Z1K1: 'Z22', Z22K1: nullZReference, Z22K2: nullZReference };
+		const emptyEnvelopeObject = {
+			Z1K1: {
+				Z1K1: 'Z9',
+				Z9K1: 'Z22'
+			},
+			Z22K1: nullZReference,
+			Z22K2: nullZReference
+		};
 
 		const baseZWrapper = ZWrapper.create( emptyEnvelopeObject, new BaseFrame( nullZWrapper ) );
 		assert.deepEqual(

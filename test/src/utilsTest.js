@@ -16,13 +16,11 @@ const {
 	responseEnvelopeContainsError,
 	responseEnvelopeContainsValue,
 	returnOnFirstError,
-	setMetadataValues,
 	traverseZList
 } = require( '../../src/utils.js' );
 const { ZWrapper } = require( '../../src/ZWrapper.js' );
 const { EmptyFrame } = require( '../../src/frame.js' );
 const {
-	convertZListToItemArray,
 	makeMappedResultEnvelope,
 	makeEmptyZResponseEnvelopeMap,
 	setZMapValue
@@ -263,33 +261,6 @@ describe( 'utils test', function () {
 
 	it( 'isGenericType with not that', () => {
 		assert.deepEqual( isGenericType( objectOfSomeType ), false );
-	} );
-
-	// setMetadataValues
-
-	it( 'setMetadataValues', () => {
-		const envelope = ZWrapper.create( badZ22, new EmptyFrame() );
-		const newValues = new Map(
-			[
-				[ createdString, objectOfSomeType ]
-			]
-		);
-		const expectedMapItems = [ badZ22.Z22K2.K1.K1 ];
-		assert.deepEqual( convertZListToItemArray( envelope.Z22K2.K1.asJSON() ), expectedMapItems );
-		setMetadataValues( envelope, newValues );
-		expectedMapItems.push( {
-			Z1K1: {
-				Z1K1: { Z1K1: 'Z9', Z9K1: 'Z7' },
-				Z7K1: { Z1K1: 'Z9', Z9K1: 'Z882' },
-				Z882K1: { Z1K1: 'Z9', Z9K1: 'Z6' },
-				Z882K2: { Z1K1: 'Z9', Z9K1: 'Z1' }
-			},
-			K1: createdString,
-			K2: objectOfSomeType
-		} );
-		// FIXME: This is not technically correct as a ZMap's items should be
-		// order-agnostic. Find a way to assert unordered list equality.
-		assert.deepEqual( convertZListToItemArray( envelope.Z22K2.K1.asJSON() ), expectedMapItems );
 	} );
 
 	// responseEnvelopeContainsError

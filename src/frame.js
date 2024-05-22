@@ -9,6 +9,12 @@ class BaseFrame {
 	constructor( lastFrame = null ) {
 		this.lastFrame_ = lastFrame;
 		this.names_ = new Map();
+		this.metadata_ = new Map();
+		Object.defineProperty( this, 'metadata', {
+			get: function () {
+				return this.metadata_;
+			}
+		} );
 	}
 
 	isEmpty() {

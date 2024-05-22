@@ -1,16 +1,28 @@
 'use strict';
 
-const { responseEnvelopeContainsError, createSchema, isGenericType, makeWrappedResultEnvelope } = require( './utils.js' );
+const {
+	createSchema,
+	isGenericType,
+	makeWrappedResultEnvelope,
+	responseEnvelopeContainsError
+} = require( './utils.js' );
+const { BaseFrame } = require( './frame.js' );
 const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error.js' );
 const {
+	convertArrayToKnownTypedList,
+	convertZListToItemArray,
 	isString,
 	isUserDefined,
+	isVoid,
 	isZArgumentReference,
+	isZEnvelope,
 	isZFunctionCall,
 	isZReference,
 	isZType,
+	makeVoid,
 	wrapInZ9,
-	wrapInKeyReference
+	wrapInKeyReference,
+	ZWrapperBase
 } = require( '../function-schemata/javascript/src/utils.js' );
 const canonicalize = require( '../function-schemata/javascript/src/canonicalize.js' );
 const util = require( 'util' );
@@ -30,12 +42,13 @@ const MutationType = Object.freeze( {
  * The wrapper keeps track of the scope under which the object should be evaluated, and caches
  * the results of resolving subobjects for future use.
  */
-class ZWrapper {
+class ZWrapper extends ZWrapperBase {
 
 	/**
 	 * Private. Use {@link ZWrapper#create} instead.
 	 */
 	constructor() {
+		super();
 		// Each value in original_ (and eventually in resolved_) points to another ZWrapper
 		// representing the corresponding subobject with its own scope. Initially they all point
 		// to the same scope, but they diverge as subobjects get resolved.
@@ -46,40 +59,28 @@ class ZWrapper {
 		this.scope_ = null;
 	}
 
-	/**
-	 * Creates an equivalent ZWrapper representation for the given ZObject and its subobjects.
-	 * The resulting ZWrapper has the same fields as the ZObject, each of which is itself a
-	 * ZWrapper, and so on.
-	 *
-	 * @param {string|Object|ZWrapper} zobjectJSON The JSON representation of the ZObject)
-	 * @param {ZWrapper} scope The ZObject with whose scope this wrapped object exists
-	 * @return {ZWrapper|string}
-	 */
-	static create( zobjectJSON, scope ) {
-		if ( scope === null ) {
-			throw new Error( 'Missing scope argument' );
+	populateKeys_( zobjectJSON, scope ) {
+		let keys;
+		try {
+			keys = Object.keys( zobjectJSON );
+		} catch ( error ) {
+			keys = [];
 		}
-		if ( isString( zobjectJSON ) || zobjectJSON instanceof ZWrapper ) {
-			return zobjectJSON;
-		}
-		const result = new ZWrapper();
-		result.scope_ = scope;
-		const keys = Object.keys( zobjectJSON );
 		if ( keys.length === 0 ) {
 			// This implies the original object was not an Object, get me? An integer,
 			// a Boolean, a list. Something just awful.
 			throw new Error( 'Non-Object input: ' + JSON.stringify( zobjectJSON ) );
 		}
-		for ( const key of Object.keys( zobjectJSON ) ) {
+		for ( const key of keys ) {
 			let value = zobjectJSON[ key ];
 			// Do not create ZWrappers for Z99/Quotes.
 			// TODO (T341522): Validate zobjectJSON against the Z99 validator.
 			if ( key !== 'Z99K1' ) {
-				value = ZWrapper.create( zobjectJSON[ key ], scope );
+				value = ZWrapper.createInternal_( value, scope );
 			}
-			result.original_.set( key, value );
-			result.keys_.add( key );
-			Object.defineProperty( result, key, {
+			this.original_.set( key, value );
+			this.keys_.add( key );
+			Object.defineProperty( this, key, {
 				get: function () {
 					return this.getNameEphemeral( key );
 				},
@@ -88,6 +89,37 @@ class ZWrapper {
 				}
 			} );
 		}
+	}
+
+	static createInternal_( zobjectJSON, scope ) {
+		if ( isString( zobjectJSON ) || zobjectJSON instanceof ZWrapper ) {
+			return zobjectJSON;
+		}
+		let result;
+		if ( isZEnvelope( zobjectJSON ) ) {
+			result = new ZEnvelopeWrapper(); // eslint-disable-line no-use-before-define
+		} else {
+			result = new ZWrapper();
+		}
+		result.populateKeys_( zobjectJSON, scope );
+		result.setScope( scope );
+		return result;
+	}
+
+	/**
+	 * Creates an equivalent ZWrapper representation for the given ZObject and its subobjects.
+	 * The resulting ZWrapper has the same fields as the ZObject, each of which is itself a
+	 * ZWrapper, and so on.
+	 *
+	 * @param {string|Object|ZWrapper} zobjectJSON The JSON representation of the ZObject)
+	 * @param {BaseFrame} scope The ZObject with whose scope this wrapped object exists
+	 * @return {ZWrapper|string}
+	 */
+	static create( zobjectJSON, scope ) {
+		if ( scope === null ) {
+			throw new Error( 'Missing scope argument' );
+		}
+		const result = ZWrapper.createInternal_( zobjectJSON, scope );
 		return result;
 	}
 
@@ -253,7 +285,7 @@ class ZWrapper {
 					const subError = ErrorFormatter.createZErrorInstance(
 						error.unknown_error,
 						{ errorInformation: 'Generic type function did not return a Z4' } );
-					// TODO (T2966681): Return typeStatus.getZ5() as part of this result.
+					// TODO (T296681): Return typeStatus.getZ5() as part of this result.
 					return makeWrappedResultEnvelope(
 						null,
 						makeErrorInNormalForm(
@@ -615,4 +647,177 @@ class ZWrapper {
 
 }
 
-module.exports = { MutationType, ZWrapper };
+function makeMapType( keyType, valType ) {
+	return {
+		Z1K1: makeRef( 'Z7' ),
+		Z7K1: makeRef( 'Z883' ),
+		Z883K1: keyType,
+		Z883K2: valType
+	};
+}
+
+function makePairType( keyType, valType ) {
+	return {
+		Z1K1: makeRef( 'Z7' ),
+		Z7K1: makeRef( 'Z882' ),
+		Z882K1: keyType,
+		Z882K2: valType
+	};
+}
+
+function makePair( key, value ) {
+	const keyType = makeRef( 'Z6' );
+	const valType = makeRef( 'Z1' );
+	const pairType = makePairType( keyType, valType );
+	return {
+		Z1K1: pairType,
+		K1: key,
+		K2: value
+	};
+}
+
+function makeString( key ) {
+	return { Z1K1: 'Z6', Z6K1: key };
+}
+
+function makeRef( key ) {
+	return { Z1K1: 'Z9', Z9K1: key };
+}
+
+function metadataFromMapEntries( originalEntries ) {
+	const mapEntries = [];
+	let wasEmpty = true;
+	for ( const entry of originalEntries ) {
+		wasEmpty = false;
+		const key = entry[ 0 ];
+		let value = entry[ 1 ];
+		if ( value instanceof ZWrapperBase ) {
+			value = value.asJSON();
+		}
+		// Here, we assume that all metadata keys are strings, so we just
+		// turn them into Z6s. This assumption may be unjustified in future.
+		mapEntries.push( makePair( makeString( key ), value ) );
+	}
+	if ( wasEmpty ) {
+		return {
+			Z1K1: 'Z9',
+			Z9K1: 'Z24'
+		};
+	}
+	const keyType = makeRef( 'Z6' );
+	const valType = makeRef( 'Z1' );
+	const pairType = makePairType( keyType, valType );
+	const mapList = convertArrayToKnownTypedList( mapEntries, pairType );
+	return {
+		Z1K1: makeMapType( keyType, valType ),
+		K1: mapList
+	};
+}
+
+class ZEnvelopeWrapper extends ZWrapper {
+
+	constructor() {
+		super();
+		// TODO (T337589): this.metadata_ is necessary because sometimes the
+		// ZWrapper is inialized without a scope. Once that bug has been fixed,
+		// we can assume that the scope can contain all of the metadata.
+		this.metadata_ = null;
+		const instance = this;
+		Object.defineProperty( this, 'metadata', {
+			get: function () {
+				if ( instance.getScope() === null ) {
+					if ( instance.metadata_ === null ) {
+						instance.metadata_ = new Map();
+					}
+					return instance.metadata_;
+				}
+				return instance.getScope().metadata;
+			}
+		} );
+	}
+
+	* metadataEntries() {
+		if ( this.metadata_ !== null ) {
+			for ( const entry of this.metadata_.entries() ) {
+				yield entry;
+			}
+		}
+		const scope = this.getScope();
+		if ( scope !== null ) {
+			for ( const entry of scope.metadata.entries() ) {
+				yield entry;
+			}
+		}
+	}
+
+	populateKeys_( zobjectJSON, scope ) {
+		const intermediateObject = {
+			Z1K1: zobjectJSON.Z1K1,
+			Z22K1: zobjectJSON.Z22K1
+		};
+		super.populateKeys_( intermediateObject, scope );
+		const envelopeMetadata = zobjectJSON.Z22K2;
+		if ( envelopeMetadata === undefined || isVoid( envelopeMetadata ) ) {
+			return;
+		}
+		const scopeMetadata = this.metadata;
+		const entries = convertZListToItemArray( envelopeMetadata.K1 );
+		for ( const entry of entries ) {
+			const key = entry.K1.Z6K1;
+			const value = entry.K2;
+			scopeMetadata.set( key, value );
+		}
+	}
+
+	asJSON() {
+		const result = super.asJSON();
+		result.Z22K2 = metadataFromMapEntries( this.metadataEntries() );
+		return result;
+	}
+
+	asJSONEphemeral() {
+		const result = super.asJSONEphemeral();
+		result.Z22K2 = metadataFromMapEntries( this.metadataEntries() );
+		return result;
+	}
+
+	setMetadata( key, value ) {
+		const metadata = this.metadata;
+		// Here, we assume that all metadata keys are strings, so we just
+		// turn them into Z6s. This assumption may be unjustified in future.
+		metadata.set( key, value );
+	}
+
+	getErrorInternal_() {
+		const thisMetadata = this.metadata_;
+		if ( thisMetadata !== null ) {
+			const result = thisMetadata.get( 'errors' );
+			if ( result !== undefined ) {
+				return result;
+			}
+		}
+		const thisScope = this.getScope();
+		if ( thisScope !== null ) {
+			const result = thisScope.metadata.get( 'errors' );
+			if ( result !== undefined ) {
+				return result;
+			}
+		}
+		return undefined;
+	}
+
+	containsError() {
+		return this.getErrorInternal_() !== undefined;
+	}
+
+	getError() {
+		const theError = this.getErrorInternal_();
+		if ( theError === undefined ) {
+			return makeVoid();
+		}
+		return theError;
+	}
+
+}
+
+module.exports = { MutationType, ZEnvelopeWrapper, ZWrapper };
