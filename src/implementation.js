@@ -78,7 +78,7 @@ class Implementation {
 				// something weird, ZWrapper.create() throws an error here.
 				// We should either strengthen the evaluator's post-conditions
 				// to obviate this or do a proper validation check here.
-				ZWrapper.create( executionResult.Z22K2 );
+				ZWrapper.create( executionResult.Z22K2, this.scope_ );
 			}
 			const result = ZWrapper.create( executionResult, this.scope_ );
 			return result;

@@ -13,12 +13,31 @@ describe( 'ZWrapper test', function () {
 		assert.deepEqual( stringIsNotAZWrapper, 'Hello I am a test string' );
 	} );
 
-	it( 'ZWrapper class construction', () => {
+	it( 'ZWrapper class construction with scope', () => {
 		const aReference = { Z1K1: 'Z9', Z9K1: 'Z9' };
 		const aReferenceZWrapper = ZWrapper.create( aReference, new EmptyFrame() );
 		assert.deepEqual( aReference, aReferenceZWrapper.asJSON() );
 		assert.deepEqual( new Set( [ 'Z1K1', 'Z9K1' ] ), new Set( aReferenceZWrapper.keys() ) );
 		assert.deepEqual( 'Z9', aReferenceZWrapper.Z1K1 );
+		assert.deepEqual( aReferenceZWrapper.scope_ instanceof EmptyFrame, true );
+	} );
+
+	it( 'ZWrapper class construction without a scope has a parentPointer', () => {
+		const aReference = { Z1K1: 'Z9', Z9K1: 'Z9' };
+		const parentPointer = 'Domingo Montoya';
+		const aReferenceZWrapper = ZWrapper.create( aReference, null, parentPointer );
+		assert.deepEqual( aReference, aReferenceZWrapper.asJSON() );
+		assert.deepEqual( new Set( [ 'Z1K1', 'Z9K1' ] ), new Set( aReferenceZWrapper.keys() ) );
+		assert.deepEqual( 'Z9', aReferenceZWrapper.Z1K1 );
+		assert.deepEqual( aReferenceZWrapper.scope_ instanceof EmptyFrame, false );
+		assert.deepEqual( 'Domingo Montoya', aReferenceZWrapper.parent_ );
+	} );
+
+	it( 'ZWrapper class construction raises exception without scope and parentPointer', () => {
+		const aReference = { Z1K1: 'Z9', Z9K1: 'Z9' };
+		assert.throws( () => {
+			ZWrapper.create( aReference, null, undefined );
+		} );
 	} );
 
 	it( 'ZWrapper class construction with degenerate input', () => {

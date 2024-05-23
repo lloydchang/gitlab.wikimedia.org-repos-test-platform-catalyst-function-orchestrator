@@ -57,6 +57,59 @@ class ZWrapper extends ZWrapperBase {
 		this.resolvedEphemeral_ = new Map();
 		this.keys_ = new Set();
 		this.scope_ = null;
+		this.parent_ = null;
+	}
+
+	/**
+	 * Creates an equivalent ZWrapper representation for the given ZObject and its subobjects.
+	 * The resulting ZWrapper has the same fields as the ZObject, each of which is itself a
+	 * ZWrapper, and so on.
+	 *
+	 * @param {string|Object|ZWrapper} zobjectJSON The JSON representation of the ZObject)
+	 * @param {BaseFrame} scope The ZObject with whose scope this wrapped object exists
+	 * @param {Object} parentPointer pointer pointing to current ZWrapper to parent scope
+	 * @return {ZWrapper|string} new creation of ZWrapper
+	 */
+	static create( zobjectJSON, scope = null, parentPointer = null ) {
+		if ( !scope && !parentPointer ) {
+			throw new Error( 'Missing scope argument' );
+		}
+
+		return ZWrapper.createInternal_( zobjectJSON, scope, parentPointer );
+	}
+
+	static createInternal_( zobjectJSON, scope, parentPointer ) {
+		if ( isString( zobjectJSON ) || zobjectJSON instanceof ZWrapper ) {
+			return zobjectJSON;
+		}
+		let result;
+		if ( isZEnvelope( zobjectJSON ) ) {
+			result = new ZEnvelopeWrapper(); // eslint-disable-line no-use-before-define
+		} else {
+			result = new ZWrapper();
+		}
+		result.parent_ = parentPointer; // will use parent in case scope does not exist
+		result.setScope( scope );
+		result.populateKeys_( zobjectJSON, scope );
+		return result;
+	}
+
+	/**
+	 * Get the scope ZWrapper set for this ZObject, if any.
+	 *
+	 * @return {ZWrapper|null}
+	 */
+	getScope() {
+		return this.scope_ || this.parent_.getScope();
+	}
+
+	/**
+	 * Set the scope ZWrapper for this ZObject.
+	 *
+	 * @param {ZWrapper} scope
+	 */
+	setScope( scope ) {
+		this.scope_ = scope;
 	}
 
 	populateKeys_( zobjectJSON, scope ) {
@@ -66,6 +119,7 @@ class ZWrapper extends ZWrapperBase {
 		} catch ( error ) {
 			keys = [];
 		}
+
 		if ( keys.length === 0 ) {
 			// This implies the original object was not an Object, get me? An integer,
 			// a Boolean, a list. Something just awful.
@@ -76,7 +130,7 @@ class ZWrapper extends ZWrapperBase {
 			// Do not create ZWrappers for Z99/Quotes.
 			// TODO (T341522): Validate zobjectJSON against the Z99 validator.
 			if ( key !== 'Z99K1' ) {
-				value = ZWrapper.createInternal_( value, scope );
+				value = ZWrapper.createInternal_( value, scope, this );
 			}
 			this.original_.set( key, value );
 			this.keys_.add( key );
@@ -89,38 +143,6 @@ class ZWrapper extends ZWrapperBase {
 				}
 			} );
 		}
-	}
-
-	static createInternal_( zobjectJSON, scope ) {
-		if ( isString( zobjectJSON ) || zobjectJSON instanceof ZWrapper ) {
-			return zobjectJSON;
-		}
-		let result;
-		if ( isZEnvelope( zobjectJSON ) ) {
-			result = new ZEnvelopeWrapper(); // eslint-disable-line no-use-before-define
-		} else {
-			result = new ZWrapper();
-		}
-		result.populateKeys_( zobjectJSON, scope );
-		result.setScope( scope );
-		return result;
-	}
-
-	/**
-	 * Creates an equivalent ZWrapper representation for the given ZObject and its subobjects.
-	 * The resulting ZWrapper has the same fields as the ZObject, each of which is itself a
-	 * ZWrapper, and so on.
-	 *
-	 * @param {string|Object|ZWrapper} zobjectJSON The JSON representation of the ZObject)
-	 * @param {BaseFrame} scope The ZObject with whose scope this wrapped object exists
-	 * @return {ZWrapper|string}
-	 */
-	static create( zobjectJSON, scope ) {
-		if ( scope === null ) {
-			throw new Error( 'Missing scope argument' );
-		}
-		const result = ZWrapper.createInternal_( zobjectJSON, scope );
-		return result;
 	}
 
 	/**
@@ -495,7 +517,7 @@ class ZWrapper extends ZWrapperBase {
 	 * This differs from resolveKey() in that the resolved values will not be
 	 * represented when asJSON() is called. resolveEphemeral is useful for cases
 	 * where it's helpful to cache results, but those results will not be needed
-	 * outside of the orchestrator.
+	 * outside the orchestrator.
 	 *
 	 * The returned object does not have any evaluation rule that applies to it (i.e. it is not a
 	 * reference, argument reference, function call, etc.) but the same is not true for its
@@ -626,25 +648,6 @@ class ZWrapper extends ZWrapperBase {
 		return this.keys_.values();
 	}
 	/* eslint-enable jsdoc/no-undefined-types */
-
-	/**
-	 * Get the scope ZWrapper set for this ZObject, if any.
-	 *
-	 * @return {ZWrapper|null}
-	 */
-	getScope() {
-		return this.scope_;
-	}
-
-	/**
-	 * Set the scope ZWrapper for this ZObject.
-	 *
-	 * @param {ZWrapper} scope
-	 */
-	setScope( scope ) {
-		this.scope_ = scope;
-	}
-
 }
 
 function makeMapType( keyType, valType ) {
@@ -695,7 +698,7 @@ function metadataFromMapEntries( originalEntries ) {
 			value = value.asJSON();
 		}
 		// Here, we assume that all metadata keys are strings, so we just
-		// turn them into Z6s. This assumption may be unjustified in future.
+		// turn them into Z6s. This assumption may be unjustified in the future.
 		mapEntries.push( makePair( makeString( key ), value ) );
 	}
 	if ( wasEmpty ) {
@@ -784,7 +787,7 @@ class ZEnvelopeWrapper extends ZWrapper {
 	setMetadata( key, value ) {
 		const metadata = this.metadata;
 		// Here, we assume that all metadata keys are strings, so we just
-		// turn them into Z6s. This assumption may be unjustified in future.
+		// turn them into Z6s. This assumption may be unjustified in the future.
 		metadata.set( key, value );
 	}
 
