@@ -13,16 +13,31 @@ function rateLimitErrorFor( limit ) {
 			[ wrapInZ6( limit.toString() ) ] ) );
 }
 
+const DEFAULT_TTL_ = 15 * 60;
+
+function getTTLForEnvironment( environment ) {
+	const ttlString = environment.FUNCTION_ORCHESTRATOR_RATE_LIMIT_TTL_SECONDS;
+	let ttl = Number.parseInt( ttlString );
+	if ( Number.isNaN( ttl ) ) {
+		ttl = DEFAULT_TTL_;
+	}
+	return ttl;
+}
+
 /**
  * Implements a simple cache to count how many operations are currently attached to
  * a single request ID.
  */
 class RateLimitCache {
 
-	constructor( limit = 100 ) {
+	constructor( limit = 100, environment = null ) {
+		if ( !environment ) {
+			environment = process.env;
+		}
+		const ttl = getTTLForEnvironment( environment );
 		this.limit_ = limit;
 		// TODO (T340561): Parameterize the TTL; ensure it's much longer than the request timeout.
-		this.idCounter_ = new NodeCache( { stdTTL: 15 * 60 } );
+		this.idCounter_ = new NodeCache( { stdTTL: ttl } );
 	}
 
 	/**
@@ -85,4 +100,4 @@ class RateLimitCache {
 
 const rateLimits = new RateLimitCache();
 
-module.exports = { rateLimits };
+module.exports = { rateLimits, RateLimitCache };

@@ -1,6 +1,7 @@
 'use strict';
 
 const { dataDir } = require( '../function-schemata/javascript/src/fileUtils.js' );
+const { rateLimits } = require( './rateLimits.js' );
 const { readJSON } = require( './fileUtils.js' );
 const softwareLanguages = readJSON( dataDir( 'definitions/softwareLanguages.json' ) );
 
@@ -8,7 +9,9 @@ const softwareLanguages = readJSON( dataDir( 'definitions/softwareLanguages.json
  * Encapsulates objects which will not change over the course of a function execution.
  */
 class Invariants {
-	constructor( resolver, evaluators, orchestratorConfig, getRemainingTime, requestId, logger ) {
+	constructor(
+		resolver, evaluators, orchestratorConfig, getRemainingTime,
+		requestId, logger, rateLimiter = null ) {
 		this.resolver_ = resolver;
 		this.languageToEvaluatorIndex_ = new Map();
 		this.orchestratorConfig_ = Object.freeze( orchestratorConfig );
@@ -20,6 +23,10 @@ class Invariants {
 		// of the list.
 		// evaluators get decided based on idx/mapping
 		this.evaluators_ = Object.freeze( evaluators );
+		if ( rateLimiter === null ) {
+			rateLimiter = rateLimits;
+		}
+		this.rateLimiter_ = rateLimiter;
 		for ( let i = 0; i < evaluators.length; ++i ) {
 			const evaluator = this.evaluators_[ i ];
 			for ( const programmingLanguage of evaluator.programmingLanguages ) {
@@ -48,6 +55,11 @@ class Invariants {
 		Object.defineProperty( this, 'logger', {
 			get: function () {
 				return this.logger_;
+			}
+		} );
+		Object.defineProperty( this, 'rateLimiter', {
+			get: function () {
+				return this.rateLimiter_;
 			}
 		} );
 	}

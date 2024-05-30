@@ -58,11 +58,13 @@ describe( 'Implementation test', function () {
 
 		const doValidate = false;
 		const invariants = getTestInvariants(
-			doValidate,
-			/* remainingTime= */ 100,
-			WIKI_URI,
-			EVAL_URI,
-			/* requestId= */ 'not-your-business'
+			{
+				doValidate,
+				remainingTime: 100,
+				wikiUri: WIKI_URI,
+				evalUri: EVAL_URI,
+				requestId: 'not-your-business'
+			}
 		);
 
 		const evaluatedImplementation = await Implementation.create( Z14, invariants, doValidate );

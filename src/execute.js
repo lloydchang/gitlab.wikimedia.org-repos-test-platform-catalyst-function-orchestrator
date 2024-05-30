@@ -32,7 +32,6 @@ const {
 } = require( '../function-schemata/javascript/src/utils.js' );
 const { validatesAsArgumentReference, validatesAsFunctionCall, validatesAsReference, validatesAsString, validatesAsType } = require( '../function-schemata/javascript/src/schema.js' );
 const { compareTypes } = require( '../function-schemata/javascript/src/compareTypes.js' );
-const { rateLimits } = require( './rateLimits.js' );
 const ErrorFormatter = require( '../function-schemata/javascript/src/errorFormatter.js' );
 
 let execute = null;
@@ -943,7 +942,7 @@ execute = async function (
 	implementationSelector = null, resolveInternals = true, topLevel = false,
 	doEagerlyEvaluate = true ) {
 	if ( invariants !== null ) {
-		const rateLimitError = rateLimits.increment( invariants.requestId );
+		const rateLimitError = invariants.rateLimiter.increment( invariants.requestId );
 		if ( rateLimitError !== null ) {
 			return rateLimitError;
 		}
@@ -956,7 +955,7 @@ execute = async function (
 		result = await validateReturnType( result, zobject, invariants );
 	}
 	if ( invariants !== null ) {
-		const rateLimitError = rateLimits.decrement( invariants.requestId );
+		const rateLimitError = invariants.rateLimiter.decrement( invariants.requestId );
 		if ( rateLimitError !== null ) {
 			return rateLimitError;
 		}

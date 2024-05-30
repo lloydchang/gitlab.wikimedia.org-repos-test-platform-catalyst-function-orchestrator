@@ -17,7 +17,6 @@ const {
 	responseEnvelopeContainsError
 } = require( '../src/utils.js' );
 const { ZWrapper } = require( '../src/ZWrapper.js' );
-const { rateLimits } = require( '../src/rateLimits.js' );
 
 const wikiUri = process.env.WIKI_API_URL || null;
 const wikifunctionsVirtualHost = process.env.WIKI_VIRTUAL_HOST || null;
@@ -28,8 +27,8 @@ const defaultTimeout = 20000;
  */
 const router = sUtil.router();
 
-async function propagateResult( requestId, res, result, logger ) {
-	rateLimits.evict( requestId );
+async function propagateResult( requestId, res, result, invariants ) {
+	invariants.rateLimits.evict( requestId );
 
 	if ( res.writableEnded ) {
 		return;
@@ -44,18 +43,18 @@ async function propagateResult( requestId, res, result, logger ) {
 	// an error if it is a ZWrapper.
 	if ( result instanceof ZWrapper ) {
 		logData.response = result;
-		logger.error( 'propagateResult has erroneously received a ZWrapper', logData );
+		invariants.logger.error( 'propagateResult has erroneously received a ZWrapper', logData );
 		result = result.asJSON();
 	}
 	// (T343176) Make sure to not log the object; it'll explode in logstash
 	logData.response = JSON.stringify( result );
-	logger.trace( 'Outgoing response', logData );
+	invariants.logger.trace( 'Outgoing response', logData );
 
 	const canonicalized = canonicalize( result );
 
 	if ( responseEnvelopeContainsError( canonicalized ) ) {
 		// If canonicalization fails, return normalized form instead.
-		logger.info( 'Could not canonicalize; returning the error from function-schemata.', logData );
+		invariants.logger.info( 'Could not canonicalize; returning the error from function-schemata.', logData );
 		result = canonicalized;
 	} else {
 		result = canonicalized.Z22K1;
@@ -91,27 +90,26 @@ router.post( '/', async function ( req, res ) {
 		return timer._idleStart + timer._idleTimeout - Date.now();
 	}
 
+	// Capture all stray config.
+	const orchestratorConfig = {
+		doValidate: req.body.doValidate === undefined ? true : req.body.doValidate
+	};
+	const useReentrance = req.body.useReentrance || false;
+	const evaluatorConfigs = getEvaluatorConfigsForEnvironment( process.env, useReentrance );
+
+	// Initialize invariants.
+	const resolver = new ReferenceResolver( wikiUri, wikifunctionsVirtualHost );
+	const evaluators = evaluatorConfigs.map(
+		( evaluatorConfig ) => new Evaluator( evaluatorConfig, logger ) );
+	const invariants = new Invariants(
+		resolver, evaluators, orchestratorConfig, getRemainingTime,
+		requestId, logger );
+
 	try {
-		const ZObject = req.body.zobject;
-		const useReentrance = req.body.useReentrance || false;
-		const evaluatorConfigs = getEvaluatorConfigsForEnvironment( process.env, useReentrance );
-
-		// Capture all stray config.
-		const orchestratorConfig = {
-			doValidate: req.body.doValidate === undefined ? true : req.body.doValidate
-		};
-
-		// Initialize invariants.
-		const resolver = new ReferenceResolver( wikiUri, wikifunctionsVirtualHost );
-		const evaluators = evaluatorConfigs.map(
-			( evaluatorConfig ) => new Evaluator( evaluatorConfig, logger ) );
-		const invariants = new Invariants(
-			resolver, evaluators, orchestratorConfig, getRemainingTime,
-			requestId, logger );
 		// Orchestrate!
-		const response = await orchestrate( ZObject, invariants );
+		const response = await orchestrate( req.body.zobject, invariants );
 		clearTimeout( timer );
-		await propagateResult( requestId, res, response, logger );
+		await propagateResult( requestId, res, response, invariants );
 	} catch ( error ) {
 		logger.trace( error, { 'x-request-id': requestId } );
 		await propagateResult(
@@ -135,7 +133,7 @@ router.post( '/', async function ( req, res ) {
 					}
 				}
 			).asJSON(),
-			logger
+			invariants
 		);
 	}
 } );

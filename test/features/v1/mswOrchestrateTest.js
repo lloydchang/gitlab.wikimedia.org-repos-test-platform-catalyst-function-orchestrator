@@ -2214,11 +2214,14 @@ describe( 'orchestrate', function () {
 		// This will be the first element of the typed pair.
 		const expectedOutput = { Z1K1: 'Z6', Z6K1: 'arbitrary ZObject' };
 		const invariants = getTestInvariants(
-			/* doValidate= */ true,
-			/* remainingTime= */ 15,
-			/* wikiUri= */ WIKI_URI,
-			/* evaluatorUri= */ EVAL_URI,
-			/* requestId= */ 'Z823-test' );
+			{
+				doValidate: true,
+				remainingTime: 15,
+				wikiUri: WIKI_URI,
+				evaluatorUri: EVAL_URI,
+				requestId: 'Z823-test'
+			}
+		);
 		const envelope = await orchestrate( input, invariants );
 		const Z9 = function ( ZID ) {
 			return {

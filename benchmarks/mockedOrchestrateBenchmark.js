@@ -22,7 +22,7 @@
 const Benchmark = require( 'benchmark' );
 const uuid = require( 'uuid' );
 const assert = require( '../test/utils/assert.js' );
-const { getServerWithMocks, getTestInvariants, EVAL_URI, WIKI_URI, invariantZIDs } = require( '../test/utils/mockUtils.js' );
+const { getServerWithMocks, getTestInvariants, EVAL_URI, WIKI_URI } = require( '../test/utils/mockUtils.js' );
 const { testInputsDir, testOutputsDir } = require( '../test/utils/testFileUtils.js' );
 const { orchestrate } = require( '../src/orchestrate.js' );
 const { readJSON } = require( '../src/fileUtils.js' );
@@ -38,7 +38,13 @@ const defaultOptions = {
 
 async function runOrchestration( theInput, doValidate ) {
 	const invariants = getTestInvariants(
-		doValidate, 15, WIKI_URI, EVAL_URI, uuid.v1(), invariantZIDs
+		{
+			doValidate: doValidate,
+			remainingTime: 15,
+			wikiUri: WIKI_URI,
+			evalUri: EVAL_URI,
+			requestId: uuid.v1()
+		}
 	);
 	return await orchestrate( theInput, invariants );
 }

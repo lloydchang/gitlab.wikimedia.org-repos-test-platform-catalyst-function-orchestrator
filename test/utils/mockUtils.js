@@ -123,8 +123,8 @@ class EvaluatorStub {
 	setZId( zid, callback, statusCode = 200, doNormalize = true ) {
 		let wrappedCallback;
 		if ( doNormalize ) {
-			wrappedCallback = function ( input ) {
-				return normalize( callback( input ) ).Z22K1;
+			wrappedCallback = async function ( input ) {
+				return normalize( await callback( input ) ).Z22K1;
 			};
 		} else {
 			wrappedCallback = callback;
@@ -232,7 +232,7 @@ function mockEvaluator( evaluatorUri, evaluatorStub ) {
 		const functionCall = getWrappedZObjectFromVersionedBinary( buffer );
 		const ZID = functionCall.function.functionName;
 		const { statusCode, callback } = evaluatorStub.getZId( ZID );
-		const value = callback( functionCall );
+		const value = await callback( functionCall );
 		return HttpResponse.json( value, { status: statusCode } );
 	} );
 }
@@ -247,12 +247,18 @@ function mockLocalhost() {
 	return http.get( 'http://localhost:6254/*', () => new HttpResponse( {} ) );
 }
 
-function getTestInvariants(
-	doValidate, remainingTime, wikiUri, evalUri, requestId, invariantZIDs = []
-) {
-	const testLogger = new LoggerWrapper( new TestLogger() );
-	const resolver = new ReferenceResolver( wikiUri );
-	if ( !invariantZIDs.length ) { // if !empty, dependency injection of Z61 ids from tests
+function getTestInvariants( invariantParameters ) {
+	const {
+		doValidate,
+		remainingTime,
+		wikiUri,
+		evalUri,
+		requestId,
+		rateLimiter
+	} = invariantParameters;
+	let { invariantZIDs } = invariantParameters;
+	// if !empty, dependency injection of Z61 ids from tests
+	if ( invariantZIDs === undefined || invariantZIDs.length <= 0 ) {
 		const softwareLanguages = [
 			'Z600', 'Z601', 'Z602', 'Z603', 'Z604', 'Z605', 'Z606', 'Z607', 'Z608',
 			'Z610', 'Z611', 'Z612', 'Z613', 'Z614', 'Z615', 'Z620'
@@ -264,6 +270,8 @@ function getTestInvariants(
 			'python'
 		].concat( softwareLanguages );
 	}
+	const testLogger = new LoggerWrapper( new TestLogger() );
+	const resolver = new ReferenceResolver( wikiUri );
 
 	const evaluators = [
 		new Evaluator(
@@ -280,8 +288,14 @@ function getTestInvariants(
 	function getRemainingTime() {
 		return remainingTime;
 	}
-	return new Invariants(
-		resolver, evaluators, orchestratorConfig, getRemainingTime, requestId, testLogger );
+	const invariantConstructorArgs = [
+		resolver, evaluators, orchestratorConfig, getRemainingTime, requestId, testLogger
+	];
+	// if rateLimiter is provided, bypass the Invariants constructor's default
+	if ( rateLimiter !== undefined ) {
+		invariantConstructorArgs.push( rateLimiter );
+	}
+	return new Invariants( ...invariantConstructorArgs );
 }
 
 function getServerWithMocks() {

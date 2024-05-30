@@ -5,7 +5,9 @@ const uuid = require( 'uuid' );
 const { getZMapValue, getError, isZMap } =
 	require( '../../../function-schemata/javascript/src/utils.js' );
 const { orchestrate } = require( '../../../src/orchestrate.js' );
+const { Invariants } = require( '../../../src/Invariants.js' );
 const { isZ24 } = require( '../../../src/utils.js' );
+const { RateLimitCache } = require( '../../../src/rateLimits.js' );
 const { readJSON } = require( '../../../src/fileUtils.js' );
 const { writeJSON } = require( '../../utils/testFileUtils.js' );
 const { getTestInvariants, EVAL_URI, WIKI_URI } = require( '../../utils/mockUtils.js' );
@@ -38,10 +40,8 @@ function createExpectation( expectedValue, failureString, doCanonicalize = false
  * @param {Array} expectedExtraMetadata array of expected extra metadata
  * @param {Array} expectedMissingMetadata array of expected missing metadata
  * @param {Mixed} implementationSelector an ImplementationSelector subclass or null
- * @param {boolean} doValidate whether to perform static validation
+ * @param {Invariants} invariants
  * @param {boolean} skip whether to skip this test
- * @param {string} requestId request ID to inject for this request
- * @param {Array} invariantZIDs list of Z ids
  */
 function attemptOrchestrationTestMode(
 	testName,
@@ -52,10 +52,8 @@ function attemptOrchestrationTestMode(
 	expectedExtraMetadata,
 	expectedMissingMetadata,
 	implementationSelector,
-	doValidate,
-	skip,
-	requestId,
-	invariantZIDs
+	invariants,
+	skip
 ) {
 
 	( skip ? it.skip : it )(
@@ -71,10 +69,6 @@ function attemptOrchestrationTestMode(
 
 			let result = {};
 			let thrownError = null;
-
-			const invariants = getTestInvariants(
-				doValidate, 15, WIKI_URI, EVAL_URI, requestId, invariantZIDs
-			);
 
 			try {
 				result = await orchestrate( functionCall, invariants, implementationSelector );
@@ -137,10 +131,8 @@ function attemptOrchestrationRegenerationMode(
 	expectedErrorFile,
 	setUpStubs,
 	implementationSelector,
-	doValidate,
-	skip,
-	requestId,
-	invariantZIDs
+	invariants,
+	skip
 ) {
 	( skip ? it.skip : it )(
 		'regenerating output for ' + testName,
@@ -148,9 +140,6 @@ function attemptOrchestrationRegenerationMode(
 			if ( setUpStubs !== null ) {
 				setUpStubs();
 			}
-			const invariants = getTestInvariants(
-				doValidate, 15, WIKI_URI, EVAL_URI, requestId, invariantZIDs
-			);
 
 			// Run the orchestrator.
 			let result;
@@ -208,6 +197,7 @@ for ( const argument of process.argv ) {
  * @param {boolean} skip whether to skip this test
  * @param {string} requestId request ID to inject for this request
  * @param {Array} invariantZIDs list of Z ids for supported programming languages
+ * @param {RateLimitCache} rateLimiter
  */
 function attemptOrchestration(
 	testName,
@@ -221,15 +211,25 @@ function attemptOrchestration(
 	doValidate = true,
 	skip = false,
 	requestId = null,
-	invariantZIDs = []
+	invariantZIDs = [],
+	rateLimiter = null
 ) {
 	if ( requestId === null ) {
 		requestId = uuid.v1();
 	}
+	const invariants = getTestInvariants( {
+		doValidate,
+		remainingTime: 15,
+		wikiUri: WIKI_URI,
+		evalUri: EVAL_URI,
+		requestId,
+		invariantZIDs,
+		rateLimiter
+	} );
 	if ( regenerationMode ) {
 		attemptOrchestrationRegenerationMode(
 			testName, functionCall, expectedResultFile, expectedErrorFile,
-			setUpStubs, implementationSelector, doValidate, skip, requestId, invariantZIDs
+			setUpStubs, implementationSelector, invariants, skip
 		);
 		return;
 	}
@@ -250,10 +250,8 @@ function attemptOrchestration(
 		expectedExtraMetadata,
 		expectedMissingMetadata,
 		implementationSelector,
-		doValidate,
-		skip,
-		requestId,
-		invariantZIDs
+		invariants,
+		skip
 	);
 }
 
