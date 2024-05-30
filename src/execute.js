@@ -22,6 +22,7 @@ const { resolveListType } = require( './builtins.js' );
 const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error.js' );
 const {
 	convertZListToItemArray,
+	findFunctionIdentity,
 	findIdentity,
 	getError,
 	isGlobalKey,
@@ -98,7 +99,7 @@ async function validateAsType( Z1, invariants, typeZObject = null ) {
 	if ( validatesAsType( resolvedTypeJSON ).isValid() ) {
 		await ( resolvedType.resolveEphemeral( [ 'Z4K3' ], invariants ) );
 		const validatorZ8 = resolvedType.Z4K3;
-		if ( validatorZ8.Z8K5.Z9K1 !== genericSchemaValidatorZID ) {
+		if ( findFunctionIdentity( validatorZ8 ).Z9K1 !== genericSchemaValidatorZID ) {
 			const { runTypeValidatorDynamic } = require( './validation.js' );
 			callTuples.push(
 				[
@@ -589,7 +590,7 @@ async function getArgumentStates( zobject ) {
  */
 async function validateReturnType( result, zobject, invariants ) {
 	if ( !responseEnvelopeContainsError( result ) ) {
-		const emptyResponseEnvelopeOk = ( zobject.Z7K1.Z8K5.Z9K1 === 'Z820' );
+		const emptyResponseEnvelopeOk = ( findFunctionIdentity( zobject.Z7K1 ).Z9K1 === 'Z820' );
 		if ( !responseEnvelopeContainsValue( result ) && !emptyResponseEnvelopeOk ) {
 			// Neither value nor error.
 			// TODO (T318293): Can we add modification of the Z22 internals to the ZWrapper concept?
@@ -693,7 +694,10 @@ async function runThatImplementation(
 	if ( implementation === null ) {
 		return makeWrappedResultEnvelope(
 			null,
-			makeErrorInNormalForm( error.not_implemented_yet, [ zobject.Z7K1.Z8K5 ] )
+			makeErrorInNormalForm(
+				error.not_implemented_yet,
+				[ findFunctionIdentity( zobject.Z7K1 ) ]
+			)
 		);
 	}
 
@@ -827,7 +831,10 @@ async function executeInternal(
 	if ( implementations.length === 0 ) {
 		return makeWrappedResultEnvelope(
 			null,
-			makeErrorInNormalForm( error.not_implemented_yet, [ zobject.Z7K1.Z8K5 ] )
+			makeErrorInNormalForm(
+				error.not_implemented_yet,
+				[ findFunctionIdentity( zobject.Z7K1 ) ]
+			)
 		);
 	}
 

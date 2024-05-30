@@ -5,7 +5,7 @@ const { Invariants } = require( './Invariants.js' );
 const { ZWrapper } = require( './ZWrapper.js' );
 const { quoteZObject, makeWrappedResultEnvelope } = require( './utils.js' );
 const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error.js' );
-const { convertZListToItemArray } = require( '../function-schemata/javascript/src/utils.js' );
+const { convertZListToItemArray, findFunctionIdentity } = require( '../function-schemata/javascript/src/utils.js' );
 const { EmptyFrame } = require( './frame.js' );
 
 function createValidatorZ7( Z8, ...Z1s ) {
@@ -62,10 +62,11 @@ async function runTypeValidatorDynamic( Z1, Z4, invariants ) {
 	}
 	await ( Z4.resolveEphemeral( [ 'Z4K3' ], invariants, /* ignoreList= */ null, /* resolveInternals= */ false ) );
 	const validationFunction = Z4.getNameEphemeral( 'Z4K3' );
+	const validationIdentity = findFunctionIdentity( validationFunction );
 
 	// TODO (T327872): Oh, when to quote!
 	const genericSchemaValidatorZID = 'Z831';
-	if ( validationFunction.Z8K5.Z9K1 === genericSchemaValidatorZID ) {
+	if ( validationIdentity.Z9K1 === genericSchemaValidatorZID ) {
 		Z1 = quoteZObject( Z1 );
 	}
 
@@ -76,7 +77,7 @@ async function runTypeValidatorDynamic( Z1, Z4, invariants ) {
 		invariants.logger.error( 'Error dynamically running built-in type validator' + JSON.stringify( err.stack ), { err: err } );
 		return makeWrappedResultEnvelope(
 			null,
-			makeErrorInNormalForm( error.zid_not_found, [ validationFunction.Z8K5.Z9K1 ] )
+			makeErrorInNormalForm( error.zid_not_found, [ validationIdentity.Z9K1 ] )
 		);
 	}
 }
