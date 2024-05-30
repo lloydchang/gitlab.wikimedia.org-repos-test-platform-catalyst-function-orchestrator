@@ -488,8 +488,8 @@ async function BUILTIN_REDUCE_FUNCTION_( someFunction, someList, someObject, inv
 }
 
 function BUILTIN_TRIGGER_METADATA_( keyZ6, valueZ1 ) {
-	let response = makeMappedResultEnvelope( null, null );
-	response = setMetadataValue( response, keyZ6, valueZ1 );
+	const response = makeMappedResultEnvelope( null, null );
+	setMetadataValue( response, keyZ6, valueZ1 );
 	return response;
 }
 

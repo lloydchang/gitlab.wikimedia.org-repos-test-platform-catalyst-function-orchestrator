@@ -648,7 +648,6 @@ async function validateReturnType( result, zobject, invariants ) {
  *
  * @param {Implementation} implementation
  * @param {ZWrapper} result (Z22 / Evaluation result)
- * @return {ZWrapper}
  */
 async function addImplementationMetadata( implementation, result ) {
 	const implementationId = implementation.getZID(); // Can be null
@@ -665,7 +664,7 @@ async function addImplementationMetadata( implementation, result ) {
 		newPairs.push( [ { Z1K1: 'Z6', Z6K1: 'implementationId' }, { Z1K1: 'Z6', Z6K1: implementationId } ] );
 	}
 	newPairs.push( [ { Z1K1: 'Z6', Z6K1: 'implementationType' }, { Z1K1: 'Z6', Z6K1: implementationType } ] );
-	return setMetadataValues( result, newPairs );
+	setMetadataValues( result, newPairs );
 }
 
 /**
@@ -887,7 +886,7 @@ async function executeInternal(
 	}
 
 	if ( topLevel ) {
-		result = await addImplementationMetadata( implementation, result );
+		await addImplementationMetadata( implementation, result );
 	}
 	return result;
 }
