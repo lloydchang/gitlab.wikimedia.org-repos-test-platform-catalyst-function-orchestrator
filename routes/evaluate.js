@@ -28,7 +28,7 @@ const defaultTimeout = 20000;
 const router = sUtil.router();
 
 async function propagateResult( requestId, res, result, invariants ) {
-	invariants.rateLimits.evict( requestId );
+	invariants.rateLimiter.evict( requestId );
 
 	if ( res.writableEnded ) {
 		return;
