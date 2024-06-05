@@ -649,7 +649,7 @@ async function validateReturnType( result, zobject, invariants ) {
  * @param {Implementation} implementation
  * @param {ZWrapper} result (Z22 / Evaluation result)
  */
-async function addImplementationMetadata( implementation, result ) {
+function addImplementationMetadata( implementation, result ) {
 	const implementationId = implementation.getZID(); // Can be null
 	let implementationType;
 	if ( implementation instanceof Composition ) {
@@ -886,7 +886,7 @@ async function executeInternal(
 	}
 
 	if ( topLevel ) {
-		await addImplementationMetadata( implementation, result );
+		addImplementationMetadata( implementation, result );
 	}
 	return result;
 }
