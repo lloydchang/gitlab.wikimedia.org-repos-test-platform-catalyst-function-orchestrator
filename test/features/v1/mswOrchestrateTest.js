@@ -1519,47 +1519,7 @@ describe( 'orchestrate', function () {
 	);
 
 	{
-		const call = {
-			Z1K1: 'Z7',
-			Z7K1: 'Z872',
-			Z872K1: {
-				Z1K1: 'Z8',
-				Z8K1: [
-					'Z17',
-					{
-						Z1K1: 'Z17',
-						Z17K1: 'Z6',
-						Z17K2: 'Z20000K1',
-						Z17K3: {
-							Z1K1: 'Z12',
-							Z12K1: [ 'Z11' ]
-						}
-					}
-				],
-				Z8K2: 'Z40',
-				Z8K3: [ 'Z20' ],
-				Z8K4: [
-					'Z14',
-					{
-						Z1K1: 'Z14',
-						Z14K1: 'Z20000',
-						Z14K2: {
-							Z1K1: 'Z7',
-							Z7K1: 'Z866',
-							Z866K1: {
-								Z1K1: 'Z18',
-								Z18K1: 'Z20000K1'
-							},
-							Z866K2: 'a'
-						}
-					}
-				],
-				Z8K5: 'Z20000'
-			},
-			Z872K2: [
-				'Z6', 'c', 'a', 't', 'e', 'r', 'p', 'i', 'l', 'l', 'a', 'r'
-			]
-		};
+		const call = readJSON( testInputsDir( 'Z872_filter_function_call.json' ) );
 		attemptOrchestration(
 			/* testName= */ 'find a letter using Z872 (filter)',
 			/* functionCall= */ call,

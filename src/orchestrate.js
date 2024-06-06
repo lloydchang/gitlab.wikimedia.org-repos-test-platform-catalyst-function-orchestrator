@@ -107,7 +107,9 @@ async function orchestrate( zobject, invariants, implementationSelector = null )
 	] );
 
 	if ( currentResponseEnvelope instanceof ZWrapper ) {
-		currentResponseEnvelope = currentResponseEnvelope.asJSON();
+		currentResponseEnvelope = currentResponseEnvelope.asJSON(
+			invariants.orchestratorConfig.addNestedMetadata
+		);
 	}
 
 	return currentResponseEnvelope;

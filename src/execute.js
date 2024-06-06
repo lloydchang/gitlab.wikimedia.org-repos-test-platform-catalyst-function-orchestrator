@@ -21,7 +21,6 @@ const { MutationType, ZWrapper } = require( './ZWrapper.js' );
 const { resolveListType } = require( './builtins.js' );
 const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error.js' );
 const {
-	convertZListToItemArray,
 	findFunctionIdentity,
 	findIdentity,
 	getError,
@@ -259,7 +258,7 @@ async function eagerlyEvaluate(
 		typeIdentity = zobject.Z1K1;
 		identityKeys = new Set();
 	} else {
-		typeIdentity = JSON.stringify( findIdentity( zobject.Z1K1 ) );
+		typeIdentity = JSON.stringify( findIdentity( zobject.Z1K1 ).asJSON() );
 		identityKeys = await getIdentityKeys( zobject, invariants );
 	}
 
@@ -297,13 +296,16 @@ async function eagerlyEvaluate(
 				const newValue = valueEnvelope.Z22K1;
 				zobject.setName( key, newValue );
 				if ( newValue instanceof ZWrapper ) {
-					let newScope;
+					let newScope, newParent;
 					if ( oldValue instanceof ZWrapper ) {
-						newScope = oldValue.getScope();
+						newScope = oldValue.scope_;
+						newParent = oldValue.parent_;
 					} else {
-						newScope = zobject.getScope();
+						newScope = zobject.scope_;
+						newParent = zobject.parent_;
 					}
-					zobject[ key ].setScope( newScope );
+					zobject[ key ].scope_ = newScope;
+					zobject[ key ].parent_ = newParent;
 				}
 			}
 		}
@@ -700,9 +702,14 @@ async function runThatImplementation(
 		);
 	}
 
-	const newScope = new Frame( implementation.getZ14().getScope() );
+	// This additional scope allows us to capture arguments at the right time.
+	// Without this, closures are bound late, and undesirable behavior emerges.
+	// For example, recursive functions that operate elementwise over lists
+	// will end up being called with the final list element on every iteration.
+	const theScope = new Frame( implementation.getZ14().getScope() );
+	implementation.getZ14().setScope( theScope );
 	for ( const argumentState of argumentStates ) {
-		newScope.setArgument( argumentState.argumentDict.name, argumentState );
+		theScope.setArgument( argumentState.argumentDict.name, argumentState );
 	}
 
 	const argumentInstantiations = [];
@@ -712,7 +719,7 @@ async function runThatImplementation(
 		for ( const argumentState of argumentStates ) {
 			const argumentDict = argumentState.argumentDict;
 			instantiationPromises.push( async function () {
-				const instantiation = await newScope.retrieveArgument(
+				const instantiation = await theScope.retrieveArgument(
 					argumentDict.name, invariants,
 					implementation.hasLazyVariable( argumentDict.name ),
 					doValidate,
@@ -730,7 +737,6 @@ async function runThatImplementation(
 	}
 
 	// Equip the implementation for its journey and execute.
-	implementation.setScope( newScope );
 	implementation.invariants = invariants;
 	implementation.doValidate = doValidate;
 	return await implementation.execute( zobject, argumentInstantiations );
@@ -754,7 +760,12 @@ async function executeInternal(
 	implementationSelector = null, resolveInternals = true,
 	topLevel = false, doEagerlyEvaluate = true ) {
 
+	const newScope = new Frame( zobject.getScope() );
+	zobject.setScope( newScope );
 	const typeKey = createZObjectKey( zobject );
+	if ( invariants && invariants.orchestratorConfig.addNestedMetadata ) {
+		newScope.metadata.set( 'zObjectKey', typeKey.asString() );
+	}
 	if ( typeKey.ZID_ === 'Z881' && !resolveInternals ) {
 		// TODO (T305459): Tighten number of cases where `resolveInternals` is set to false.
 		return ZWrapper.create(
@@ -793,26 +804,32 @@ async function executeInternal(
 		}
 	}
 
-	// Ensure Z8 (Z7K1) is dereferenced. Also ensure implementations are
-	// dereferenced (Z8K4 and all elements thereof).
-	const Z7K1Envelope = await ( zobject.Z7K1.resolve(
-		invariants, /* ignoreList= */ null, /* resolveInternals= */ false, doValidate ) );
-	if ( responseEnvelopeContainsError( Z7K1Envelope ) ) {
-		return Z7K1Envelope;
-	}
-	const Z7K1 = Z7K1Envelope.Z22K1;
-	const Z8K4Envelope = await ( Z7K1.Z8K4.resolve(
-		invariants, /* ignoreList= */ null, /* resolveInternals= */ false, doValidate ) );
-	if ( responseEnvelopeContainsError( Z8K4Envelope ) ) {
-		return Z8K4Envelope;
-	}
-	const Z8K4 = Z8K4Envelope.Z22K1;
+	const Z7K1 = zobject.Z7K1;
+	Z7K1.Z8K4.resolveEphemeral(
+		[ 'Z8K4' ], invariants, /* ignoreList= */ null, /* resolveInternals= */ false,
+		doValidate );
+	const Z8K4 = Z7K1.Z8K4;
 	const implementations = [];
 
-	for ( const Z14 of convertZListToItemArray( Z8K4 ) ) {
+	await traverseZList( Z8K4, async function ( tail ) {
+		// ZID captures the persistent ID when Z14 is a Z9 / Reference,
+		// for Composition and Evaluated implementations.
+		// TODO( T321998 ): If an ID key is added to Z14, this can be removed
+		let ZID = null;
+		// We do not call validatesAsReference here. If we did, we would first
+		// need to call asJSON() on tail.K1. This is an expensive operation if Z14
+		// is not a reference. Because we are only interested in literal
+		// references here, it is safe just to check whether Z9K1 is undefined.
+		if ( tail.K1.Z9K1 !== undefined ) {
+			ZID = tail.K1.Z9K1;
+		}
+		const Z14Envelope = await tail.resolveEphemeral(
+			[ 'K1' ],
+			invariants, /* ignoreList= */null, /* resolveInternals= */ false,
+			doValidate );
 		let impl;
 		try {
-			impl = await ( Implementation.create( Z14, invariants, doValidate ) );
+			impl = await ( Implementation.create( tail.K1, Z14Envelope, ZID ) );
 		} catch ( err ) {
 			if ( err instanceof ZResponseError ) {
 				return err.envelope;
@@ -823,9 +840,9 @@ async function executeInternal(
 		if ( impl ) {
 			implementations.push( impl );
 		} else {
-			invariants.logger.error( 'Could not create implementation from Z14', { Z14: JSON.stringify( Z14 ) } );
+			invariants.logger.error( 'Could not create implementation from Z14', { Z14: JSON.stringify( tail.K1 ) } );
 		}
-	}
+	} );
 
 	if ( implementations.length === 0 ) {
 		return makeWrappedResultEnvelope(
@@ -887,6 +904,16 @@ async function executeInternal(
 
 	if ( topLevel ) {
 		addImplementationMetadata( implementation, result );
+		const resultMetadata = result.getScope().metadata;
+		const zObjectMetadata = zobject.getScope().metadata;
+		const zObjectNestedMetadata = zObjectMetadata.get( 'nestedMetadataArray' );
+		if ( zObjectNestedMetadata ) {
+			resultMetadata.set( 'nestedMetadataArray', zObjectNestedMetadata );
+		}
+		const zObjectKey = zObjectMetadata.get( 'zObjectKey' );
+		if ( zObjectKey ) {
+			resultMetadata.set( 'zObjectKey', zObjectKey );
+		}
 	}
 	return result;
 }
@@ -915,13 +942,16 @@ async function resolveDanglingReferences( zobject, invariants ) {
 				const newValue = valueEnvelope.Z22K1;
 				zobject.setName( key, newValue );
 				if ( newValue instanceof ZWrapper ) {
-					let newScope;
+					let newScope, newParent;
 					if ( oldValue instanceof ZWrapper ) {
-						newScope = oldValue.getScope();
+						newScope = oldValue.scope_;
+						newParent = oldValue.parent_;
 					} else {
-						newScope = zobject.getScope();
+						newScope = zobject.scope_;
+						newParent = zobject.parent_;
 					}
-					zobject[ key ].setScope( newScope );
+					zobject[ key ].scope_ = newScope;
+					zobject[ key ].parent_ = newParent;
 				}
 			}
 		}

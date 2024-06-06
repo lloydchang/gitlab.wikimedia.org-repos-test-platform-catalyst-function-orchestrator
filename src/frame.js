@@ -15,6 +15,19 @@ class BaseFrame {
 				return this.metadata_;
 			}
 		} );
+		if ( this.lastFrame_ !== null ) {
+			const parentMetadata = this.lastFrame_.metadata;
+			if ( !parentMetadata.has( 'nestedMetadataArray' ) ) {
+				parentMetadata.set( 'nestedMetadataArray', [] );
+			}
+			parentMetadata.get( 'nestedMetadataArray' ).push( this.metadata_ );
+		}
+		this.size_ = 1 + ( this.lastFrame_ && this.lastFrame_.size || 0 );
+		Object.defineProperty( this, 'size', {
+			get: function () {
+				return this.size_;
+			}
+		} );
 	}
 
 	isEmpty() {
@@ -26,7 +39,7 @@ class BaseFrame {
 	// * Scopes are flattened
 	// See also `ZWrapper.debugObject()` and `ZWrapper.debug()`.
 	debugObject() {
-		const result = ( this.isEmpty() ) ? {} : this.lastFrame_.debugObject();
+		const result = ( this.isEmpty() ) ? {} : { lastFrame_: this.lastFrame_.debugObject() };
 		for ( const [ name, value ] of this.names_ ) {
 			result[ name ] = value.argumentDict.argument.debugObject();
 		}

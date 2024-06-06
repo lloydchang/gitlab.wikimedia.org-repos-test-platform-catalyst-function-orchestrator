@@ -249,6 +249,7 @@ function mockLocalhost() {
 
 function getTestInvariants( invariantParameters ) {
 	const {
+		addNestedMetadata,
 		doValidate,
 		remainingTime,
 		wikiUri,
@@ -284,7 +285,7 @@ function getTestInvariants( invariantParameters ) {
 			testLogger
 		)
 	];
-	const orchestratorConfig = { doValidate: doValidate };
+	const orchestratorConfig = { doValidate, addNestedMetadata };
 	function getRemainingTime() {
 		return remainingTime;
 	}

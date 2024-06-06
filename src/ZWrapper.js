@@ -88,9 +88,9 @@ class ZWrapper extends ZWrapperBase {
 		} else {
 			result = new ZWrapper();
 		}
-		result.parent_ = parentPointer; // will use parent in case scope does not exist
 		result.setScope( scope );
-		result.populateKeys_( zobjectJSON, scope );
+		result.parent_ = parentPointer; // will use parent in case scope does not exist
+		result.populateKeys_( zobjectJSON );
 		return result;
 	}
 
@@ -112,7 +112,7 @@ class ZWrapper extends ZWrapperBase {
 		this.scope_ = scope;
 	}
 
-	populateKeys_( zobjectJSON, scope ) {
+	populateKeys_( zobjectJSON ) {
 		let keys;
 		try {
 			keys = Object.keys( zobjectJSON );
@@ -130,7 +130,7 @@ class ZWrapper extends ZWrapperBase {
 			// Do not create ZWrappers for Z99/Quotes.
 			// TODO (T341522): Validate zobjectJSON against the Z99 validator.
 			if ( key !== 'Z99K1' ) {
-				value = ZWrapper.createInternal_( value, scope, this );
+				value = ZWrapper.createInternal_( value, null, this );
 			}
 			this.original_.set( key, value );
 			this.keys_.add( key );
@@ -256,7 +256,7 @@ class ZWrapper extends ZWrapperBase {
 			if ( !ignoreList.has( MutationType.ARGUMENT_REFERENCE ) ) {
 				if ( isZArgumentReference( nextObject ) ) {
 					const refKey = nextObject.Z18K1.Z6K1;
-					const dereferenced = await this.scope_.retrieveArgument(
+					const dereferenced = await this.getScope().retrieveArgument(
 						refKey, invariants, /* lazily= */ false, doValidate,
 						resolveInternals, ignoreList );
 					if ( dereferenced.state === 'ERROR' ) {
@@ -318,7 +318,7 @@ class ZWrapper extends ZWrapperBase {
 			}
 			break;
 		}
-		return makeWrappedResultEnvelope( nextObject, null );
+		return makeWrappedResultEnvelope( nextObject, null, this.scope_, this.parent_ );
 	}
 
 	/**
@@ -355,7 +355,7 @@ class ZWrapper extends ZWrapperBase {
 			newValue = resultEnvelope.Z22K1;
 		} else {
 			resolveInternals = false;
-			resultEnvelope = makeWrappedResultEnvelope( this, null );
+			resultEnvelope = makeWrappedResultEnvelope( this, null, this.scope_, this.parent_ );
 			newValue = currentValue;
 		}
 		if ( resolveInternals ) {
@@ -687,15 +687,27 @@ function makeRef( key ) {
 	return { Z1K1: 'Z9', Z9K1: key };
 }
 
-function metadataFromMapEntries( originalEntries ) {
+function metadataFromMapEntries( originalEntries, addNestedMetadata ) {
 	const mapEntries = [];
 	let wasEmpty = true;
-	for ( const entry of originalEntries ) {
+	const keyType = makeRef( 'Z6' );
+	const valType = makeRef( 'Z1' );
+	const mapType = makeMapType( keyType, valType );
+	for ( let [ key, value ] of originalEntries ) {
+		if ( key === 'nestedMetadataArray' && !addNestedMetadata ) {
+			continue;
+		}
 		wasEmpty = false;
-		const key = entry[ 0 ];
-		let value = entry[ 1 ];
 		if ( value instanceof ZWrapperBase ) {
 			value = value.asJSON();
+		}
+		if ( key === 'nestedMetadataArray' ) {
+			const nestedMetadata = [];
+			for ( const nestedMetadatum of value ) {
+				nestedMetadata.push( metadataFromMapEntries( nestedMetadatum.entries() ) );
+			}
+			value = convertArrayToKnownTypedList( nestedMetadata, mapType );
+			key = 'nestedMetadata';
 		}
 		// Here, we assume that all metadata keys are strings, so we just
 		// turn them into Z6s. This assumption may be unjustified in the future.
@@ -707,14 +719,9 @@ function metadataFromMapEntries( originalEntries ) {
 			Z9K1: 'Z24'
 		};
 	}
-	const keyType = makeRef( 'Z6' );
-	const valType = makeRef( 'Z1' );
 	const pairType = makePairType( keyType, valType );
 	const mapList = convertArrayToKnownTypedList( mapEntries, pairType );
-	return {
-		Z1K1: makeMapType( keyType, valType ),
-		K1: mapList
-	};
+	return { Z1K1: mapType, K1: mapList };
 }
 
 class ZEnvelopeWrapper extends ZWrapper {
@@ -753,12 +760,12 @@ class ZEnvelopeWrapper extends ZWrapper {
 		}
 	}
 
-	populateKeys_( zobjectJSON, scope ) {
+	populateKeys_( zobjectJSON ) {
 		const intermediateObject = {
 			Z1K1: zobjectJSON.Z1K1,
 			Z22K1: zobjectJSON.Z22K1
 		};
-		super.populateKeys_( intermediateObject, scope );
+		super.populateKeys_( intermediateObject );
 		const envelopeMetadata = zobjectJSON.Z22K2;
 		if ( envelopeMetadata === undefined || isVoid( envelopeMetadata ) ) {
 			return;
@@ -772,15 +779,15 @@ class ZEnvelopeWrapper extends ZWrapper {
 		}
 	}
 
-	asJSON() {
+	asJSON( addNestedMetadata = false ) {
 		const result = super.asJSON();
-		result.Z22K2 = metadataFromMapEntries( this.metadataEntries() );
+		result.Z22K2 = metadataFromMapEntries( this.metadataEntries(), addNestedMetadata );
 		return result;
 	}
 
-	asJSONEphemeral() {
+	asJSONEphemeral( addNestedMetadata = false ) {
 		const result = super.asJSONEphemeral();
-		result.Z22K2 = metadataFromMapEntries( this.metadataEntries() );
+		result.Z22K2 = metadataFromMapEntries( this.metadataEntries(), addNestedMetadata );
 		return result;
 	}
 

@@ -4,7 +4,6 @@ const builtins = require( './builtins.js' );
 const { makeWrappedResultEnvelope, responseEnvelopeContainsError, traverseZList } = require( './utils.js' );
 const { ZEnvelopeWrapper, ZWrapper } = require( './ZWrapper.js' );
 const { convertItemArrayToZList } = require( '../function-schemata/javascript/src/utils.js' );
-const { Invariants } = require( './Invariants.js' );
 const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error.js' );
 const { validatesAsReference } = require( '../function-schemata/javascript/src/schema.js' );
 
@@ -26,7 +25,6 @@ class Implementation {
 
 	constructor( Z14, ZID ) {
 		this.invariants_ = null;
-		this.scope_ = null;
 		this.lazyVariables_ = new Set();
 		this.lazyReturn_ = false;
 		this.doValidate_ = true;
@@ -78,9 +76,11 @@ class Implementation {
 				// something weird, ZWrapper.create() throws an error here.
 				// We should either strengthen the evaluator's post-conditions
 				// to obviate this or do a proper validation check here.
-				ZWrapper.create( executionResult.Z22K2, this.scope_ );
+				ZWrapper.create(
+					executionResult.Z22K2, this.getZ14().scope_, this.getZ14().parent_ );
 			}
-			const result = ZWrapper.create( executionResult, this.scope_ );
+			const result = ZWrapper.create(
+				executionResult, this.getZ14().scope_, this.getZ14().parent_ );
 			return result;
 		} catch ( err ) {
 			return makeWrappedResultEnvelope(
@@ -89,10 +89,6 @@ class Implementation {
 					error.invalid_format,
 					[ JSON.stringify( executionResult ) ] ) );
 		}
-	}
-
-	setScope( scope ) {
-		this.scope_ = scope;
 	}
 
 	/**
@@ -105,54 +101,35 @@ class Implementation {
 	 * can be set and retrieved via their accessors (e.g. invariants).
 	 *
 	 * @param {Object} Z14 the implementation
-	 * @param {Invariants} invariants
-	 * @param {boolean} doValidate
+	 * @param {Object} Z14Envelope
+	 * @param {string} ZID
 	 * @return {Implementation}
 	 * @throws {ZResponseError} If the call to resolve() returns an error
 	 */
-	static async create( Z14, invariants, doValidate = true ) {
+	static async create( Z14, Z14Envelope, ZID ) {
 		if ( typeof Z14 === 'undefined' ) {
 			return null;
 		}
-
-		// ZID captures the persistent ID when Z14 is a Z9 / Reference,
-		// for Composition and Evaluated implementations.
-		// TODO( T321998 ): If an ID key is added to Z14, this can be removed
-		let ZID = null;
-
-		// We do not call validatesAsReference here. If we did, we would first
-		// need to call asJSON() on Z14. This is an expensive operation if Z14
-		// is not a reference. Because we are only interested in literal
-		// references here, it is safe just to check whether Z9K1 is undefined.
-		if ( Z14.Z9K1 !== undefined ) {
-			ZID = Z14.Z9K1;
-		}
-
-		const Z14Envelope = ( await ( Z14.resolve(
-			invariants, /* ignoreList= */null, /* resolveInternals= */ false, doValidate
-		) ) );
 		if ( responseEnvelopeContainsError( Z14Envelope ) ) {
 			throw new ZResponseError( 'Error returned from call to resolve', Z14Envelope );
 		}
-		const resolvedZ14 = Z14Envelope.Z22K1;
 
-		if ( resolvedZ14.Z14K4 !== undefined ) {
-			const BuiltInZID = resolvedZ14.Z14K4.Z6K1;
+		if ( Z14.Z14K4 !== undefined ) {
+			const BuiltInZID = Z14.Z14K4.Z6K1;
 			const builtin = builtins.getFunction( BuiltInZID );
 			const lazyVariables = builtins.getLazyVariables( BuiltInZID );
 			const lazyReturn = builtins.getLazyReturn( BuiltInZID );
 			// eslint-disable-next-line no-use-before-define
-			return new BuiltIn( resolvedZ14, BuiltInZID, builtin,
-				lazyVariables, lazyReturn );
+			return new BuiltIn( Z14, BuiltInZID, builtin, lazyVariables, lazyReturn );
 		}
-		if ( resolvedZ14.Z14K2 !== undefined ) {
+		if ( Z14.Z14K2 !== undefined ) {
 			// eslint-disable-next-line no-use-before-define
-			return new Composition( resolvedZ14, ZID );
+			return new Composition( Z14, ZID );
 		}
 
-		if ( resolvedZ14.Z14K3 !== undefined ) {
+		if ( Z14.Z14K3 !== undefined ) {
 			// eslint-disable-next-line no-use-before-define
-			return new Evaluated( resolvedZ14, ZID );
+			return new Evaluated( Z14, ZID );
 		}
 
 		throw new ZResponseError( 'Implementation did not specify Z14K[234]', Z14Envelope );
@@ -260,7 +237,9 @@ class Evaluated extends Implementation {
 		Z7.Z7K1 = Z7K1.asJSONEphemeral();
 		// TODO: Eliminate this back-and-forth ZWrapper conversion if possible.
 		const Z8K4 = ZWrapper.create(
-			convertItemArrayToZList( [ this.Z14_.asJSONEphemeral() ] ), this.Z14_.getScope() );
+			convertItemArrayToZList( [ this.getZ14().asJSONEphemeral() ] ),
+			this.getZ14().scope_,
+			this.getZ14().parent_ );
 
 		const implementation = this;
 
@@ -367,7 +346,9 @@ class Composition extends Implementation {
 	}
 
 	async executeInternal() {
-		return await ZWrapper.create( this.composition_, this.scope_ ).resolve(
+		return await ZWrapper.create(
+			this.composition_, this.getZ14().scope_, this.getZ14().parent_
+		).resolve(
 			this.invariants_, /* ignoreList= */ null, /* resolveInternals= */ true,
 			/* doValidate= */ this.doValidate_ );
 	}

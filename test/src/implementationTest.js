@@ -69,7 +69,6 @@ describe( 'Implementation test', function () {
 
 		const evaluatedImplementation = await Implementation.create( Z14, invariants, doValidate );
 		evaluatedImplementation.invariants = invariants;
-		evaluatedImplementation.setScope( new EmptyFrame() );
 		const executionResult = await evaluatedImplementation.execute(
 			functionCall, /* argumentList= */ [] );
 		assert.deepEqual( executionResult.Z22K1.Z6K1, 'None' );

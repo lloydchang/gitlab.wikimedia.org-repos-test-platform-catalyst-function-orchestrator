@@ -153,12 +153,14 @@ describe( 'ZWrapper test', function () {
 
 		const recursiveNullZWrapper = ZWrapper.create(
 			nullZReference,
-			new BaseFrame( nullZWrapper )
+			new BaseFrame( new EmptyFrame() )
 		);
 		assert.deepEqual(
 			{
 				object_: nullZReferenceString,
-				scope_: { object_: nullZReferenceString, scope_: {} }
+				scope_: {
+					lastFrame_: {}
+				}
 			},
 			recursiveNullZWrapper.debugObject()
 		);
@@ -172,12 +174,15 @@ describe( 'ZWrapper test', function () {
 			Z22K2: nullZReference
 		};
 
-		const baseZWrapper = ZWrapper.create( emptyEnvelopeObject, new BaseFrame( nullZWrapper ) );
+		const baseZWrapper = ZWrapper.create(
+			emptyEnvelopeObject, new BaseFrame( new EmptyFrame() ) );
 		assert.deepEqual(
 			{
 				// The nullZReferences (normal form) become nullZReferenceStrings (canonical)
 				object_: { Z1K1: 'Z22', Z22K1: nullZReferenceString, Z22K2: nullZReferenceString },
-				scope_: { object_: nullZReferenceString, scope_: {} }
+				scope_: {
+					lastFrame_: {}
+				}
 			},
 			baseZWrapper.debugObject()
 		);
