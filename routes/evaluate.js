@@ -1,7 +1,6 @@
 'use strict';
 
 const sUtil = require( '../lib/util' );
-
 const canonicalize = require( '../function-schemata/javascript/src/canonicalize.js' );
 const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error.js' );
 const { wrapInZ6 } = require( '../function-schemata/javascript/src/utils.js' );
@@ -64,6 +63,8 @@ async function propagateResult( requestId, res, result, invariants ) {
 
 /** ROUTE DECLARATIONS GO HERE */
 router.post( '/', async function ( req, res ) {
+	sUtil.sendOutgoingResponseMetrics( req );
+
 	const logger = getLogger();
 	const requestId = req.context.reqId;
 

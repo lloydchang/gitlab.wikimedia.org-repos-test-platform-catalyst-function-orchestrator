@@ -113,6 +113,8 @@ function initApp( options ) {
 
 	// set the CORS and CSP headers
 	app.all( '*', ( req, res, next ) => {
+		// TODO (T366734): we never get inside here; does it work for other teams?
+
 		if ( app.conf.cors !== false ) {
 			res.header( 'access-control-allow-origin', app.conf.cors );
 			res.header( 'access-control-allow-headers', 'accept, x-requested-with, content-type' );
@@ -124,6 +126,7 @@ function initApp( options ) {
 			res.header( 'x-frame-options', 'SAMEORIGIN' );
 			res.header( 'content-security-policy', app.conf.csp );
 		}
+
 		sUtil.initAndLogRequest( req, app );
 		next();
 	} );
