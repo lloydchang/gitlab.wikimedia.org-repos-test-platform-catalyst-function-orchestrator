@@ -5,7 +5,7 @@ const {
 	createSchema,
 	createZObjectKey,
 	generateError,
-	getEvaluatorConfigsForEnvironment,
+	getEvaluatorAndOrchestratorConfigsForEnvironment,
 	getTimeoutForEnvironment,
 	isError,
 	isGenericType,
@@ -471,9 +471,9 @@ describe( 'utils test', function () {
 		assert.deepEqual( badWrapped.asJSON(), badUnwrapped );
 	} );
 
-	// getEvaluatorConfigsForEnvironment
+	// getEvaluatorAndOrchestratorConfigsForEnvironment: evaluatorConfigs
 
-	it( 'getEvaluatorConfigsForEnvironment with ORCHESTRATOR_CONFIG (overrides useReentrance)', async () => {
+	it( 'getEvaluatorAndOrchestratorConfigsForEnvironment (evaluatorConfigs) with ORCHESTRATOR_CONFIG (overrides useReentrance)', async () => {
 		const evaluatorConfigs = [
 			{
 				programmingLanguages: [ 'chef' ],
@@ -485,11 +485,13 @@ describe( 'utils test', function () {
 		const environment = {
 			ORCHESTRATOR_CONFIG: JSON.stringify( { evaluatorConfigs: evaluatorConfigs } )
 		};
-		const actualConfigs = getEvaluatorConfigsForEnvironment( environment, true );
+		const {
+			evaluatorConfigs: actualConfigs
+		} = getEvaluatorAndOrchestratorConfigsForEnvironment( environment, true );
 		assert.deepEqual( actualConfigs, evaluatorConfigs );
 	} );
 
-	it( 'getEvaluatorConfigsForEnvironment default', async () => {
+	it( 'getEvaluatorAndOrchestratorConfigsForEnvironment (evaluatorConfigs) default', async () => {
 		const expectedConfigs = [
 			{
 				programmingLanguages: [
@@ -527,8 +529,41 @@ describe( 'utils test', function () {
 			FUNCTION_EVALUATOR_URL: 'nowhere',
 			FUNCTION_EVALUATOR_WS: 'somewhere'
 		};
-		const actualConfigs = getEvaluatorConfigsForEnvironment( environment, true );
+		const {
+			evaluatorConfigs: actualConfigs
+		} = getEvaluatorAndOrchestratorConfigsForEnvironment( environment, true );
 		assert.deepEqual( actualConfigs, expectedConfigs );
+	} );
+
+	// getEvaluatorAndOrchestratorConfigsForEnvironment: orchestratorConfig
+
+	it( 'getEvaluatorAndOrchestratorConfigsForEnvironment (orchestratorConfig) with addNestedMetadata', async () => {
+		const environment = {
+			ORCHESTRATOR_CONFIG: JSON.stringify( {
+				evaluatorConfigs: [],
+				addNestedMetadata: true
+			} )
+		};
+		const expectedConfig = {
+			addNestedMetadata: true
+		};
+		const {
+			orchestratorConfig: actualConfig
+		} = getEvaluatorAndOrchestratorConfigsForEnvironment( environment, true );
+		assert.deepEqual( actualConfig, expectedConfig );
+	} );
+
+	it( 'getEvaluatorAndOrchestratorConfigsForEnvironment (orchestratorConfig) without addNestedMetadata', async () => {
+		const environment = {
+			ORCHESTRATOR_CONFIG: JSON.stringify( {
+				evaluatorConfigs: []
+			} )
+		};
+		const expectedConfig = {};
+		const {
+			orchestratorConfig: actualConfig
+		} = getEvaluatorAndOrchestratorConfigsForEnvironment( environment, true );
+		assert.deepEqual( actualConfig, expectedConfig );
 	} );
 
 	// getTimeoutForEnvironment

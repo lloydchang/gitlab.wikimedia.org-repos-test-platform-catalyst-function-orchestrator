@@ -1,7 +1,7 @@
 'use strict';
 
 const sUtil = require( '../lib/util' );
-const { getEvaluatorConfigsForEnvironment } = require( '../src/utils.js' );
+const { getEvaluatorAndOrchestratorConfigsForEnvironment } = require( '../src/utils.js' );
 
 /**
  * The main router object
@@ -9,7 +9,7 @@ const { getEvaluatorConfigsForEnvironment } = require( '../src/utils.js' );
 const router = sUtil.router();
 
 router.get( '/', function ( req, res ) {
-	const evaluatorConfigs = getEvaluatorConfigsForEnvironment(
+	const { evaluatorConfigs } = getEvaluatorAndOrchestratorConfigsForEnvironment(
 		process.env, /* useReentrance= */ false );
 	const programmingLanguages = [];
 	for ( const evaluatorConfig of evaluatorConfigs ) {

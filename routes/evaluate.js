@@ -10,7 +10,7 @@ const { Invariants } = require( '../src/Invariants.js' );
 const { getLogger } = require( '../src/logger.js' );
 const { orchestrate } = require( '../src/orchestrate.js' );
 const {
-	getEvaluatorConfigsForEnvironment,
+	getEvaluatorAndOrchestratorConfigsForEnvironment,
 	getTimeoutForEnvironment,
 	makeWrappedResultEnvelope,
 	responseEnvelopeContainsError
@@ -92,11 +92,15 @@ router.post( '/', async function ( req, res ) {
 	}
 
 	// Capture all stray config.
-	const orchestratorConfig = {
-		doValidate: req.body.doValidate === undefined ? true : req.body.doValidate
-	};
+	// TODO (T367080): These bits of config shouldn't actually be passed in.
+	// Verify that this code can all be deleted with impunity, then delete it.
 	const useReentrance = req.body.useReentrance || false;
-	const evaluatorConfigs = getEvaluatorConfigsForEnvironment( process.env, useReentrance );
+	const {
+		evaluatorConfigs,
+		orchestratorConfig
+	} = getEvaluatorAndOrchestratorConfigsForEnvironment( process.env, useReentrance );
+	// TODO (T367080): This, too.
+	orchestratorConfig.doValidate = req.body.doValidate === undefined ? true : req.body.doValidate;
 
 	// Initialize invariants.
 	const resolver = new ReferenceResolver( wikiUri, wikifunctionsVirtualHost );

@@ -353,12 +353,12 @@ function makeWrappedResultEnvelope( ...args ) {
 	);
 }
 
-function getEvaluatorConfigsForEnvironment( environment, useReentrance ) {
+function getEvaluatorAndOrchestratorConfigsForEnvironment( environment, useReentrance ) {
 	const evaluatorWs = environment.FUNCTION_EVALUATOR_WS || null;
 	const evaluatorUri = environment.FUNCTION_EVALUATOR_URL || null;
-	const allConfig = JSON.parse( environment.ORCHESTRATOR_CONFIG || '{}' );
+	const orchestratorConfig = JSON.parse( environment.ORCHESTRATOR_CONFIG || '{}' );
 
-	let evaluatorConfigs = allConfig.evaluatorConfigs;
+	let evaluatorConfigs = orchestratorConfig.evaluatorConfigs;
 	if ( evaluatorConfigs === undefined ) {
 		// Legacy request: request does not supply evaluatorConfigs.
 		evaluatorConfigs = [];
@@ -394,7 +394,9 @@ function getEvaluatorConfigsForEnvironment( environment, useReentrance ) {
 				evaluatorWs: evaluatorWs,
 				useReentrance: useReentrance } );
 	}
-	return evaluatorConfigs;
+	// Orchestrator config doesn't need evaluator configs.
+	delete orchestratorConfig.evaluatorConfigs;
+	return { evaluatorConfigs, orchestratorConfig };
 }
 
 function getTimeoutForEnvironment( environment, defaultTimeout, logger ) {
@@ -452,7 +454,7 @@ module.exports = {
 	createSchema,
 	createZObjectKey,
 	generateError,
-	getEvaluatorConfigsForEnvironment,
+	getEvaluatorAndOrchestratorConfigsForEnvironment,
 	getTimeoutForEnvironment,
 	isError,
 	isGenericType,
