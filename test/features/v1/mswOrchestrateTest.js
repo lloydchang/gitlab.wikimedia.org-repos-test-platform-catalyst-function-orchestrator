@@ -2164,6 +2164,119 @@ describe( 'orchestrate', function () {
 		);
 	}
 
+	{
+		const setUpStubs = () => {
+			evaluatorStub.setZId(
+				'Z494',
+				( zobject ) => {
+					const resultObject = {
+						to_code: zobject.functionArguments.Z494K1.deserializer,
+						from_code: zobject.serializer
+					};
+					return makeMappedResultEnvelope( {
+						Z1K1: 'Z6',
+						Z6K1: JSON.stringify( resultObject )
+					} );
+				} );
+			// Create type with custom type converters.
+			wikiStub.setZId( 'Z481', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z481' },
+				Z2K2: readJSON( testObjectsDir( 'type-converters-Z481.json' ) )
+			} );
+			// Create custom type converters.
+			wikiStub.setZId( 'Z483', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z483' },
+				Z2K2: readJSON( testObjectsDir( 'type-converters-Z483.json' ) )
+			} );
+			// Create function and native-code implementation using types with
+			// custom type converters.
+			wikiStub.setZId( 'Z494', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z494' },
+				Z2K2: readJSON( testObjectsDir( 'type-converters-Z494.json' ) )
+			} );
+			wikiStub.setZId( 'Z495', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z495' },
+				Z2K2: readJSON( testObjectsDir( 'type-converters-Z495.json' ) )
+			} );
+		};
+		attemptOrchestration(
+			/* testName= */ 'Test list input with on-wiki custom type converters',
+			/* functionCall= */ readJSON( testInputsDir( 'call-with-type-converters-list-input.json' ) ),
+			/* expectedResultFile= */ testOutputsDir( 'list_input_on_wiki_type_converters_expected.json' ),
+			/* expectedErrorFile= */ null,
+			setUpStubs
+		);
+	}
+
+	{
+		const setUpStubs = () => {
+			evaluatorStub.setZId(
+				'Z496',
+				( zobject ) => {
+					const resultObject = { from_code: zobject.serializer };
+					return makeMappedResultEnvelope( {
+						Z1K1: {
+							Z1K1: 'Z7',
+							Z7K1: 'Z881',
+							Z881K1: 'Z481'
+						},
+						K1: {
+							Z1K1: {
+								Z1K1: 'Z9',
+								Z9K1: 'Z481'
+							},
+							Z481K1: {
+								Z1K1: 'Z6',
+								Z6K1: JSON.stringify( resultObject )
+							}
+						},
+						K2: {
+							Z1K1: {
+								Z1K1: 'Z7',
+								Z7K1: 'Z881',
+								Z881K1: 'Z481'
+							}
+						}
+					} );
+				} );
+			// Create type with custom type converters.
+			wikiStub.setZId( 'Z481', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z481' },
+				Z2K2: readJSON( testObjectsDir( 'type-converters-Z481.json' ) )
+			} );
+			// Create custom type converters.
+			wikiStub.setZId( 'Z482', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z482' },
+				Z2K2: readJSON( testObjectsDir( 'type-converters-Z482.json' ) )
+			} );
+			// Create function and native-code implementation using types with
+			// custom type converters.
+			wikiStub.setZId( 'Z496', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z496' },
+				Z2K2: readJSON( testObjectsDir( 'type-converters-Z496.json' ) )
+			} );
+			wikiStub.setZId( 'Z497', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z497' },
+				Z2K2: readJSON( testObjectsDir( 'type-converters-Z497.json' ) )
+			} );
+		};
+		attemptOrchestration(
+			/* testName= */ 'Test list output with on-wiki custom type converters',
+			/* functionCall= */ readJSON( testInputsDir( 'call-with-type-converters-list-output.json' ) ),
+			/* expectedResultFile= */ testOutputsDir( 'list_output_on_wiki_type_converters_expected.json' ),
+			/* expectedErrorFile= */ null,
+			setUpStubs
+		);
+	}
+
 	// Z823 returns TypedPair<Z1, TypedMap<Z6, Z1>>.  As Z823 is the only function whose
 	// Z22K1/result includes a metadata map (and metadata maps contain nondeterministic values),
 	// its test requires special handling; i.e., it cannot use attemptOrchestration

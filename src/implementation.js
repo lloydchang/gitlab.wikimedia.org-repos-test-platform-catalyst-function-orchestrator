@@ -1,7 +1,7 @@
 'use strict';
 
 const builtins = require( './builtins.js' );
-const { makeWrappedResultEnvelope, responseEnvelopeContainsError, traverseZList } = require( './utils.js' );
+const { createZObjectKey, makeWrappedResultEnvelope, responseEnvelopeContainsError, traverseZList } = require( './utils.js' );
 const { ZEnvelopeWrapper, ZWrapper } = require( './ZWrapper.js' );
 const { convertItemArrayToZList } = require( '../function-schemata/javascript/src/utils.js' );
 const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error.js' );
@@ -208,6 +208,33 @@ async function resolveCodeConverterList( codeConverterList, converterKey, implem
 		} );
 }
 
+async function maybeResolveListElementType(
+	sourceZWrapper, destinationObject, destinationObjectKey,
+	codeConverterListKey, converterKey, implementation ) {
+	const typeKey = createZObjectKey( sourceZWrapper.asJSON() );
+	if ( typeKey.ZID_ !== 'Z881' ) {
+		return null;
+	}
+	const elementTypeEnvelope = await sourceZWrapper.Z4K2.K1.Z3K1.resolve(
+		implementation.invariants, /* ignoreList= */ null, /* resolveInternals= */ true,
+		implementation.doValidate );
+	if ( responseEnvelopeContainsError( elementTypeEnvelope ) ) {
+		return elementTypeEnvelope;
+	}
+	const elementType = elementTypeEnvelope.Z22K1;
+	// destinationObject[ destinationObjectKey ].Z4K2.K1.Z3K1 = elementType.asJSONEphemeral();
+	const codeConverterList = elementType[ codeConverterListKey ];
+	if ( codeConverterList === undefined ) {
+		// Type does not have type converters; return.
+		return null;
+	}
+	await resolveCodeConverterList( codeConverterList, converterKey, implementation );
+	destinationObject[ destinationObjectKey ].Z4K2.K1.Z3K1[
+		codeConverterListKey
+	] = codeConverterList.asJSONEphemeral();
+	return null;
+}
+
 class Evaluated extends Implementation {
 
 	constructor( Z14, ZID ) {
@@ -302,6 +329,14 @@ class Evaluated extends Implementation {
 					await resolveCodeConverterList( toCodeConverterList, 'Z46K3', implementation );
 				}
 				Z7[ argumentDict.name ].Z1K1 = theType.asJSONEphemeral();
+				const listResolutionEnvelope = await maybeResolveListElementType(
+					argumentDict.argument.Z1K1, Z7[ argumentDict.name ], 'Z1K1',
+					'Z4K7', 'Z46K3', this );
+				if (
+					listResolutionEnvelope !== null &&
+                        responseEnvelopeContainsError( listResolutionEnvelope ) ) {
+					return listResolutionEnvelope;
+				}
 			}
 		}
 		const returnType = Z7K1.getNameEphemeral( 'Z8K2' );
@@ -318,6 +353,13 @@ class Evaluated extends Implementation {
 				await resolveCodeConverterList( fromCodeConverterList, 'Z64K3', implementation );
 			}
 			Z7.Z7K1.Z8K2 = theType.asJSONEphemeral();
+			const listResolutionEnvelope = await maybeResolveListElementType(
+				zobject.Z7K1.Z8K2, Z7.Z7K1, 'Z8K2', 'Z4K8', 'Z64K3', this );
+			if (
+				listResolutionEnvelope !== null &&
+                    responseEnvelopeContainsError( listResolutionEnvelope ) ) {
+				return listResolutionEnvelope;
+			}
 		}
 
 		let fetchedResult;

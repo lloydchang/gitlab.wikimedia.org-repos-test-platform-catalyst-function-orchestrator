@@ -4,7 +4,7 @@ const fetch = require( '../lib/fetch.js' );
 const { convertWrappedZObjectToVersionedBinary } = require( '../function-schemata/javascript/src/binaryFormatter.js' );
 const WebSocket = require( 'ws' );
 
-const AVRO_SCHEMA_VERSION_ = '0.1.0';
+const AVRO_SCHEMA_VERSION_ = '0.1.1';
 
 function convertWrappedZObjectToCurrentVersionedBinary(
 	functionCall, useReentrance, remainingTime, requestId ) {
