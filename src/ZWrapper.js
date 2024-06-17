@@ -278,7 +278,7 @@ class ZWrapper extends ZWrapperBase {
 						if ( responseEnvelopeContainsError( Z22 ) ) {
 							return Z22;
 						}
-						nextObject = Z22.Z22K1.Z2K2;
+						nextObject = ZWrapper.create( Z22.Z22K1.Z2K2, this.scope_, this.parent_ );
 						continue;
 					}
 				}
@@ -687,13 +687,13 @@ function makeRef( key ) {
 	return { Z1K1: 'Z9', Z9K1: key };
 }
 
-function metadataFromMapEntries( originalEntries, addNestedMetadata ) {
+function metadataFromMap( originalMap, addNestedMetadata ) {
 	const mapEntries = [];
 	let wasEmpty = true;
 	const keyType = makeRef( 'Z6' );
 	const valType = makeRef( 'Z1' );
 	const mapType = makeMapType( keyType, valType );
-	for ( let [ key, value ] of originalEntries ) {
+	for ( let [ key, value ] of originalMap.entries() ) {
 		if ( key === 'nestedMetadataArray' && !addNestedMetadata ) {
 			continue;
 		}
@@ -705,7 +705,7 @@ function metadataFromMapEntries( originalEntries, addNestedMetadata ) {
 			const nestedMetadata = [];
 			for ( const nestedMetadatum of value ) {
 				nestedMetadata.push(
-					metadataFromMapEntries( nestedMetadatum.entries(), addNestedMetadata )
+					metadataFromMap( nestedMetadatum, addNestedMetadata )
 				);
 			}
 			value = convertArrayToKnownTypedList( nestedMetadata, mapType );
@@ -733,33 +733,12 @@ class ZEnvelopeWrapper extends ZWrapper {
 		// TODO (T337589): this.metadata_ is necessary because sometimes the
 		// ZWrapper is inialized without a scope. Once that bug has been fixed,
 		// we can assume that the scope can contain all of the metadata.
-		this.metadata_ = null;
 		const instance = this;
 		Object.defineProperty( this, 'metadata', {
 			get: function () {
-				if ( instance.getScope() === null ) {
-					if ( instance.metadata_ === null ) {
-						instance.metadata_ = new Map();
-					}
-					return instance.metadata_;
-				}
 				return instance.getScope().metadata;
 			}
 		} );
-	}
-
-	* metadataEntries() {
-		if ( this.metadata_ !== null ) {
-			for ( const entry of this.metadata_.entries() ) {
-				yield entry;
-			}
-		}
-		const scope = this.getScope();
-		if ( scope !== null ) {
-			for ( const entry of scope.metadata.entries() ) {
-				yield entry;
-			}
-		}
 	}
 
 	populateKeys_( zobjectJSON ) {
@@ -772,7 +751,7 @@ class ZEnvelopeWrapper extends ZWrapper {
 		if ( envelopeMetadata === undefined || isVoid( envelopeMetadata ) ) {
 			return;
 		}
-		const scopeMetadata = this.metadata;
+		const scopeMetadata = this.getScope().metadata;
 		const entries = convertZListToItemArray( envelopeMetadata.K1 );
 		for ( const entry of entries ) {
 			const key = entry.K1.Z6K1;
@@ -783,13 +762,13 @@ class ZEnvelopeWrapper extends ZWrapper {
 
 	asJSON( addNestedMetadata = false ) {
 		const result = super.asJSON();
-		result.Z22K2 = metadataFromMapEntries( this.metadataEntries(), addNestedMetadata );
+		result.Z22K2 = metadataFromMap( this.getScope().metadata, addNestedMetadata );
 		return result;
 	}
 
 	asJSONEphemeral( addNestedMetadata = false ) {
 		const result = super.asJSONEphemeral();
-		result.Z22K2 = metadataFromMapEntries( this.metadataEntries(), addNestedMetadata );
+		result.Z22K2 = metadataFromMap( this.getScope().metadata, addNestedMetadata );
 		return result;
 	}
 
@@ -801,13 +780,6 @@ class ZEnvelopeWrapper extends ZWrapper {
 	}
 
 	getErrorInternal_() {
-		const thisMetadata = this.metadata_;
-		if ( thisMetadata !== null ) {
-			const result = thisMetadata.get( 'errors' );
-			if ( result !== undefined ) {
-				return result;
-			}
-		}
 		const thisScope = this.getScope();
 		if ( thisScope !== null ) {
 			const result = thisScope.metadata.get( 'errors' );

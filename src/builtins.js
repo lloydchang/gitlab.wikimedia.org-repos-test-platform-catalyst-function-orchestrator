@@ -326,8 +326,7 @@ async function BUILTIN_FETCH_PERSISTENT_ZOBJECT_( quotedZ9, invariants ) {
 			error.unknown_error, { errorInformation: message } );
 		return makeMappedResultEnvelope( null, zerror );
 	}
-	// TODO( T325793 ): Eliminate this call to asJSON
-	return envelope.asJSON();
+	return envelope;
 }
 
 function BUILTIN_EQUALS_BOOLEAN_( firstBoolean, secondBoolean ) {

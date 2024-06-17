@@ -1,12 +1,9 @@
 'use strict';
 
-const fetch = require( '../lib/fetch.js' );
 const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error.js' );
-const { deepCopy } = require( '../function-schemata/javascript/src/utils.js' );
+const fetch = require( '../lib/fetch.js' );
+const { makeMappedResultEnvelope } = require( '../function-schemata/javascript/src/utils.js' );
 const normalize = require( '../function-schemata/javascript/src/normalize.js' );
-const { makeWrappedResultEnvelope } = require( './utils.js' );
-const { ZWrapper } = require( './ZWrapper.js' );
-const { EmptyFrame } = require( './frame.js' );
 
 class ReferenceResolver {
 
@@ -34,16 +31,9 @@ class ReferenceResolver {
 			const previouslyDereferenced = this.referenceMap.get( ZID );
 			let dereferencedZObject;
 			if ( builtin !== null ) {
-				dereferencedZObject = makeWrappedResultEnvelope( { Z2K1: { Z1K1: 'Z6', Z6K1: ZID }, Z2K2: builtin } );
+				dereferencedZObject = makeMappedResultEnvelope( { Z2K1: { Z1K1: 'Z6', Z6K1: ZID }, Z2K2: builtin } );
 			} else if ( previouslyDereferenced !== undefined ) {
-				dereferencedZObject = ZWrapper.create(
-					// Using a deep copy to avoid ending up with circular references in some of the
-					// results here.
-					deepCopy( previouslyDereferenced.asJSON() ),
-					// Dereferenced objects are created in an empty scope because they are not
-					// supposed to refer to any local variable.
-					new EmptyFrame()
-				);
+				dereferencedZObject = previouslyDereferenced;
 			}
 			if ( dereferencedZObject !== undefined ) {
 				unresolved.delete( ZID );
@@ -70,7 +60,7 @@ class ReferenceResolver {
 			await Promise.all( [ ...unresolved ].map( async ( ZID ) => {
 				const fetchResult = result[ ZID ];
 				if ( fetchResult === undefined ) {
-					const Z5 = makeWrappedResultEnvelope(
+					const Z5 = makeMappedResultEnvelope(
 						null,
 						makeErrorInNormalForm(
 							error.zid_not_found,
@@ -82,12 +72,7 @@ class ReferenceResolver {
 					return;
 				}
 				const zobject = JSON.parse( fetchResult.wikilambda_fetch );
-				const normalized = ZWrapper.create(
-					normalize( zobject ),
-					// Dereferenced objects are created in an empty scope because they are not
-					// supposed to refer to any local variable.
-					new EmptyFrame()
-				);
+				const normalized = normalize( zobject );
 				dereferenced.set( ZID, normalized );
 				this.referenceMap.set( ZID, normalized );
 			} ) );

@@ -1000,7 +1000,11 @@ describe( 'orchestrate', function () {
 
 	{
 		const setUpStubs = () => {
-			wikiStub.setZId( 'Z415', readJSON( testObjectsDir( 'Z415-reified-integer.json' ) ) );
+			wikiStub.setZId( 'Z415', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z400' },
+				Z2K2: readJSON( testObjectsDir( 'Z415-reified-integer.json' ) )
+			} );
 		};
 		const call = {
 			Z1K1: 'Z7',

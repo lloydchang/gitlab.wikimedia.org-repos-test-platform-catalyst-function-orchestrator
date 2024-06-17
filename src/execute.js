@@ -904,11 +904,23 @@ async function executeInternal(
 
 	if ( topLevel ) {
 		addImplementationMetadata( implementation, result );
+		// TODO (T367787): Figure out a more robust way to attach function call's
+		// nested metadata to the result's metadata, and apply that solution
+		// to non-top-level objects.
 		const resultMetadata = result.getScope().metadata;
+		let resultNestedMetadata = resultMetadata.get( 'nestedMetadataArray' );
+		if ( resultNestedMetadata === undefined ) {
+			resultNestedMetadata = [];
+			resultMetadata.set( 'nestedMetadataArray', resultNestedMetadata );
+		}
 		const zObjectMetadata = zobject.getScope().metadata;
 		const zObjectNestedMetadata = zObjectMetadata.get( 'nestedMetadataArray' );
 		if ( zObjectNestedMetadata ) {
-			resultMetadata.set( 'nestedMetadataArray', zObjectNestedMetadata );
+			for ( const nestedMetadatum of zObjectNestedMetadata ) {
+				if ( nestedMetadatum !== resultMetadata ) {
+					resultNestedMetadata.push( nestedMetadatum );
+				}
+			}
 		}
 		const zObjectKey = zObjectMetadata.get( 'zObjectKey' );
 		if ( zObjectKey ) {
