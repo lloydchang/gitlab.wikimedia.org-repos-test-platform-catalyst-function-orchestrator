@@ -2,14 +2,23 @@
 
 const assert = require( '../../../utils/assert.js' );
 const canonicalize = require( '../../../../function-schemata/javascript/src/canonicalize.js' );
-const { getTestInvariants } = require( '../../../utils/mockUtils.js' );
+const { getServerWithMocks, getTestInvariants } = require( '../../../utils/mockUtils.js' );
 const { getZMapValue } = require( '../../../../function-schemata/javascript/src/utils.js' );
 const { orchestrate } = require( '../../../../src/orchestrate.js' );
 const { readJSON } = require( '../../../../src/fileUtils.js' );
 const { testInputsDir, testOutputsDir } = require( '../../../utils/testFileUtils.js' );
+const { writeJSON } = require( '../../../utils/testFileUtils.js' );
 
-async function runNestedMetadataTest( invariants, expectedNestedMetadata ) {
-	const functionCall = readJSON( testInputsDir( 'Z872_filter_function_call.json' ) );
+// Determine whether to run in test or regeneration mode.
+let regenerationMode = false;
+for ( const argument of process.argv ) {
+	if ( argument === '--regenerate-output' ) {
+		regenerationMode = true;
+		break;
+	}
+}
+
+async function runNestedMetadataTest( functionCall, invariants, expectedNestedMetadataFile ) {
 	const envelope = await orchestrate( functionCall, invariants );
 	let actualNestedMetadata = getZMapValue(
 		envelope.Z22K2,
@@ -21,10 +30,37 @@ async function runNestedMetadataTest( invariants, expectedNestedMetadata ) {
 	if ( actualNestedMetadata !== undefined ) {
 		actualNestedMetadata = canonicalize( actualNestedMetadata ).Z22K1;
 	}
-	assert.deepEqual( actualNestedMetadata, expectedNestedMetadata );
+	if ( regenerationMode ) {
+		if ( expectedNestedMetadataFile !== undefined ) {
+			writeJSON( actualNestedMetadata, expectedNestedMetadataFile );
+		}
+		assert.isNull( null, '' ); // must assert something lest Mocha complain
+	} else {
+		let expectedNestedMetadata;
+		if ( expectedNestedMetadataFile !== undefined ) {
+			expectedNestedMetadata = readJSON( expectedNestedMetadataFile );
+		}
+		assert.deepEqual( actualNestedMetadata, expectedNestedMetadata );
+	}
 }
 
 describe( 'nested metadata test', function () {
+
+	const { wikiStub, evaluatorStub, mockServiceWorker } = getServerWithMocks();
+
+	before( () => {
+		mockServiceWorker.listen();
+	} );
+
+	afterEach( () => {
+		wikiStub.reset();
+		evaluatorStub.reset();
+		mockServiceWorker.resetHandlers();
+	} );
+
+	after( () => {
+		mockServiceWorker.close();
+	} );
 
 	it( 'nested metadata is added when feature flag is set', async function () {
 		const invariants = getTestInvariants(
@@ -37,8 +73,9 @@ describe( 'nested metadata test', function () {
 				addNestedMetadata: true
 			}
 		);
-		const expectedNestedMetadata = readJSON( testOutputsDir( 'nested-metadata_expected.json' ) );
-		await runNestedMetadataTest( invariants, expectedNestedMetadata );
+		const expectedNestedMetadataFile = testOutputsDir( 'nested-metadata_expected.json' );
+		const functionCall = readJSON( testInputsDir( 'Z872_filter_function_call.json' ) );
+		await runNestedMetadataTest( functionCall, invariants, expectedNestedMetadataFile );
 	} );
 
 	it( 'nested metadata is absent when feature flag is not set', async function () {
@@ -52,8 +89,8 @@ describe( 'nested metadata test', function () {
 				// addNestedMetadata is implicitly undefined/false-y
 			}
 		);
-		const expectedNestedMetadata = undefined;
-		await runNestedMetadataTest( invariants, expectedNestedMetadata );
+		const functionCall = readJSON( testInputsDir( 'Z872_filter_function_call.json' ) );
+		await runNestedMetadataTest( functionCall, invariants );
 	} );
 
 } );

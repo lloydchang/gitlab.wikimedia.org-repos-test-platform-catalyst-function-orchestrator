@@ -704,7 +704,9 @@ function metadataFromMapEntries( originalEntries, addNestedMetadata ) {
 		if ( key === 'nestedMetadataArray' ) {
 			const nestedMetadata = [];
 			for ( const nestedMetadatum of value ) {
-				nestedMetadata.push( metadataFromMapEntries( nestedMetadatum.entries() ) );
+				nestedMetadata.push(
+					metadataFromMapEntries( nestedMetadatum.entries(), addNestedMetadata )
+				);
 			}
 			value = convertArrayToKnownTypedList( nestedMetadata, mapType );
 			key = 'nestedMetadata';
