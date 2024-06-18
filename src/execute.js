@@ -878,6 +878,7 @@ async function executeInternal(
 
 	if ( result === null ) {
 		// lastError is guaranteed to be set.
+		// TODO (T350716): Test this code path.
 		return makeWrappedResultEnvelope(
 			null,
 			ErrorFormatter.wrapMessageInEvaluationError(
