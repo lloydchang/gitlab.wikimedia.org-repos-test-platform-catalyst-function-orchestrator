@@ -92,7 +92,7 @@ function initApp( options ) {
 		try {
 			app.conf.spec = yaml.safeLoad( fs.readFileSync( app.conf.spec ) );
 		} catch ( e ) {
-			app.logger.log( 'warn/spec', `Could not load the spec: ${ e }` );
+			app.logger.log( 'warn/spec', { message: `Could not load the spec: ${ e }` } );
 			app.conf.spec = {};
 		}
 	}
@@ -234,7 +234,7 @@ function createServer( app ) {
 		server = addShutdown( server );
 	} ).then( () => {
 		app.logger.log( 'info',
-			`Worker ${ process.pid } listening on ${ app.conf.interface || '*' }:${ app.conf.port }` );
+			{ message: `Worker ${ process.pid } listening on ${ app.conf.interface || '*' }:${ app.conf.port }` } );
 
 		// Don't delay incomplete packets for 40ms (Linux default) on
 		// pipelined HTTP sockets. We write in large chunks or buffers, so

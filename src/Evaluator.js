@@ -84,11 +84,11 @@ class Evaluator {
 		const evaluatePromise = this.evaluate_( functionCall );
 		const client = new WebSocket( this.evaluatorWs_ );
 		client.on( 'open', () => {
-			this.logger_.trace( 'WS connection opened', {} );
+			this.logger_.log( 'info', { message: 'WS connection opened' } );
 		} );
 		client.on( 'message', async ( theMessage ) => {
 			theMessage = theMessage.toString();
-			this.logger_.trace( 'WS message received', { message: theMessage } );
+			this.logger_.log( 'info', { message: 'WS message received', info: theMessage } );
 			if ( theMessage.startsWith( 'call' ) ) {
 				const { orchestrate } = require( './orchestrate.js' );
 				theMessage = theMessage.replace( /^call\s*/, '' );
@@ -104,7 +104,7 @@ class Evaluator {
 			}
 		} );
 		client.on( 'close', () => {
-			this.logger_.trace( 'WS connection closed', {} );
+			this.logger_.log( 'info', { message: 'WS connection closed' } );
 		} );
 		const result = await evaluatePromise;
 		// TODO: How to wait until connection opens?

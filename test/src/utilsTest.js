@@ -143,8 +143,8 @@ class FakeLogger {
 		return result;
 	}
 
-	warn( message ) {
-		this.warnMessages_.push( message );
+	log( level, dataObject ) {
+		this.warnMessages_.push( dataObject.message );
 	}
 
 }

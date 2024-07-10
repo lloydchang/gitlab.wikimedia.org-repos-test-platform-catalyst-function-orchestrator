@@ -411,7 +411,7 @@ function getTimeoutForEnvironment( environment, defaultTimeout, logger ) {
 	if ( logMessage !== null ) {
 		timeout = defaultTimeout;
 		logMessage += `setting to default of ${ defaultTimeout } ms.`;
-		logger.warn( logMessage );
+		logger.log( 'warn', { message: logMessage } );
 	}
 	return timeout;
 }

@@ -47,13 +47,15 @@ async function propagateResult( requestId, res, result, invariants ) {
 	}
 	// (T343176) Make sure to not log the object; it'll explode in logstash
 	logData.response = JSON.stringify( result );
-	invariants.logger.trace( 'Outgoing response', logData );
+	invariants.logger.log( 'info', { message: 'Outgoing orchestrator response', info: logData } );
 
 	const canonicalized = canonicalize( result );
 
 	if ( responseEnvelopeContainsError( canonicalized ) ) {
 		// If canonicalization fails, return normalized form instead.
-		invariants.logger.info( 'Could not canonicalize; returning the error from function-schemata.', logData );
+		invariants.logger.log( 'info',
+			{ message: 'Could not canonicalize; returning the error from function-schemata.', info: logData }
+		);
 		result = canonicalized;
 	} else {
 		result = canonicalized.Z22K1;
@@ -116,7 +118,7 @@ router.post( '/', async function ( req, res ) {
 		clearTimeout( timer );
 		await propagateResult( requestId, res, response, invariants );
 	} catch ( error ) {
-		logger.trace( error, { 'x-request-id': requestId } );
+		logger.log( 'error', { message: error, requestId: requestId } );
 		await propagateResult(
 			requestId,
 			res,

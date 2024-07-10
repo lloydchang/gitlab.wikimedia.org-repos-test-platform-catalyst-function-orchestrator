@@ -58,7 +58,7 @@ async function orchestrate( zobject, invariants, implementationSelector = null )
 		);
 	}
 
-	invariants.logger.trace( 'Incoming request', { call: JSON.stringify( zobject ), 'x-request-id': invariants.requestId } );
+	invariants.logger.log( 'info', { message: 'Incoming orchestrator request', info: JSON.stringify( zobject ), requestId: invariants.requestId } );
 
 	const callTuples = [
 		[ normalize, [ /* generically= */true, /* withVoid= */ true ], 'normalize' ],
