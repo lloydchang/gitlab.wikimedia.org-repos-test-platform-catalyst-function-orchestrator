@@ -29,10 +29,10 @@ class Evaluator {
 		this.useReentrance_ = evaluatorConfig.useReentrance;
 		this.evaluatorWs_ = evaluatorConfig.evaluatorWs;
 		if ( this.evaluatorWs_ === null && this.useReentrance_ ) {
-			logger.warn(
-				'useReentrance was specified but no websocket location was supplied; setting useReentrance to false',
+			logger.log( 'warn',
 				{
-					evaluatorConfig: evaluatorConfig
+					message: 'useReentrance was specified but no websocket location was supplied; setting useReentrance to false',
+					info: evaluatorConfig
 				}
 			);
 			this.useReentrance_ = false;
@@ -63,13 +63,24 @@ class Evaluator {
 			this.invariants_.getRemainingTime(),
 			this.invariants_.requestId,
 			true );
-		return await fetch(
+
+		this.invariants_.logger.log( 'debug',
+			{ message: 'calling Evaluator in orchestrator...', requestId: this.invariants_.requestId }
+		);
+
+		const response = await fetch(
 			this.evaluatorUri_, {
 				method: 'POST',
 				body: binaryForm,
 				headers: { 'Content-type': 'application/octet-stream' }
 			}
 		);
+
+		this.invariants_.logger.log( 'debug',
+			{ message: '...finished calling Evaluator in orchestrator', requestId: this.invariants_.requestId }
+		);
+
+		return response;
 	}
 
 	/*
@@ -94,9 +105,18 @@ class Evaluator {
 				theMessage = theMessage.replace( /^call\s*/, '' );
 				const Z7 = JSON.parse( theMessage );
 				if ( this.invariants_.getRemainingTime() > 0 ) {
+					this.invariants_.logger.log( 'debug',
+						{ message: 'calling orchestrator...', requestId: this.invariants_.requestId }
+					);
+
 					const normalResult = ( await orchestrate(
 						Z7, this.invariants_, /* implementationSelector= */ null,
 						/* returnNormal= */ true ) ).Z22K1;
+
+					this.invariants_.logger.log( 'debug',
+						{ message: '...finished calling orchestrator', requestId: this.invariants_.requestId }
+					);
+
 					client.send( JSON.stringify( normalResult ) );
 				}
 				// TODO (T334485): Send a death threat to the evaluator if getRemainingTime

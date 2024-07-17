@@ -11,6 +11,7 @@ const {
 	isTrue,
 	isZ24,
 	makeWrappedResultEnvelope,
+	safeJsonStringify,
 	quoteZObject,
 	returnOnFirstError,
 	responseEnvelopeContainsError,
@@ -270,6 +271,10 @@ async function eagerlyEvaluate(
 			if ( keyList.seenKeys.has( key ) && keyList.seenTypes.has( typeIdentity ) ) {
 				continue;
 			} else if ( keyList.length > 80 ) {
+				invariants.logger.log(
+					'warn',
+					{ message: 'Recursion limit: stack limit reached or exceeded', requestId: invariants.requestId }
+				);
 				return makeWrappedResultEnvelope(
 					null,
 					makeErrorInNormalForm(
@@ -840,7 +845,11 @@ async function executeInternal(
 		if ( impl ) {
 			implementations.push( impl );
 		} else {
-			invariants.logger.error( 'Could not create implementation from Z14', { Z14: JSON.stringify( tail.K1 ) } );
+			const stringifiedResult = safeJsonStringify( tail.K1 );
+			invariants.logger.log(
+				'error',
+				{ message: 'Could not create implementation from Z14', requestId: invariants.requestId, info: stringifiedResult }
+			);
 		}
 	} );
 
@@ -993,6 +1002,10 @@ execute = async function (
 	if ( invariants !== null ) {
 		const rateLimitError = invariants.rateLimiter.increment( invariants.requestId );
 		if ( rateLimitError !== null ) {
+			invariants.logger.log(
+				'warn',
+				{ message: 'Rate limit: stack limit reached or exceeded', requestId: invariants.requestId }
+			);
 			return rateLimitError;
 		}
 	}

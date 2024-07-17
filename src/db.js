@@ -54,6 +54,7 @@ class ReferenceResolver {
 			if ( this.wikifunctionsVirtualHost_ !== null ) {
 				fetchOptions.headers = { Host: this.wikifunctionsVirtualHost_ };
 			}
+			// TODO (T369956): add logs before and after fetch()
 			const fetched = await fetch( url, fetchOptions );
 			const result = await fetched.json();
 

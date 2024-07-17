@@ -448,6 +448,14 @@ function isZ24( ZObject ) {
 	return ZID === 'Z24';
 }
 
+function safeJsonStringify( ZObject ) {
+	const { ZWrapper } = require( './ZWrapper.js' );
+	if ( ZObject instanceof ZWrapper ) {
+		ZObject = ZObject.asJSON();
+	}
+	return JSON.stringify( ZObject );
+}
+
 module.exports = {
 	responseEnvelopeContainsError,
 	responseEnvelopeContainsValue,
@@ -467,5 +475,6 @@ module.exports = {
 	returnOnFirstError,
 	traverseZList,
 	unquoteBrashly,
-	unquoteVeryCarefully
+	unquoteVeryCarefully,
+	safeJsonStringify
 };

@@ -6,7 +6,7 @@ const { validatesAsFunctionCall } = require( '../function-schemata/javascript/sr
 const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error.js' );
 const ErrorFormatter = require( '../function-schemata/javascript/src/errorFormatter.js' );
 const { execute } = require( './execute.js' );
-const { isError, makeWrappedResultEnvelope, returnOnFirstError } = require( './utils.js' );
+const { isError, makeWrappedResultEnvelope, safeJsonStringify, returnOnFirstError } = require( './utils.js' );
 const { Invariants } = require( './Invariants.js' );
 const { ZWrapper } = require( './ZWrapper.js' );
 const ImplementationSelector = require( './implementationSelector.js' );
@@ -58,7 +58,11 @@ async function orchestrate( zobject, invariants, implementationSelector = null )
 		);
 	}
 
-	invariants.logger.log( 'info', { message: 'Incoming orchestrator request', info: JSON.stringify( zobject ), requestId: invariants.requestId } );
+	const stringifiedResult = safeJsonStringify( zobject );
+	invariants.logger.log(
+		'info',
+		{ message: 'Incoming orchestrator request', requestId: invariants.requestId, info: stringifiedResult }
+	);
 
 	const callTuples = [
 		[ normalize, [ /* generically= */true, /* withVoid= */ true ], 'normalize' ],
@@ -77,11 +81,10 @@ async function orchestrate( zobject, invariants, implementationSelector = null )
 	try {
 		currentResponseEnvelope = await returnOnFirstError( currentResponseEnvelope, callTuples );
 	} catch ( e ) {
-		const message = `Call tuples failed in returnOnFirstError. Error: ${ e }.`;
-		console.trace( e ); // eslint-disable-line no-console
-		invariants.logger.error( message, { error: e, 'x-request-id': invariants.requestId } );
+		const errorMessage = `Call tuples failed in returnOnFirstError. Error: ${ e }.`;
+		invariants.logger.log( 'error', { message: errorMessage, requestId: invariants.requestId } );
 		// The zobject provides context for a Z507/Evaluation error (and will be quoted there)
-		const zerror = ErrorFormatter.wrapMessageInEvaluationError( message, zobject );
+		const zerror = ErrorFormatter.wrapMessageInEvaluationError( errorMessage, zobject );
 		// This currentResponseEnvelope will be JSON, not a ZWrapper.
 		// makeMappedResultEnvelope will put zerror into a metadata map.
 		currentResponseEnvelope = makeMappedResultEnvelope( null, zerror );

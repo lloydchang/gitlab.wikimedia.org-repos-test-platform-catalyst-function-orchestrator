@@ -233,8 +233,8 @@ function createServer( app ) {
 		);
 		server = addShutdown( server );
 	} ).then( () => {
-		app.logger.log( 'info',
-			{ message: `Worker ${ process.pid } listening on ${ app.conf.interface || '*' }:${ app.conf.port }` } );
+		const logMessage = `Worker ${ process.pid } listening on ${ app.conf.interface || '*' }:${ app.conf.port }`;
+		app.logger.log( 'info', { message: logMessage } );
 
 		// Don't delay incomplete packets for 40ms (Linux default) on
 		// pipelined HTTP sockets. We write in large chunks or buffers, so

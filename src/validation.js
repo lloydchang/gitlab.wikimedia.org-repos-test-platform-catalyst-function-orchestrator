@@ -73,8 +73,13 @@ async function runTypeValidatorDynamic( Z1, Z4, invariants ) {
 	try {
 		// TODO (T296681): Catch errors when async functions reject.
 		return await runValidationFunction( validationFunction, invariants, Z1 );
-	} catch ( err ) {
-		invariants.logger.error( 'Error dynamically running built-in type validator' + JSON.stringify( err.stack ), { err: err } );
+	} catch ( e ) {
+		invariants.logger.log( 'error',
+			{
+				message: `Error dynamically running built-in type validator. Error: ${ e }.`,
+				requestId: invariants.requestId
+			}
+		);
 		return makeWrappedResultEnvelope(
 			null,
 			makeErrorInNormalForm( error.zid_not_found, [ validationIdentity.Z9K1 ] )

@@ -290,10 +290,16 @@ function BUILTIN_SECOND_( ZTypedPair ) {
 
 async function BUILTIN_GET_ENVELOPE_( QuotedZ7, invariants ) {
 	const { orchestrate } = require( './orchestrate.js' );
+	this.invariants_.logger.log( 'debug',
+		{ message: 'calling orchestrator from BUILTIN_GET_ENVELOPE_()...', requestId: this.invariants_.requestId }
+	);
 	const envelope = await orchestrate(
 		unquoteBrashly( QuotedZ7 ),
 		invariants,
 		/* implementationSelector= */ null );
+	this.invariants_.logger.log( 'debug',
+		{ message: '...finished calling orchestrator from BUILTIN_GET_ENVELOPE_()', requestId: this.invariants_.requestId }
+	);
 	const pairType = {
 		Z1K1: wrapInZ9( 'Z7' ),
 		Z7K1: wrapInZ9( 'Z882' ),
@@ -322,8 +328,12 @@ async function BUILTIN_FETCH_PERSISTENT_ZOBJECT_( quotedZ9, invariants ) {
 		envelope = ( await invariants.resolver.dereference( [ ZID ] ) ).get( ZID );
 	} catch ( e ) {
 		const message = `Error thrown by dereference(): ${ e }.`;
+
+		invariants.logger.log( 'error', { message: message, requestId: invariants.requestId } );
+
 		const zerror = ErrorFormatter.createZErrorInstance(
 			error.unknown_error, { errorInformation: message } );
+
 		return makeMappedResultEnvelope( null, zerror );
 	}
 	return envelope;

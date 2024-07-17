@@ -42,18 +42,25 @@ async function propagateResult( requestId, res, result, invariants ) {
 	// an error if it is a ZWrapper.
 	if ( result instanceof ZWrapper ) {
 		logData.response = result;
-		invariants.logger.error( 'propagateResult has erroneously received a ZWrapper', logData );
+		invariants.logger.log(
+			'error',
+			{ message: 'propagateResult has erroneously received a ZWrapper', requestId: requestId, info: logData }
+		);
 		result = result.asJSON();
 	}
 	// (T343176) Make sure to not log the object; it'll explode in logstash
 	logData.response = JSON.stringify( result );
-	invariants.logger.log( 'info', { message: 'Outgoing orchestrator response', info: logData } );
+	invariants.logger.log(
+		'info',
+		{ message: 'Outgoing orchestrator response', requestId: requestId, info: logData }
+	);
 
 	const canonicalized = canonicalize( result );
 
 	if ( responseEnvelopeContainsError( canonicalized ) ) {
 		// If canonicalization fails, return normalized form instead.
-		invariants.logger.log( 'info',
+		invariants.logger.log(
+			'warn',
 			{ message: 'Could not canonicalize; returning the error from function-schemata.', info: logData }
 		);
 		result = canonicalized;
@@ -114,11 +121,15 @@ router.post( '/', async function ( req, res ) {
 
 	try {
 		// Orchestrate!
+		invariants.logger.log( 'debug', { message: 'calling orchestrator...', requestId: invariants.requestId } );
 		const response = await orchestrate( req.body.zobject, invariants );
+
 		clearTimeout( timer );
 		await propagateResult( requestId, res, response, invariants );
+
+		invariants.logger.log( 'debug', { message: '...finished calling orchestrator', requestId: invariants.requestId } );
 	} catch ( error ) {
-		logger.log( 'error', { message: error, requestId: requestId } );
+		invariants.logger.log( 'error', { message: error, requestId: invariants.requestId } );
 		await propagateResult(
 			requestId,
 			res,
