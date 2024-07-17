@@ -17,7 +17,6 @@ let _logger;
  * const { getLogger } = require( '...logger.js' );
  * const logger = getLogger()
  * logger.log('warn', 'hello this is a message');
- * logger.warn('hello this is also a message');
  *
  * @return {LoggerWrapper} The universal logger for this orchestrator app.
  */
