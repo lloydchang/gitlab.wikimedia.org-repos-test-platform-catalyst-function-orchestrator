@@ -2,14 +2,14 @@
 
 const { makeMappedResultEnvelope } = require( '../../../../function-schemata/javascript/src/utils.js' );
 const { readJSON } = require( '../../../../src/fileUtils.js' );
-const { testInputsDir, testOutputsDir } = require( '../../../utils/testFileUtils.js' );
+const { testInputsDir, testObjectsDir, testOutputsDir } = require( '../../../utils/testFileUtils.js' );
 const { attemptOrchestration } = require( '../mswTestRunner.js' );
 const { getServerWithMocks } = require( '../../../utils/mockUtils.js' );
 const { FirstImplementationSelector, RandomImplementationSelector } = require( '../../../../src/implementationSelector.js' );
 
 describe( 'mockedServices – Implementation selector tests', function () {
 
-	const { evaluatorStub, mockServiceWorker } = getServerWithMocks();
+	const { evaluatorStub, mockServiceWorker, wikiStub } = getServerWithMocks();
 
 	before( () => {
 		mockServiceWorker.listen();
@@ -17,6 +17,7 @@ describe( 'mockedServices – Implementation selector tests', function () {
 
 	afterEach( () => {
 		evaluatorStub.reset();
+		wikiStub.reset();
 		mockServiceWorker.resetHandlers();
 	} );
 
@@ -147,4 +148,43 @@ describe( 'mockedServices – Implementation selector tests', function () {
 		/* expectedMissingMetadata= */ [ 'implementationId' ],
 		/* implementationSelector= */ new FirstImplementationSelector()
 	);
+
+	{
+		let ranZ491 = false;
+		const setUpStubs = () => {
+			wikiStub.setZId(
+				'Z490',
+				{
+					Z1K1: 'Z2',
+					Z2K1: { Z1K1: 'Z6', Z6K1: 'Z490' },
+					Z2K2: readJSON( testObjectsDir( 'slow_implementation_Z490.json' ) )
+				},
+				/* error= */ false,
+				/* ephemeral= */ true,
+				/* delay= */ 1000
+			);
+			wikiStub.setZId( 'Z491', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z491' },
+				Z2K2: readJSON( testObjectsDir( 'fast_implementation_Z491.json' ) )
+			} );
+			evaluatorStub.setCodeString( 'Z490', () => makeMappedResultEnvelope( { Z1K1: 'Z6', Z6K1: String( ranZ491 ) }, null ) );
+			evaluatorStub.setCodeString( 'Z491', () => {
+				ranZ491 = true;
+				throw new Error( 'do not run me' );
+			} );
+		};
+		const functionCall = readJSON( testInputsDir( 'evaluated-implementation-race.json' ) );
+		attemptOrchestration(
+			/* testName= */ 'implementation race condition',
+			/* functionCall= */ functionCall,
+			/* expectedResultFile= */ testOutputsDir( 'evaluated-implementation-race.json' ),
+			/* expectedErrorFile= */ null,
+			/* setUpStubs= */ setUpStubs,
+			/* expectedExtraMetadata= */ [],
+			/* expectedMissingMetadata= */ [],
+			/* implementationSelector= */ new FirstImplementationSelector()
+		);
+	}
+
 } );

@@ -814,9 +814,8 @@ async function executeInternal(
 		[ 'Z8K4' ], invariants, /* ignoreList= */ null, /* resolveInternals= */ false,
 		doValidate );
 	const Z8K4 = Z7K1.Z8K4;
-	const implementations = [];
 
-	await traverseZList( Z8K4, async function ( tail ) {
+	let implementations = await traverseZList( Z8K4, async function ( tail ) {
 		// ZID captures the persistent ID when Z14 is a Z9 / Reference,
 		// for Composition and Evaluated implementations.
 		// TODO( T321998 ): If an ID key is added to Z14, this can be removed
@@ -837,13 +836,13 @@ async function executeInternal(
 			impl = await ( Implementation.create( tail.K1, Z14Envelope, ZID ) );
 		} catch ( err ) {
 			if ( err instanceof ZResponseError ) {
-				return err.envelope;
+				return { error: err.envelope };
 			} else {
 				throw err; // unknown error; rethrow
 			}
 		}
 		if ( impl ) {
-			implementations.push( impl );
+			return { implementation: impl };
 		} else {
 			const stringifiedResult = safeJsonStringify( tail.K1 );
 			invariants.logger.log(
@@ -852,6 +851,9 @@ async function executeInternal(
 			);
 		}
 	} );
+	implementations = implementations
+		.map( ( implementation ) => implementation.implementation )
+		.filter( ( implementation ) => implementation !== undefined );
 
 	if ( implementations.length === 0 ) {
 		return makeWrappedResultEnvelope(

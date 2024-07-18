@@ -445,7 +445,7 @@
 					"Z7K1": "Z885",
 					"Z885K1": "Z500"
 				},
-				"Z500K1": "request to http://theevaluator/ failed, reason: The evaluator for ZID Z499 was never set!"
+				"Z500K1": "request to http://theevaluator/ failed, reason: The evaluator for code string Z499K0 = str(int(Z499K1) + int(Z499K2)) was never set!"
 			}
 		}
 	}

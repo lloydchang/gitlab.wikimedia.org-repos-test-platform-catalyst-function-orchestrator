@@ -51,18 +51,23 @@ class MediaWikiStub {
 	 * @param {*} value The JSON definition for this zid.
 	 * @param {boolean} error
 	 * @param {boolean} ephemeral
+	 * @param {number} delay how long to emulate delay in retrieving from MW
 	 */
-	setZId( zid, value = null, error = false, ephemeral = true ) {
+	setZId( zid, value = null, error = false, ephemeral = true, delay = null ) {
 		let theMap;
 		if ( ephemeral ) {
 			theMap = this.ephemeral_;
 		} else {
 			theMap = this.wiki_;
 		}
-		theMap.set( zid, {
+		const valueToSet = {
 			value: value,
 			error: error
-		} );
+		};
+		if ( delay ) {
+			valueToSet.delay = delay;
+		}
+		theMap.set( zid, valueToSet );
 	}
 
 	hasZid( zid ) {
@@ -108,7 +113,8 @@ class EvaluatorStub {
 	}
 
 	reset() {
-		this.evaluator_ = new Map();
+		this.evaluatorByZId_ = new Map();
+		this.evaluatorByCodeString_ = new Map();
 	}
 
 	/**
@@ -129,9 +135,16 @@ class EvaluatorStub {
 		} else {
 			wrappedCallback = callback;
 		}
-		this.evaluator_.set( zid, {
+		this.evaluatorByZId_.set( zid, {
 			statusCode: statusCode,
 			callback: wrappedCallback
+		} );
+	}
+
+	setCodeString( codeString, callback, statusCode = 200 ) {
+		this.evaluatorByCodeString_.set( codeString, {
+			statusCode: statusCode,
+			callback: callback
 		} );
 	}
 
@@ -145,10 +158,19 @@ class EvaluatorStub {
 	 *     {statusCode: number, callback: Function}.
 	 */
 	getZId( zid ) {
-		if ( !( this.evaluator_.has( zid ) ) ) {
+		const result = this.evaluatorByZId_.get( zid );
+		if ( result === undefined ) {
 			throw new EvaluatorError( `The evaluator for ZID ${ zid } was never set!` );
 		}
-		return this.evaluator_.get( zid );
+		return result;
+	}
+
+	getCodeString( codeString ) {
+		const result = this.evaluatorByCodeString_.get( codeString );
+		if ( result === undefined ) {
+			throw new EvaluatorError( `The evaluator for code string ${ codeString } was never set!` );
+		}
+		return result;
 	}
 }
 
@@ -175,12 +197,14 @@ class TestLogger {
  * @return {*} A REST mock handler. Needed for server setup.
  */
 function mockMediaWiki( mediaWikiUri, mediaWikiStub ) {
-	return http.get( mediaWikiUri, ( { request } ) => {
+	return http.get( mediaWikiUri, async ( { request } ) => {
 		// Gets all the ZIDs from the request.
 		const url = new URL( request.url );
 		const zids = url.searchParams.get( 'zids' );
 		// Compose a map of ZID to JSON definition.
 		let result = {};
+
+		const delays = [];
 
 		for ( const ZID of zids.split( '|' ) ) {
 			const retrievedObject = mediaWikiStub.getZId( ZID );
@@ -190,9 +214,18 @@ function mockMediaWiki( mediaWikiUri, mediaWikiStub ) {
 				result = { problem: 'bad' };
 				break;
 			}
+			if ( retrievedObject.delay ) {
+				delays.push(
+					new Promise( ( resolve ) => {
+						setTimeout( resolve, retrievedObject.delay );
+					} ) );
+			}
 			result[ ZID ] = {
 				wikilambda_fetch: JSON.stringify( retrievedObject.value )
 			};
+		}
+		if ( delays.length > 0 ) {
+			await Promise.all( delays );
 		}
 		return HttpResponse.json( result, { status: 200 } );
 	} );
@@ -230,10 +263,18 @@ function mockEvaluator( evaluatorUri, evaluatorStub ) {
 	return http.post( evaluatorUri, async ( { request } ) => {
 		const buffer = await getBufferFromStream( request.body );
 		const functionCall = getWrappedZObjectFromVersionedBinary( buffer );
-		const ZID = functionCall.function.functionName;
-		const { statusCode, callback } = evaluatorStub.getZId( ZID );
-		const value = await callback( functionCall );
-		return HttpResponse.json( value, { status: statusCode } );
+		let theStatusCode, theCallback;
+		try {
+			const ZID = functionCall.function.functionName;
+			const { statusCode, callback } = evaluatorStub.getZId( ZID );
+			[ theStatusCode, theCallback ] = [ statusCode, callback ];
+		} catch ( e ) {
+			const codeString = functionCall.function.codeString;
+			const { statusCode, callback } = evaluatorStub.getCodeString( codeString );
+			[ theStatusCode, theCallback ] = [ statusCode, callback ];
+		}
+		const value = await theCallback( functionCall );
+		return HttpResponse.json( value, { status: theStatusCode } );
 	} );
 }
 
