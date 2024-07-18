@@ -1,7 +1,7 @@
 'use strict';
 
 const builtins = require( './builtins.js' );
-const { createZObjectKey, makeWrappedResultEnvelope, responseEnvelopeContainsError, traverseZList } = require( './utils.js' );
+const { isGenericListType, makeWrappedResultEnvelope, responseEnvelopeContainsError, traverseZList } = require( './utils.js' );
 const { ZEnvelopeWrapper, ZWrapper } = require( './ZWrapper.js' );
 const { convertItemArrayToZList } = require( '../function-schemata/javascript/src/utils.js' );
 const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error.js' );
@@ -211,8 +211,8 @@ async function resolveCodeConverterList( codeConverterList, converterKey, implem
 async function maybeResolveListElementType(
 	sourceZWrapper, destinationObject, destinationObjectKey,
 	codeConverterListKey, converterKey, implementation ) {
-	const typeKey = createZObjectKey( sourceZWrapper.asJSON() );
-	if ( typeKey.ZID_ !== 'Z881' ) {
+	const typeKey = sourceZWrapper.asJSON();
+	if ( !isGenericListType( typeKey ) ) {
 		return null;
 	}
 	const elementTypeEnvelope = await sourceZWrapper.Z4K2.K1.Z3K1.resolve(

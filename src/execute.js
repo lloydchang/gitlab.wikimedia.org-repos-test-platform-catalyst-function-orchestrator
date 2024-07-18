@@ -7,7 +7,7 @@ const { BaseFrame, EmptyFrame } = require( './frame.js' );
 const { Composition, Implementation, Evaluated, EvaluatorError, ZResponseError } = require( './implementation.js' );
 const { FirstImplementationSelector } = require( './implementationSelector.js' );
 const {
-	createZObjectKey,
+	isGenericListType,
 	isTrue,
 	isZ24,
 	makeWrappedResultEnvelope,
@@ -22,8 +22,9 @@ const { MutationType, ZWrapper } = require( './ZWrapper.js' );
 const { resolveListType } = require( './builtins.js' );
 const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error.js' );
 const {
+	createZObjectKey,
 	findFunctionIdentity,
-	findIdentity,
+	findTypeIdentity,
 	getError,
 	isGlobalKey,
 	isString,
@@ -259,7 +260,7 @@ async function eagerlyEvaluate(
 		typeIdentity = zobject.Z1K1;
 		identityKeys = new Set();
 	} else {
-		typeIdentity = JSON.stringify( findIdentity( zobject.Z1K1 ).asJSON() );
+		typeIdentity = JSON.stringify( findTypeIdentity( zobject.Z1K1 ).asJSON() );
 		identityKeys = await getIdentityKeys( zobject, invariants );
 	}
 
@@ -767,11 +768,11 @@ async function executeInternal(
 
 	const newScope = new Frame( zobject.getScope() );
 	zobject.setScope( newScope );
-	const typeKey = createZObjectKey( zobject );
+	const zObjectKey = createZObjectKey( zobject.asJSONEphemeral() );
 	if ( invariants && invariants.orchestratorConfig.addNestedMetadata ) {
-		newScope.metadata.set( 'zObjectKey', typeKey.asString() );
+		newScope.metadata.set( 'zObjectKey', zObjectKey );
 	}
-	if ( typeKey.ZID_ === 'Z881' && !resolveInternals ) {
+	if ( isGenericListType( zobject ) && !resolveInternals ) {
 		// TODO (T305459): Tighten number of cases where `resolveInternals` is set to false.
 		return ZWrapper.create(
 			await resolveListType( zobject.Z881K1 ),

@@ -3,11 +3,11 @@
 const assert = require( '../utils/assert.js' );
 const {
 	createSchema,
-	createZObjectKey,
 	generateError,
 	getEvaluatorAndOrchestratorConfigsForEnvironment,
 	getTimeoutForEnvironment,
 	isError,
+	isGenericListType,
 	isGenericType,
 	isRefOrString,
 	makeBoolean,
@@ -42,6 +42,45 @@ const goodZ22 = makeMappedResultEnvelope(
 const badZ22 = makeMappedResultEnvelope(
 	null, generateError( 'extremely exciting but morally flawed error string' )
 );
+
+const listFunctionCall = {
+	Z1K1: { Z1K1: 'Z9', Z9K1: 'Z7' },
+	Z7K1: { Z1K1: 'Z9', Z9K1: 'Z881' },
+	Z881K1: { Z1K1: 'Z9', Z9K1: 'Z1' }
+};
+
+const listType = {
+	Z1K1: { Z1K1: 'Z9', Z9K1: 'Z4' },
+	Z4K1: {
+		Z1K1: { Z1K1: 'Z9', Z9K1: 'Z7' },
+		Z7K1: { Z1K1: 'Z9', Z9K1: 'Z881' },
+		Z881K1: { Z1K1: 'Z9', Z9K1: 'Z1' }
+	},
+	Z4K2: {
+		Z1K1: {
+			Z1K1: { Z1K1: 'Z9', Z9K1: 'Z7' },
+			Z7K1: { Z1K1: 'Z9', Z9K1: 'Z881' },
+			Z881K1: { Z1K1: 'Z9', Z9K1: 'Z3' }
+		},
+		K1: {
+			Z1K1: { Z1K1: 'Z9', Z9K1: 'Z3' },
+			Z3K1: { Z1K1: 'Z9', Z9K1: 'Z1' },
+			Z3K2: { Z1K1: 'Z6', Z6K1: 'K1' },
+			Z3K3: { Z1K1: 'Z9', Z9K1: 'Z1212' }
+		},
+		K2: {
+			Z1K1: {
+				Z1K1: { Z1K1: 'Z9', Z9K1: 'Z7' },
+				Z7K1: { Z1K1: 'Z9', Z9K1: 'Z881' },
+				Z881K1: { Z1K1: 'Z9', Z9K1: 'Z3' }
+			}
+		}
+	},
+	Z4K3: { Z1K1: 'Z9', Z9K1: 'Z1000' }
+};
+
+const embeddedListType = { ...listType };
+embeddedListType.Z4K1 = { ...listType };
 
 const embeddedType = {
 	Z1K1: { Z1K1: 'Z9', Z9K1: 'Z4' },
@@ -187,24 +226,6 @@ describe( 'utils test', function () {
 		assert.deepEqual( isRefOrString( theObject ), false );
 	} );
 
-	// createZObjectKey
-
-	it( 'createZObjectKey from ZWrapper', () => {
-		const theObject = ZWrapper.create( {
-			Z1K1: { Z1K1: 'Z9', Z9K1: 'Z10000' },
-			Z10000K1: { Z1K1: 'Z9', Z9K1: 'Z6' }
-		}, new EmptyFrame() );
-		assert.deepEqual( createZObjectKey( theObject ).asString(), 'Z10000{"Z10000K1":"Z6"}' );
-	} );
-
-	it( 'createZObjectKey from unwrapped object', () => {
-		const theObject = {
-			Z1K1: { Z1K1: 'Z9', Z9K1: 'Z10000' },
-			Z10000K1: { Z1K1: 'Z9', Z9K1: 'Z6' }
-		};
-		assert.deepEqual( createZObjectKey( theObject ).asString(), 'Z10000{"Z10000K1":"Z6"}' );
-	} );
-
 	// createSchema
 
 	it( 'createSchema for ZWrapped Z9/Z6', () => {
@@ -245,6 +266,24 @@ describe( 'utils test', function () {
 
 	it( 'isError with non-error', () => {
 		assert.deepEqual( isError( tenThou ), false );
+	} );
+
+	// isGenericListType
+
+	it( 'isGenericListType: bare function call', () => {
+		assert.deepEqual( isGenericListType( listFunctionCall ), true );
+	} );
+
+	it( 'isGenericListType: Z4 with function call in Z4K1', () => {
+		assert.deepEqual( isGenericListType( listType ), true );
+	} );
+
+	it( 'isGenericListType: Z4 with Z4 with function call in Z4K1 in Z4K1', () => {
+		assert.deepEqual( isGenericListType( embeddedListType ), true );
+	} );
+
+	it( 'isGenericListType: not a list', () => {
+		assert.deepEqual( isGenericListType( embeddedType ), false );
 	} );
 
 	// isGenericType

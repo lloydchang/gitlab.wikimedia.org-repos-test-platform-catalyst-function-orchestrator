@@ -1978,10 +1978,7 @@ describe( 'orchestrate', function () {
 		/* testName= */ 'function call for Z899 (unquote) with degenerate input',
 		/* functionCall= */ readJSON( testInputsDir( 'Z899-degenerate.json' ) ),
 		/* expectedResultFile= */ null,
-		/* expectedErrorFile= */ testOutputsDir( 'Z899-degenerate_expected.json' ),
-		/* setUpStubs= */ null,
-		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
+		/* expectedErrorFile= */ testOutputsDir( 'Z899-degenerate_expected.json' )
 	);
 
 	attemptOrchestration(
@@ -2276,6 +2273,43 @@ describe( 'orchestrate', function () {
 			/* testName= */ 'Test list output with on-wiki custom type converters',
 			/* functionCall= */ readJSON( testInputsDir( 'call-with-type-converters-list-output.json' ) ),
 			/* expectedResultFile= */ testOutputsDir( 'list_output_on_wiki_type_converters_expected.json' ),
+			/* expectedErrorFile= */ null,
+			setUpStubs
+		);
+	}
+
+	{
+		const setUpStubs = () => {
+			wikiStub.setZId( 'Z400', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z400' },
+				Z2K2: readJSON( testObjectsDir( 'infinite-strings-Z400.json' ) )
+			} );
+			wikiStub.setZId( 'Z421', {
+				Z1K1: 'Z2',
+				Z2K1: { Z1K1: 'Z6', Z6K1: 'Z421' },
+				Z2K2: readJSON( testObjectsDir( 'infinite-strings-Z421.json' ) )
+			} );
+			evaluatorStub.setZId(
+				'Z400',
+				() => {
+					return makeMappedResultEnvelope( {
+						Z1K1: 'Z6',
+						Z6K1: 'ab'
+					}, null );
+				}
+			);
+		};
+		const giganticKeyCall = {
+			Z1K1: 'Z7',
+			Z7K1: 'Z400',
+			Z400K1: 'a',
+			Z400K2: 'b'
+		};
+		attemptOrchestration(
+			/* testName= */ 'formerly gigantic zObjectKey',
+			/* functionCall= */ giganticKeyCall,
+			/* expectedResultFile= */ testOutputsDir( 'nested-metadata-gigantic-key_expected.json' ),
 			/* expectedErrorFile= */ null,
 			setUpStubs
 		);

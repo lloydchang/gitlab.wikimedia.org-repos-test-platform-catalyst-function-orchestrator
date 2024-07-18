@@ -8,6 +8,9 @@ const {
 	validatesAsReference
 } = require( '../function-schemata/javascript/src/schema.js' );
 const {
+	createZObjectKey,
+	findFunctionIdentity,
+	findTypeIdentity,
 	isUserDefined,
 	getHead,
 	getTail,
@@ -17,8 +20,7 @@ const {
 	isZMap,
 	isZReference,
 	makeTrue,
-	getZMapValue,
-	ZObjectKeyFactory
+	getZMapValue
 } = require( '../function-schemata/javascript/src/utils.js' );
 const { EmptyFrame } = require( './frame.js' );
 
@@ -71,14 +73,6 @@ function isRefOrString( Z1 ) {
 	);
 }
 
-function createZObjectKey( ZObject ) {
-	const { ZWrapper } = require( './ZWrapper.js' );
-	if ( ZObject instanceof ZWrapper ) {
-		ZObject = ZObject.asJSONEphemeral();
-	}
-	return ZObjectKeyFactory.create( ZObject );
-}
-
 function createSchema( Z1 ) {
 	// TODO (T302032): Use function-schemata version of findIdentity to improve
 	// type inference here.
@@ -97,7 +91,7 @@ function createSchema( Z1 ) {
 		return normalFactory.create( Z1K1.Z9K1 );
 	}
 	const result = normalFactory.createUserDefined( [ Z1K1 ] );
-	const key = createZObjectKey( Z1K1 ).asString();
+	const key = createZObjectKey( Z1K1 );
 	return result.get( key );
 }
 
@@ -150,6 +144,19 @@ function isGenericType( Z1 ) {
 	} catch ( err ) {
 		return false;
 	}
+}
+
+function isGenericListType( Z1K1 ) {
+	const typeIdentity = findTypeIdentity( Z1K1 );
+	const theFunction = typeIdentity.Z7K1;
+	if ( theFunction === undefined ) {
+		return false;
+	}
+	const functionIdentity = findFunctionIdentity( theFunction );
+	if ( functionIdentity && functionIdentity.Z9K1 === 'Z881' ) {
+		return true;
+	}
+	return false;
 }
 
 /**
@@ -460,11 +467,11 @@ module.exports = {
 	responseEnvelopeContainsError,
 	responseEnvelopeContainsValue,
 	createSchema,
-	createZObjectKey,
 	generateError,
 	getEvaluatorAndOrchestratorConfigsForEnvironment,
 	getTimeoutForEnvironment,
 	isError,
+	isGenericListType,
 	isGenericType,
 	isRefOrString,
 	isTrue,
