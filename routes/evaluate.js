@@ -112,7 +112,11 @@ router.post( '/', async function ( req, res ) {
 	orchestratorConfig.doValidate = req.body.doValidate === undefined ? true : req.body.doValidate;
 
 	// Initialize invariants.
-	const resolver = new ReferenceResolver( wikiUri, wikifunctionsVirtualHost );
+	const referenceLogFunction = ( message ) => {
+		logger.log( 'debug', { message, requestId } );
+	};
+	const resolver = new ReferenceResolver(
+		wikiUri, wikifunctionsVirtualHost, referenceLogFunction );
 	const evaluators = evaluatorConfigs.map(
 		( evaluatorConfig ) => new Evaluator( evaluatorConfig, logger ) );
 	const invariants = new Invariants(
