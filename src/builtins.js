@@ -340,10 +340,10 @@ async function BUILTIN_FETCH_PERSISTENT_ZOBJECT_( quotedZ9, invariants ) {
 }
 
 function BUILTIN_EQUALS_BOOLEAN_( firstBoolean, secondBoolean ) {
-	return makeMappedResultEnvelope(
-		makeBoolean( ( firstBoolean.Z40K1.Z9K1 === secondBoolean.Z40K1.Z9K1 ) ),
-		null
-	);
+	const isFirstTrue = isTrue( firstBoolean );
+	const isSecondTrue = isTrue( secondBoolean );
+	const result = ( isFirstTrue && isSecondTrue ) || ( !isFirstTrue && !isSecondTrue );
+	return makeMappedResultEnvelope( makeBoolean( result ), null );
 }
 
 function getLanguageMap() {
