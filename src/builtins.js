@@ -122,7 +122,8 @@ function BUILTIN_VALUE_BY_KEY_( ZKeyReference, ZObject ) {
 }
 
 function BUILTIN_VALUES_BY_KEYS_( ZKeyReferences, ZObject ) {
-	const keyrefs = convertZListToItemArray( ZKeyReferences );
+	const keyrefs = ( ZKeyReferences === undefined ) ? [] :
+		convertZListToItemArray( ZKeyReferences );
 	const pairType = {
 		Z1K1: wrapInZ9( 'Z7' ),
 		Z7K1: wrapInZ9( 'Z882' ),
@@ -205,7 +206,7 @@ function abstractRecursive( ZList ) {
 		return ZList.Z6K1;
 	}
 	const result = {};
-	const arrayOfPairs = convertZListToItemArray( ZList );
+	const arrayOfPairs = ( ZList === undefined ) ? [] : convertZListToItemArray( ZList );
 	for ( const pair of arrayOfPairs ) {
 		const ZKeyReference = pair.K1;
 		result[ ZKeyReference.Z39K1.Z6K1 ] = abstractRecursive( pair.K2 );
@@ -403,7 +404,7 @@ function BUILTIN_STRING_TO_CHARS_( ZString ) {
 }
 
 function charsToStringInternal( list ) {
-	const ZCodePoints = convertZListToItemArray( list );
+	const ZCodePoints = ( list === undefined ) ? [] : convertZListToItemArray( list );
 	const result = [];
 	for ( const ZCodePoint of ZCodePoints ) {
 		result.push( ZCodePoint.Z6K1 || ZCodePoint.Z86K1.Z6K1 );
@@ -435,7 +436,7 @@ async function applyFunctionToList( someFunction, itemArray, invariants ) {
 }
 
 async function BUILTIN_FILTER_FUNCTION_( someFunction, someList, invariants ) {
-	const itemArray = convertZListToItemArray( someList );
+	const itemArray = ( someList === undefined ) ? [] : convertZListToItemArray( someList );
 	const results = await applyFunctionToList( someFunction, itemArray, invariants );
 	const goodResults = [];
 	for ( let i = 0; i < results.length; ++i ) {
@@ -461,7 +462,7 @@ async function BUILTIN_FILTER_FUNCTION_( someFunction, someList, invariants ) {
 }
 
 async function BUILTIN_MAP_FUNCTION_( someFunction, someList, invariants ) {
-	const itemArray = convertZListToItemArray( someList );
+	const itemArray = ( someList === undefined ) ? [] : convertZListToItemArray( someList );
 	const results = await applyFunctionToList( someFunction, itemArray, invariants );
 	const goodResults = [];
 	for ( const result of results ) {
@@ -477,7 +478,7 @@ async function BUILTIN_MAP_FUNCTION_( someFunction, someList, invariants ) {
 
 async function BUILTIN_REDUCE_FUNCTION_( someFunction, someList, someObject, invariants ) {
 	const { execute } = require( './execute.js' );
-	const itemArray = convertZListToItemArray( someList );
+	const itemArray = ( someList === undefined ) ? [] : convertZListToItemArray( someList );
 	let resultSoFar = someObject;
 	for ( const otherParameter of itemArray ) {
 		const ZFunctionCall = {
@@ -620,7 +621,7 @@ function BUILTIN_EMPTY_VALIDATOR_( targetZObject ) {
  * @return {Object} a Typed List of Z5/Error.
  */
 function arrayValidator( list, key, identity ) {
-	const keys = convertZListToItemArray( list ).map( key );
+	const keys = ( ( list === undefined ) ? [] : convertZListToItemArray( list ) ).map( key );
 	const errorInfo = [];
 
 	const seen = new Set();
@@ -771,7 +772,8 @@ async function BUILTIN_FUNCTION_CALL_VALIDATOR_( ZQuote, invariants ) {
 async function BUILTIN_MULTILINGUAL_TEXT_VALIDATOR_( ZQuote, invariants ) {
 	const ZObject = unquoteBrashly( ZQuote );
 	const errors = [];
-	const ZMonolingualStrings = convertZListToItemArray( ZObject.Z12K1 );
+	const ZMonolingualStrings = ( ZObject.Z12K1 === undefined ) ? [] :
+		convertZListToItemArray( ZObject.Z12K1 );
 	const languages = await Promise.all( ZMonolingualStrings.map( async ( ZMonolingualString ) =>
 		( await ZMonolingualString.resolveKey( [ 'Z11K1', 'Z60K1', 'Z6K1' ], invariants ) ).Z22K1.Z6K1
 	) );
@@ -794,7 +796,8 @@ async function BUILTIN_MULTILINGUAL_TEXT_VALIDATOR_( ZQuote, invariants ) {
 function BUILTIN_MULTILINGUAL_STRINGSET_VALIDATOR_( ZQuote ) {
 	const ZObject = unquoteBrashly( ZQuote );
 	const errors = [];
-	const ZMonolingualStringSets = convertZListToItemArray( ZObject.Z32K1 );
+	const ZMonolingualStringSets = ( ZObject.Z32K1 === undefined ) ? [] :
+		convertZListToItemArray( ZObject.Z32K1 );
 	const languages = ZMonolingualStringSets.map(
 		( ZMonolingualStringSet ) => ZMonolingualStringSet.Z31K1.Z60K1.Z6K1
 	);
