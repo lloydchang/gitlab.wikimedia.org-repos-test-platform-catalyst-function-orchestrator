@@ -67,7 +67,7 @@ class ZWrapper extends ZWrapperBase {
 	 *
 	 * @param {string|Object|ZWrapper} zobjectJSON The JSON representation of the ZObject)
 	 * @param {BaseFrame} scope The ZObject with whose scope this wrapped object exists
-	 * @param {Object} parentPointer pointer pointing to current ZWrapper to parent scope
+	 * @param {ZWrapper|null} parentPointer pointer pointing to current ZWrapper to parent scope
 	 * @return {ZWrapper|string} new creation of ZWrapper
 	 */
 	static create( zobjectJSON, scope = null, parentPointer = null ) {
@@ -133,13 +133,19 @@ class ZWrapper extends ZWrapperBase {
 				value = ZWrapper.createInternal_( value, null, this );
 			}
 			this.original_.set( key, value );
-			this.keys_.add( key );
-			Object.defineProperty( this, key, {
+		}
+		ZWrapper.defineProperties( this, keys );
+	}
+
+	static defineProperties( theWrapper, keys ) {
+		for ( const key of keys ) {
+			theWrapper.keys_.add( key );
+			Object.defineProperty( theWrapper, key, {
 				get: function () {
-					return this.getNameEphemeral( key );
+					return theWrapper.getNameEphemeral( key );
 				},
 				set: function ( newValue ) {
-					this.setName( key, newValue );
+					theWrapper.setName( key, newValue );
 				}
 			} );
 		}
@@ -148,38 +154,26 @@ class ZWrapper extends ZWrapperBase {
 	/**
 	 * Get a copy of this object.
 	 *
+	 * @param {ZWrapper|null} parentPointer pointer pointing to current ZWrapper to parent scope
 	 * @return {ZWrapper}
 	 */
-	copy() {
+	copy( parentPointer = null ) {
 		const result = new ZWrapper();
-		result.scope_ = this.getScope();
-		for ( const entry of this.original_.entries() ) {
-			const key = entry[ 0 ];
-			let originalValue = entry[ 1 ];
-			if ( originalValue instanceof ZWrapper ) {
-				originalValue = originalValue.copy();
-			}
-			result.original_.set( key, originalValue );
-		}
-		for ( const entry of this.resolved_.entries() ) {
-			const key = entry[ 0 ];
-			let resolvedValue = entry[ 1 ];
-			if ( resolvedValue instanceof ZWrapper ) {
-				resolvedValue = resolvedValue.copy();
-			}
-			result.resolved_.set( key, resolvedValue );
-		}
-		for ( const key of this.keys() ) {
-			result.keys_.add( key );
-			Object.defineProperty( result, key, {
-				get: function () {
-					return this.getNameEphemeral( key );
-				},
-				set: function ( newValue ) {
-					this.setName( key, newValue );
+		result.scope_ = this.scope_;
+		result.parent_ = parentPointer || this.parent_;
+		for ( const mapName of [ 'original_', 'resolved_', 'resolvedEphemeral_' ] ) {
+			const thisMap = this[ mapName ];
+			const copyMap = result[ mapName ];
+			for ( const entry of thisMap.entries() ) {
+				const key = entry[ 0 ];
+				let value = entry[ 1 ];
+				if ( value instanceof ZWrapper ) {
+					value = value.copy( /* parentPointer= */ result );
 				}
-			} );
+				copyMap.set( key, value );
+			}
 		}
+		ZWrapper.defineProperties( result, this.keys() );
 		return result;
 	}
 
