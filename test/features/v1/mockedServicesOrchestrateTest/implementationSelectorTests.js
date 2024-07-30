@@ -7,6 +7,24 @@ const { attemptOrchestration } = require( '../mswTestRunner.js' );
 const { getServerWithMocks } = require( '../../../utils/mockUtils.js' );
 const { FirstImplementationSelector, RandomImplementationSelector } = require( '../../../../src/implementationSelector.js' );
 
+class SnoopingImplementationSelector {
+
+	constructor( resultList ) {
+		this.resultList_ = resultList;
+	}
+
+	* generate( implementations ) {
+		for ( const implementation of implementations ) {
+			const keys = [ ...implementation.getZ14().keys() ];
+			keys.sort();
+			this.resultList_.push( keys.join( ',' ) );
+		}
+		for ( const implementation of implementations ) {
+			yield implementation;
+		}
+	}
+}
+
 describe( 'mockedServices – Implementation selector tests', function () {
 
 	const { evaluatorStub, mockServiceWorker, wikiStub } = getServerWithMocks();
@@ -184,6 +202,51 @@ describe( 'mockedServices – Implementation selector tests', function () {
 			/* expectedExtraMetadata= */ [],
 			/* expectedMissingMetadata= */ [],
 			/* implementationSelector= */ new FirstImplementationSelector()
+		);
+	}
+
+	{
+		const proofsOfResolution = [];
+		const implementationSelector = new SnoopingImplementationSelector( proofsOfResolution );
+		const functionCall = readJSON( testInputsDir( 'resolved-implementation-proof.json' ) );
+		const setUpStubs = () => {
+			wikiStub.setZId(
+				'Z490',
+				{
+					Z1K1: 'Z2',
+					Z2K1: { Z1K1: 'Z6', Z6K1: 'Z491' },
+					Z2K2: functionCall.Z7K1
+				}
+			);
+			wikiStub.setZId(
+				'Z491',
+				{
+					Z1K1: 'Z2',
+					Z2K1: { Z1K1: 'Z6', Z6K1: 'Z491' },
+					Z2K2: readJSON( testObjectsDir( 'prove_resolution_Z7_491.json' ) )
+				}
+			);
+			wikiStub.setZId(
+				'Z492',
+				{
+					Z1K1: 'Z2',
+					Z2K1: { Z1K1: 'Z6', Z6K1: 'Z492' },
+					Z2K2: readJSON( testObjectsDir( 'prove_resolution_Z9_492.json' ) )
+				}
+			);
+			evaluatorStub.setCodeString( 'Z492', () => {
+				return makeMappedResultEnvelope( { Z1K1: 'Z6', Z6K1: proofsOfResolution.join( '|' ) } );
+			} );
+		};
+		attemptOrchestration(
+			/* testName= */ 'prove that all implementations are resolved before running',
+			/* functionCall= */ functionCall,
+			/* expectedResultFile= */ testOutputsDir( 'resolved-implementation-proof.json' ),
+			/* expectedErrorFile= */ null,
+			/* setUpStubs= */ setUpStubs,
+			/* expectedExtraMetadata= */ [],
+			/* expectedMissingMetadata= */ [],
+			/* implementationSelector= */ implementationSelector
 		);
 	}
 
