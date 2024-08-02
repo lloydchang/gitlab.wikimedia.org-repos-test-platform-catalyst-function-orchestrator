@@ -17,7 +17,7 @@ const {
 	convertArrayToKnownTypedList,
 	convertZListToItemArray,
 	findFunctionIdentity,
-	findIdentity,
+	findTypeIdentity,
 	getHead,
 	getTail,
 	isEmptyZList,
@@ -682,7 +682,7 @@ function BUILTIN_Z4_TYPE_VALIDATOR_( ZQuote ) {
 	const ZObject = unquoteBrashly( ZQuote );
 	// TODO (T364044): Use a unified findIdentity function rather than
 	// a type-specific one.
-	let typeIdentity = findIdentity( ZObject );
+	let typeIdentity = findTypeIdentity( ZObject );
 	if ( typeIdentity ) {
 		typeIdentity = typeIdentity.Z9K1;
 	}
