@@ -9,7 +9,7 @@ const { convertZListToItemArray, findFunctionIdentity } = require( '../function-
 const { EmptyFrame } = require( './frame.js' );
 
 function createValidatorZ7( Z8, ...Z1s ) {
-	const argumentDeclarations = convertZListToItemArray( Z8.Z8K1 );
+	const argumentDeclarations = convertZListToItemArray( Z8.Z8K1 || [] );
 	if ( argumentDeclarations.length !== Z1s.length ) {
 		// TODO (T2926668): Call BUILTIN_FUNCTION_CALL_VALIDATOR_ on result to
 		// avoid argument mismatches.

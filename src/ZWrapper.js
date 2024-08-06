@@ -746,7 +746,7 @@ class ZEnvelopeWrapper extends ZWrapper {
 			return;
 		}
 		const scopeMetadata = this.getScope().metadata;
-		const entries = convertZListToItemArray( envelopeMetadata.K1 );
+		const entries = convertZListToItemArray( envelopeMetadata.K1 || [] );
 		for ( const entry of entries ) {
 			const key = entry.K1.Z6K1;
 			const value = entry.K2;
