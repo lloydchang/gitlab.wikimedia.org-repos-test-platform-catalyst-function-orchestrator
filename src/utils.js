@@ -74,8 +74,6 @@ function isRefOrString( Z1 ) {
 }
 
 function createSchema( Z1 ) {
-	// TODO (T302032): Use function-schemata version of findIdentity to improve
-	// type inference here.
 	let Z1K1 = Z1.Z1K1;
 	const { ZWrapper } = require( './ZWrapper.js' );
 	if ( Z1K1 instanceof ZWrapper ) {

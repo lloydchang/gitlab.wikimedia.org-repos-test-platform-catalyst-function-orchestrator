@@ -17,7 +17,7 @@ const {
 	convertArrayToKnownTypedList,
 	convertZListToItemArray,
 	findFunctionIdentity,
-	findTypeIdentity,
+	findTypeDefinition,
 	getHead,
 	getTail,
 	isEmptyZList,
@@ -663,8 +663,6 @@ function arrayValidator( list, key, identity ) {
 
 function BUILTIN_FUNCTION_VALIDATOR_( ZQuote ) {
 	const ZObject = unquoteBrashly( ZQuote );
-	// TODO (T364044): Use a unified findIdentity function rather than
-	// a type-specific one.
 	let functionIdentity = findFunctionIdentity( ZObject );
 	if ( functionIdentity ) {
 		functionIdentity = functionIdentity.Z9K1;
@@ -680,16 +678,14 @@ function BUILTIN_FUNCTION_VALIDATOR_( ZQuote ) {
 
 function BUILTIN_Z4_TYPE_VALIDATOR_( ZQuote ) {
 	const ZObject = unquoteBrashly( ZQuote );
-	// TODO (T364044): Use a unified findIdentity function rather than
-	// a type-specific one.
-	let typeIdentity = findTypeIdentity( ZObject );
-	if ( typeIdentity ) {
-		typeIdentity = typeIdentity.Z9K1;
+	let typeDefinition = findTypeDefinition( ZObject );
+	if ( typeDefinition ) {
+		typeDefinition = typeDefinition.Z9K1;
 	}
 	const errors = arrayValidator(
 		ZObject.Z4K2,
 		( x ) => x.Z3K2.Z6K1,
-		typeIdentity
+		typeDefinition
 	);
 
 	return makeValidatorResultEnvelope( ZQuote, errors );
@@ -869,8 +865,6 @@ function BUILTIN_GENERIC_PAIR_TYPE_( firstType, secondType ) {
 function BUILTIN_GENERIC_MAP_TYPE_( keyType, valueType, invariants ) {
 	// TODO (T302015) When ZMap keys are extended beyond Z6/String, update accordingly
 	const allowedKeyTypes = [ 'Z6', 'Z39' ];
-	// TODO (T302032): Use function-schemata version of findIdentity to improve
-	// type inference here.
 	let identity = keyType;
 	while ( identity.Z4K1 !== undefined ) {
 		identity = identity.Z4K1;
