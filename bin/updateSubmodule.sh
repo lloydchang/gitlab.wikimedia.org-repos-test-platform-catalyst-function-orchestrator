@@ -41,7 +41,7 @@ fi
 # Generate commit summary
 # TODO recurse
 NEWCHANGES=$(git log ..$TARGET --format=' - `%h` %s' --no-merges --topo-order --reverse --color=never)
-TASKS=$(git log --format=format:%B ..$TARGET | grep "Bug: T" | sort | uniq | sed '$!s/$/ \\/')
+TASKS=$(git log --format=format:%B ..$TARGET | grep "Bug: T" | sort | uniq | sed '$!s/$/  /')
 NEWCHANGESDISPLAY=$(git log ..$TARGET --oneline --no-merges --topo-order --reverse --color=always)
 COMMITMSG=$(cat <<END
 Update function-schemata sub-module to $TARGETDESC
