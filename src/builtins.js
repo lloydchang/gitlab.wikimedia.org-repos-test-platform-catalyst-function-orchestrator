@@ -471,7 +471,9 @@ async function BUILTIN_MAP_FUNCTION_( someFunction, someList, invariants ) {
 		}
 		goodResults.push( result.Z22K1 );
 	}
-	// TODO (T338407): Constrain list's type by return type of someFunction.
+	// TODO (T338407): Constrain list's type by return type of someFunction ...
+	// TODO (T370028): ... BUT changing this will break a workaround currently
+	// in use by the community, so tread carefully.
 	const resultList = convertArrayToKnownTypedList( goodResults, wrapInZ9( 'Z1' ) );
 	return makeMappedResultEnvelope( resultList );
 }
