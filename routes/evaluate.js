@@ -78,6 +78,10 @@ router.post( '/', async function ( req, res ) {
 	const requestId = req.context.reqId;
 
 	const timeoutInMilliseconds = getTimeoutForEnvironment( process.env, defaultTimeout, logger );
+
+	// TODO (T373030): This is brittle and unmaintainable; we should restructure
+	// this and eliminate all calls to propagateResult.
+	let invariants; // eslint-disable-line prefer-const
 	const timer = setTimeout(
 		async function () {
 			await propagateResult(
@@ -90,7 +94,7 @@ router.post( '/', async function ( req, res ) {
 						[ wrapInZ6( timeoutInMilliseconds.toString() + ' ms' ) ]
 					)
 				).asJSON(),
-				logger
+				invariants
 			);
 		},
 		timeoutInMilliseconds
@@ -119,7 +123,7 @@ router.post( '/', async function ( req, res ) {
 		wikiUri, wikifunctionsVirtualHost, referenceLogFunction );
 	const evaluators = evaluatorConfigs.map(
 		( evaluatorConfig ) => new Evaluator( evaluatorConfig, logger ) );
-	const invariants = new Invariants(
+	invariants = new Invariants(
 		resolver, evaluators, orchestratorConfig, getRemainingTime,
 		requestId, logger );
 
