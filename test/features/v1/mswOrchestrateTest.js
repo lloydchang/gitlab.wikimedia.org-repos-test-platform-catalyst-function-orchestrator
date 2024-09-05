@@ -12,15 +12,15 @@ const {
 const assert = require( '../../utils/assert.js' );
 const { readJSON } = require( '../../../src/fileUtils.js' );
 const normalize = require( '../../../function-schemata/javascript/src/normalize.js' );
-const { testInputsDir, testOutputsDir, testObjectsDir, schemataDefinitionsDir } = require( '../../utils/testFileUtils.js' );
+const { testInputsDir, testOutputsDir, testObjectsDir, testWikidataDir, schemataDefinitionsDir } = require( '../../utils/testFileUtils.js' );
 const { makeErrorInNormalForm, error } = require( '../../../function-schemata/javascript/src/error.js' );
-const { getServerWithMocks, getTestInvariants, EVAL_URI, WIKI_URI } = require( '../../utils/mockUtils.js' );
+const { getServerWithMocks, getTestInvariants, EVAL_URI, WIKI_URI, WIKIDATA_URI } = require( '../../utils/mockUtils.js' );
 const { attemptOrchestration } = require( './mswTestRunner.js' );
 const { orchestrate } = require( '../../../src/orchestrate.js' );
 
 describe( 'orchestrate', function () {
 
-	const { wikiStub, evaluatorStub, mockServiceWorker } = getServerWithMocks();
+	const { wikiStub, wikidataStub, evaluatorStub, mockServiceWorker } = getServerWithMocks();
 
 	before( () => {
 		mockServiceWorker.listen();
@@ -36,7 +36,7 @@ describe( 'orchestrate', function () {
 		mockServiceWorker.close();
 	} );
 
-	// TODO: Elminate all of these tests and split instead into more specific test suite files
+	// TODO: Eliminate all of these tests and split instead into more specific test suite files
 
 	{
 		const setUpStubs = () => {
@@ -1080,10 +1080,84 @@ describe( 'orchestrate', function () {
 			}
 		};
 		attemptOrchestration(
-			/* testName= */ 'Test that Z828 catches an error thrown by dereference()',
+			/* testName= */ 'Test that Z828 catches an error thrown by dereferenceZObjects()',
 			/* functionCall= */ call,
 			/* expectedResultFile= */ null,
 			/* expectedErrorFile= */ testOutputsDir( 'error_thrown_by_dereference_expected.json' )
+		);
+	}
+
+	{
+		const setUpStubs = () => {
+			wikidataStub.setEntityId( 'L3435', readJSON( testWikidataDir( 'L3435.json' ) ) );
+		};
+		const call = {
+			Z1K1: 'Z7',
+			Z7K1: 'Z6825',
+			Z6825K1: 'L3435'
+		};
+		attemptOrchestration(
+			/* testName= */ 'Test that Z6825 retrieves & instantiates a Wikidata lexeme from mock wikidata',
+			/* functionCall= */ call,
+			/* expectedResultFile= */ testOutputsDir( 'L3435_expected.json' ),
+			/* expectedErrorFile= */ null,
+			/* setUpStubs= */ setUpStubs
+		);
+	}
+
+	{
+		// An exception is generated in wikidataStub because it doesn't know about L9999
+		const setUpStubs = () => {
+			wikidataStub.setEntityId( 'L9999', null, true );
+		};
+		const call = {
+			Z1K1: 'Z7',
+			Z7K1: 'Z6825',
+			Z6825K1: 'L9999'
+		};
+		attemptOrchestration(
+			/* testName= */ 'Test that Z6825 catches an error thrown by dereferenceWikidataLexeme()',
+			/* functionCall= */ call,
+			/* expectedResultFile= */ null,
+			/* expectedErrorFile= */ testOutputsDir( 'missing_lexeme_error_expected.json' ),
+			/* setUpStubs= */ setUpStubs
+		);
+	}
+
+	{
+		const setUpStubs = () => {
+			wikidataStub.setEntityId( 'L3435-F1', readJSON( testWikidataDir( 'L3435-F1.json' ) ) );
+		};
+		const call = {
+			Z1K1: 'Z7',
+			Z7K1: 'Z6824',
+			Z6824K1: 'L3435-F1'
+		};
+		attemptOrchestration(
+			/* testName= */ 'Test that Z6825 retrieves & instantiates a Wikidata lexeme form from mock wikidata',
+			/* functionCall= */ call,
+			/* expectedResultFile= */ testOutputsDir( 'L3435-F1_expected.json' ),
+			/* expectedErrorFile= */ null,
+			/* setUpStubs= */ setUpStubs
+		);
+	}
+
+	{
+		// An exception is generated in wikidataStub because it doesn't know about L9999-F1
+		const setUpStubs = () => {
+			wikidataStub.setEntityId( 'L9999-F1', null, true );
+		};
+		const call = {
+			Z1K1: 'Z7',
+			Z7K1: 'Z6824',
+			Z6824K1: 'L9999-F1'
+		};
+		attemptOrchestration(
+			/* testName= */ 'Test that Z6824 catches an error thrown by dereferenceWikidataLexemeForm()',
+			/* functionCall= */ call,
+			/* expectedResultFile= */ null,
+			/* expectedErrorFile= */ testOutputsDir( 'missing_lexemeform_error_expected.json' ),
+			/* setUpStubs= */ setUpStubs
 		);
 	}
 
@@ -2329,6 +2403,7 @@ describe( 'orchestrate', function () {
 				doValidate: true,
 				remainingTime: 15,
 				wikiUri: WIKI_URI,
+				wikidataUri: WIKIDATA_URI,
 				evaluatorUri: EVAL_URI,
 				requestId: 'Z823-test'
 			}

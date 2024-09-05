@@ -22,7 +22,7 @@
 const Benchmark = require( 'benchmark' );
 const uuid = require( 'uuid' );
 const assert = require( '../test/utils/assert.js' );
-const { getServerWithMocks, getTestInvariants, EVAL_URI, WIKI_URI } = require( '../test/utils/mockUtils.js' );
+const { getServerWithMocks, getTestInvariants, EVAL_URI, WIKI_URI, WIKIDATA_URI } = require( '../test/utils/mockUtils.js' );
 const { testInputsDir, testOutputsDir } = require( '../test/utils/testFileUtils.js' );
 const { orchestrate } = require( '../src/orchestrate.js' );
 const { readJSON } = require( '../src/fileUtils.js' );
@@ -42,6 +42,7 @@ async function runOrchestration( theInput, doValidate ) {
 			doValidate: doValidate,
 			remainingTime: 15,
 			wikiUri: WIKI_URI,
+			wikidataUri: WIKIDATA_URI,
 			evalUri: EVAL_URI,
 			requestId: uuid.v1()
 		}

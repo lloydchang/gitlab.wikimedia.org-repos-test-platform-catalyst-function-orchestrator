@@ -1,0 +1,354 @@
+{
+	"pageid": 55168598,
+	"ns": 146,
+	"title": "Lexeme:L3435",
+	"lastrevid": 2162821377,
+	"modified": "2024-05-23T22:39:32Z",
+	"type": "lexeme",
+	"id": "L3435",
+	"lexicalCategory": "Q1084",
+	"language": "Q1860",
+	"claims": {
+		"P5275": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P5275",
+					"hash": "9fbe5acb6710be31b830bfffd7102d62e50351b2",
+					"datavalue": {
+						"value": "208852",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L3435$B2BB6542-6903-489F-9AF9-AA81CFC5450F",
+				"rank": "normal"
+			}
+		],
+		"P5402": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P5402",
+					"hash": "a53707083d3c1236e2cc32579822d9853e78b985",
+					"datavalue": {
+						"value": {
+							"entity-type": "lexeme",
+							"numeric-id": 341422,
+							"id": "L341422"
+						},
+						"type": "wikibase-entityid"
+					},
+					"datatype": "wikibase-lexeme"
+				},
+				"type": "statement",
+				"id": "L3435$E5A7A940-ECFE-44A2-A398-5D5EA02287C6",
+				"rank": "normal"
+			}
+		],
+		"P12573": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P12573",
+					"hash": "645321b7cb42b4ee966e240d1e071a25231f0bf7",
+					"datavalue": {
+						"value": "10183",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L3435$9483FE26-E7DF-4C23-885C-E40FDA337B1E",
+				"rank": "normal"
+			}
+		],
+		"P12448": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P12448",
+					"hash": "39cdf8095efb9d28f9908c215d3ca6f1ac3c4ea4",
+					"datavalue": {
+						"value": "ID_00060989",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L3435$3135EABC-3457-4B5C-A320-742177FE09EF",
+				"rank": "normal"
+			}
+		],
+		"P5912": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P5912",
+					"hash": "0cf6cbeb516b8431c1db6a266d8133a17e56f61e",
+					"datavalue": {
+						"value": "129054",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L3435$3CFAF1BE-D516-4DBE-9C4E-1C413B675C56",
+				"rank": "normal"
+			}
+		],
+		"P11481": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P11481",
+					"hash": "9b55cc3d8360cf3af50f9d37801eefa773081b5b",
+					"datavalue": {
+						"value": "utvc3ca",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L3435$77AD3587-6840-4C28-8644-8A6B0EC16D34",
+				"rank": "normal"
+			},
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P11481",
+					"hash": "fe1b9160aec45d673fe868b69973c8243eec4e04",
+					"datavalue": {
+						"value": "ig32u2q",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L3435$9510316B-50A2-4A7C-BC28-0A5C23748E4E",
+				"rank": "normal"
+			}
+		],
+		"P12690": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P12690",
+					"hash": "ce2540af87624d76054231149dd14dc9f696fc87",
+					"datavalue": {
+						"value": "1301532",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L3435$F29A0426-20F2-424C-B113-3AF2190A45E9",
+				"rank": "normal"
+			}
+		],
+		"P12718": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P12718",
+					"hash": "ae0e2ef0a9c6b5351bf5842a19d5f238f8dde3de",
+					"datavalue": {
+						"value": "0058420",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L3435$9B0673D4-26AB-40FD-8445-0E9A18CBC876",
+				"rank": "normal"
+			}
+		],
+		"P12724": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P12724",
+					"hash": "f68dc641db883402f24ad81b1c47b85aa96f862e",
+					"datavalue": {
+						"value": "0057010",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L3435$F3AC4885-82EE-43BE-9420-6E27F9AB52DB",
+				"rank": "normal"
+			}
+		],
+		"P12726": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P12726",
+					"hash": "10d11b3457819c81df3e0a49f67cf22fc478d9cf",
+					"datavalue": {
+						"value": "0073642",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L3435$F78AE8B8-6207-4FE8-8E56-B31EA94B9222",
+				"rank": "normal"
+			}
+		],
+		"P12739": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P12739",
+					"hash": "83b5ba257ea1131c25013651473d6b34b8e278bf",
+					"datavalue": {
+						"value": "0895100",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L3435$F3803AB5-3255-43F5-9E34-CC8C9535184F",
+				"rank": "normal"
+			}
+		]
+	},
+	"forms": [
+		{
+			"id": "L3435-F1",
+			"representations": {
+				"en": {
+					"language": "en",
+					"value": "umbrella"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q110786"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L3435-F2",
+			"representations": {
+				"en": {
+					"language": "en",
+					"value": "umbrellas"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q146786"
+			],
+			"claims": {}
+		}
+	],
+	"senses": [
+		{
+			"id": "L3435-S1",
+			"glosses": {
+				"es": {
+					"language": "es",
+					"value": "utensilio empleado para cubrirse de la lluvia"
+				}
+			},
+			"claims": {
+				"P5137": [
+					{
+						"mainsnak": {
+							"snaktype": "value",
+							"property": "P5137",
+							"hash": "950ad076c93289391a842c55680055c49929553d",
+							"datavalue": {
+								"value": {
+									"entity-type": "item",
+									"numeric-id": 41607,
+									"id": "Q41607"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-item"
+						},
+						"type": "statement",
+						"id": "L3435-S1$b7200596-4031-bed9-68eb-725e1179649d",
+						"rank": "normal"
+					}
+				],
+				"P5972": [
+					{
+						"mainsnak": {
+							"snaktype": "value",
+							"property": "P5972",
+							"hash": "c25a2f79f3d6443e77339667e36ab06917a71be1",
+							"datavalue": {
+								"value": {
+									"entity-type": "sense",
+									"id": "L44936-S1"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-sense"
+						},
+						"type": "statement",
+						"id": "L3435-S1$f0dba153-407e-9a51-fc47-8a426ae35401",
+						"rank": "normal"
+					},
+					{
+						"mainsnak": {
+							"snaktype": "value",
+							"property": "P5972",
+							"hash": "b6cd98de34ae30bf3921d97f55d288eb82cb1be5",
+							"datavalue": {
+								"value": {
+									"entity-type": "sense",
+									"id": "L501926-S1"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-sense"
+						},
+						"type": "statement",
+						"id": "L3435-S1$eb4093c5-422e-971f-7409-9643561b8cf1",
+						"rank": "normal"
+					},
+					{
+						"mainsnak": {
+							"snaktype": "value",
+							"property": "P5972",
+							"hash": "e1876ea924efe0dfae4f4353fbeed2f10103220e",
+							"datavalue": {
+								"value": {
+									"entity-type": "sense",
+									"id": "L1232584-S1"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-sense"
+						},
+						"type": "statement",
+						"id": "L3435-S1$3B3325A6-0DCE-4E67-8E2F-65DFEAD990F8",
+						"rank": "normal"
+					}
+				],
+				"P18": [
+					{
+						"mainsnak": {
+							"snaktype": "value",
+							"property": "P18",
+							"hash": "40db25ddbaecaf8fa3a501dce7f8788fff833d43",
+							"datavalue": {
+								"value": "M0354 000727-005 1.jpg",
+								"type": "string"
+							},
+							"datatype": "commonsMedia"
+						},
+						"type": "statement",
+						"id": "L3435-S1$11cc92ed-4977-a303-c25e-02e53ae0a02d",
+						"rank": "normal"
+					}
+				]
+			}
+		}
+	]
+}

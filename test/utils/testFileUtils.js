@@ -36,6 +36,10 @@ function testObjectsDir( ...pathComponents ) {
 	return testDataDir( 'objects', ...pathComponents );
 }
 
+function testWikidataDir( ...pathComponents ) {
+	return testDataDir( 'wikidata', ...pathComponents );
+}
+
 function testOutputsDir( ...pathComponents ) {
 	return testDataDir( 'outputs', ...pathComponents );
 }
@@ -57,6 +61,7 @@ module.exports = {
 	testDataDir,
 	testInputsDir,
 	testObjectsDir,
+	testWikidataDir,
 	testOutputsDir,
 	writeJSON
 };

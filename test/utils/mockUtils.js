@@ -23,6 +23,7 @@ const { http, HttpResponse } = require( 'msw' );
 const { setupServer } = require( 'msw/node' );
 
 const WIKI_URI = 'http://thewiki';
+const WIKIDATA_URI = 'http://thewikidata';
 const EVAL_URI = 'http://theevaluator';
 
 /**
@@ -96,6 +97,87 @@ class MediaWikiStub {
 			this.setZId( zid, jsonObj, false, false );
 		}
 		return this.wiki_.get( zid );
+	}
+
+}
+
+/**
+ * A simple stub for Wikidata's Linked Data API that holds fake Wikidata entities (as JSON objects).
+ * When fake entities are not passed into setEntityId, they are retrieved from files in
+ * this.entityDir_.
+ *
+ * See also:
+ *   https://www.mediawiki.org/wiki/Wikibase/DataModel
+ *   https://www.wikidata.org/wiki/Wikidata:Lexicographical_data/Documentation
+ *   https://www.wikidata.org/wiki/Wikidata:Data_access
+ *   https://www.mediawiki.org/wiki/Extension:WikibaseLexeme/Data_Model
+ *   https://doc.wikimedia.org/WikibaseLexeme/master/php/md_docs_2topics_2json.html
+ *
+ * How to use: set up with your expected values in the tests/benchmarks, and have
+ * mock REST handlers "query" from it.
+ */
+class WikidataStub {
+
+	constructor() {
+		this.wiki_ = new Map();
+		this.entityDir_ = 'test/features/v1/test_data/wikidata/';
+		this.reset();
+	}
+
+	reset() {
+		this.ephemeral_ = new Map();
+	}
+
+	/**
+	 * Set up a fake definition for a Wikidata entity.
+	 *
+	 * @param {string} entityId The Entity ID you want to set up a fake for.
+	 * @param {*} value The JSON definition for this ID.
+	 * @param {boolean} error
+	 * @param {boolean} ephemeral
+	 * @param {number} delay how long to emulate delay in retrieving from MW
+	 */
+	setEntityId( entityId, value = null, error = false, ephemeral = true, delay = null ) {
+		let theMap;
+		if ( ephemeral ) {
+			theMap = this.ephemeral_;
+		} else {
+			theMap = this.wiki_;
+		}
+		const valueToSet = {
+			value: value,
+			error: error
+		};
+		if ( delay ) {
+			valueToSet.delay = delay;
+		}
+		theMap.set( entityId, valueToSet );
+	}
+
+	hasEntityId( entityId ) {
+		return this.wiki_.has( entityId ) || this.ephemeral_.has( entityId );
+	}
+
+	/**
+	 * Gets the fake JSON object for a certain entityId.
+	 *
+	 * @param {string} entityId
+	 * @return {*} A fake JSON representation of the entityId.
+	 */
+	getEntityId( entityId ) {
+		if ( this.ephemeral_.has( entityId ) ) {
+			return this.ephemeral_.get( entityId );
+		}
+		if ( !( this.wiki_.has( entityId ) ) ) {
+			const filePath = path.join( this.entityDir_, entityId + '.json' );
+			// eslint-disable-next-line security/detect-non-literal-fs-filename
+			if ( !fs.existsSync( filePath ) ) {
+				throw new Error( `No mocked entity available for ${ entityId }` );
+			}
+			const jsonObj = readJSON( filePath );
+			this.setEntityId( entityId, jsonObj, false, false );
+		}
+		return this.wiki_.get( entityId );
 	}
 
 }
@@ -223,11 +305,52 @@ function mockMediaWiki( mediaWikiUri, mediaWikiStub ) {
 			result[ ZID ] = {
 				wikilambda_fetch: JSON.stringify( retrievedObject.value )
 			};
+
 		}
 		if ( delays.length > 0 ) {
 			await Promise.all( delays );
 		}
 		return HttpResponse.json( result, { status: 200 } );
+	} );
+}
+
+/**
+ * Given the (lexically valid) ID of an entity unknown to Wikidata, return the HTML
+ * error string that will come back from Wikidata.
+ *
+ * @param {string} entityId The ID of the entity requested from Wikidata
+ * @return {string} The HTML string returned for an unknown ID
+ */
+function notFoundText( entityId ) {
+	const template = '<!DOCTYPE html>\n' +
+	'<html><head><title>Not Found</title><meta name="color-scheme" content="light dark" /></head>\n' +
+	'<body><h1>Not Found</h1><p>No entity with ID L3286234 was found.</p></body></html>';
+
+	return template.replace( 'L3286234', entityId );
+}
+
+/**
+ * Sets up the mocking for GET requests to a Wikidata URI so that it will
+ * return preset Wikidata entities saved in a stub.
+ *
+ * @param {string} wikidataUri The Wikidata URI used in an orchestrator.
+ * @param {WikidataStub} wikidataStub A stub that contains JSON definitions of Wikidata entities.
+ * @return {*} A REST mock handler. Needed for server setup.
+ */
+function mockWikidata( wikidataUri, wikidataStub ) {
+	return http.get( wikidataUri + '*', async ( { request } ) => {
+		// Get the entity Id from the request.
+		const url = new URL( request.url );
+		const entityId = url.pathname.match( /^\/wiki\/Special:EntityData\/(.*).json$/ )[ 1 ];
+
+		const retrievedObject = wikidataStub.getEntityId( entityId );
+		if ( retrievedObject.error ) {
+			return HttpResponse.text( notFoundText( entityId ), { status: 404 } );
+		}
+		// The Linked Data API returns an entity map, even though there's only a single entity
+		const entityMap = {};
+		entityMap[ entityId ] = retrievedObject.value;
+		return HttpResponse.json( { entities: entityMap }, { status: 200 } );
 	} );
 }
 
@@ -294,6 +417,7 @@ function getTestInvariants( invariantParameters ) {
 		doValidate,
 		remainingTime,
 		wikiUri,
+		wikidataUri,
 		evalUri,
 		requestId,
 		rateLimiter
@@ -313,7 +437,7 @@ function getTestInvariants( invariantParameters ) {
 		].concat( softwareLanguages );
 	}
 	const testLogger = new LoggerWrapper( new TestLogger() );
-	const resolver = new ReferenceResolver( wikiUri );
+	const resolver = new ReferenceResolver( wikiUri, wikidataUri, null, null, true );
 
 	const evaluators = [
 		new Evaluator(
@@ -342,23 +466,28 @@ function getTestInvariants( invariantParameters ) {
 
 function getServerWithMocks() {
 	const wikiStub = new MediaWikiStub();
+	const wikidataStub = new WikidataStub();
 	const evaluatorStub = new EvaluatorStub();
 	const mockServiceWorker = setupServer(
 		mockMediaWiki( WIKI_URI, wikiStub ),
+		mockWikidata( WIKIDATA_URI, wikidataStub ),
 		mockEvaluator( EVAL_URI, evaluatorStub ),
 		mockLocalhost()
 	);
-	return { wikiStub, evaluatorStub, mockServiceWorker };
+	return { wikiStub, wikidataStub, evaluatorStub, mockServiceWorker };
 }
 
 module.exports = {
 	MediaWikiStub,
 	EvaluatorStub,
+	WikidataStub,
 	getServerWithMocks,
 	getTestInvariants,
 	mockMediaWiki,
 	mockEvaluator,
 	mockLocalhost,
+	mockWikidata,
 	EVAL_URI,
-	WIKI_URI
+	WIKI_URI,
+	WIKIDATA_URI
 };

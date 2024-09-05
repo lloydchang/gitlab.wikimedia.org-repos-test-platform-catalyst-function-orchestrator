@@ -2,7 +2,7 @@
 
 const assert = require( '../../../utils/assert.js' );
 const canonicalize = require( '../../../../function-schemata/javascript/src/canonicalize.js' );
-const { getServerWithMocks, getTestInvariants, EVAL_URI, WIKI_URI } = require( '../../../utils/mockUtils.js' );
+const { getServerWithMocks, getTestInvariants, EVAL_URI, WIKI_URI, WIKIDATA_URI } = require( '../../../utils/mockUtils.js' );
 const { getZMapValue, makeTrue } = require( '../../../../function-schemata/javascript/src/utils.js' );
 const { orchestrate } = require( '../../../../src/orchestrate.js' );
 const { readJSON } = require( '../../../../src/fileUtils.js' );
@@ -68,6 +68,7 @@ describe( 'nested metadata test', function () {
 				doValidate: true,
 				remainingTime: 15,
 				wikiUri: 'unimportant',
+				wikidataUri: 'unimportant',
 				evaluatorUri: 'unimportant',
 				requestId: 'nested-metadata-test',
 				addNestedMetadata: true
@@ -84,6 +85,7 @@ describe( 'nested metadata test', function () {
 				doValidate: true,
 				remainingTime: 15,
 				wikiUri: 'unimportant',
+				wikidataUri: 'unimportant',
 				evaluatorUri: 'unimportant',
 				requestId: 'nested-metadata-test'
 				// addNestedMetadata is implicitly undefined/false-y
@@ -129,6 +131,7 @@ describe( 'nested metadata test', function () {
 				doValidate: true,
 				remainingTime: 15,
 				wikiUri: WIKI_URI,
+				wikidataUri: WIKIDATA_URI,
 				evaluatorUri: EVAL_URI,
 				requestId: 'nested-metadata-curry-test',
 				addNestedMetadata: true

@@ -6,7 +6,7 @@ const normalize = require( '../../function-schemata/javascript/src/normalize.js'
 const { Implementation } = require( '../../src/implementation.js' );
 const { ZWrapper } = require( '../../src/ZWrapper.js' );
 const { EmptyFrame } = require( '../../src/frame.js' );
-const { getServerWithMocks, getTestInvariants, EVAL_URI, WIKI_URI } = require( '../utils/mockUtils.js' );
+const { getServerWithMocks, getTestInvariants, EVAL_URI, WIKI_URI, WIKIDATA_URI } = require( '../utils/mockUtils.js' );
 
 function getNormalizedZWrapper( ZObject ) {
 	return ZWrapper.create( normalize( ZObject ).Z22K1, new EmptyFrame() );
@@ -62,6 +62,7 @@ describe( 'Implementation test', function () {
 				doValidate,
 				remainingTime: 100,
 				wikiUri: WIKI_URI,
+				wikidataUri: WIKIDATA_URI,
 				evalUri: EVAL_URI,
 				requestId: 'not-your-business'
 			}

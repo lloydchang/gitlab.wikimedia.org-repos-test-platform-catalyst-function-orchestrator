@@ -267,7 +267,8 @@ class ZWrapper extends ZWrapperBase {
 				if ( isZReference( nextObject ) ) {
 					if ( isUserDefined( nextObject.Z9K1 ) || evenBuiltins ) {
 						const refKey = nextObject.Z9K1;
-						const dereferenced = await invariants.resolver.dereference( [ refKey ] );
+						const dereferenced =
+							await invariants.resolver.dereferenceZObjects( [ refKey ] );
 						const Z22 = dereferenced.get( refKey );
 						if ( responseEnvelopeContainsError( Z22 ) ) {
 							return Z22;

@@ -1,10 +1,13 @@
 'use strict';
 
 const assert = require( '../utils/assert.js' );
-const { getServerWithMocks, WIKI_URI } = require( '../utils/mockUtils.js' );
+const { getServerWithMocks, WIKI_URI, WIKIDATA_URI } = require( '../utils/mockUtils.js' );
 
 const { ReferenceResolver } = require( '../../src/db.js' );
 const { makeVoid } = require( '../../function-schemata/javascript/src/utils.js' );
+const { readJSON } = require( '../../src/fileUtils' );
+const { testWikidataDir, testOutputsDir } = require( '../utils/testFileUtils' );
+const { getMissingZ5 } = require( '../../function-schemata/javascript/test/testUtils' );
 
 const storedZ400 = {
 	Z1K1: { Z1K1: 'Z9', Z9K1: 'Z2' },
@@ -18,9 +21,22 @@ const storedZ420 = {
 	Z2K2: { Z1K1: 'Z6', Z6K1: 'yaaaaay' }
 };
 
+// Lexeme form L3435-F1, as retrieved from Wikidata
+const storedL3435_F1 = readJSON( testWikidataDir( 'L3435-F1.json' ) );
+// Lexeme form L3435-F1, converted to a ZObject
+const expectedL3435_F1 = readJSON( testOutputsDir( 'L3435-F1_expected.json' ) );
+// Lexeme form L3435-F1, with 'id' element missing
+const storedL3435_F1_no_id = readJSON( testWikidataDir( 'L3435-F1_no_id.json' ) );
+// Lexeme L3435, as retrieved from Wikidata
+const storedL3435 = readJSON( testWikidataDir( 'L3435.json' ) );
+// Lexeme L3435, converted to a ZObject
+const expectedL3435 = readJSON( testOutputsDir( 'L3435_expected.json' ) );
+// Lexeme L3435, with 'lemmas' element missing
+const storedL3435_no_lemmas = readJSON( testWikidataDir( 'L3435_no_lemmas.json' ) );
+
 describe( 'db.js: ReferenceResolver test', function () {
 
-	const { wikiStub, mockServiceWorker } = getServerWithMocks();
+	const { wikiStub, wikidataStub, mockServiceWorker } = getServerWithMocks();
 
 	before( () => {
 		mockServiceWorker.listen();
@@ -28,6 +44,7 @@ describe( 'db.js: ReferenceResolver test', function () {
 
 	afterEach( () => {
 		wikiStub.reset();
+		wikidataStub.reset();
 		mockServiceWorker.resetHandlers();
 	} );
 
@@ -42,14 +59,15 @@ describe( 'db.js: ReferenceResolver test', function () {
 		};
 		setUpStubs();
 		const logs = [];
-		const fakeLog = ( message ) => {
+		const fakeLog = ( level, message ) => {
 			logs.push( message );
 		};
 		const resolver = new ReferenceResolver(
 			WIKI_URI,
+			WIKIDATA_URI,
 			/* wikifunctionsVirtualHost= */ null,
 			/* logThis= */ fakeLog );
-		const resultMap = await resolver.dereference( [ 'Z400', 'Z420' ] );
+		const resultMap = await resolver.dereferenceZObjects( [ 'Z400', 'Z420' ] );
 		assert.deepEqual( resultMap.get( 'Z400' ).Z22K1, storedZ400 );
 		assert.deepEqual( resultMap.get( 'Z420' ).Z22K1, storedZ420 );
 		assert.deepEqual( logs, [
@@ -75,9 +93,10 @@ describe( 'db.js: ReferenceResolver test', function () {
 		};
 		const resolver = new ReferenceResolver(
 			WIKI_URI,
+			WIKIDATA_URI,
 			/* wikifunctionsVirtualHost= */ null,
 			/* logThis= */ fakeLog );
-		await resolver.dereference( [ 'Z400' ] );
+		await resolver.dereferenceZObjects( [ 'Z400' ] );
 		const timeDelta = logs[ 1 ] = logs[ 0 ];
 		assert.deepEqual( timeDelta > theDelay, true );
 	} );
@@ -88,10 +107,111 @@ describe( 'db.js: ReferenceResolver test', function () {
 			wikiStub.setZId( 'Z420', storedZ420 );
 		};
 		setUpStubs();
-		const resolver = new ReferenceResolver( WIKI_URI );
-		const resultMap = await resolver.dereference( [ 'Z400', 'Z420' ] );
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI );
+		const resultMap = await resolver.dereferenceZObjects( [ 'Z400', 'Z420' ] );
 		assert.deepEqual( resultMap.get( 'Z420' ).Z22K1, storedZ420 );
 		assert.deepEqual( resultMap.get( 'Z400' ).Z22K1, makeVoid() );
 	} );
 
+	it( 'retrieves Wikidata lexeme when present', async () => {
+		const setUpStubs = () => {
+			wikidataStub.setEntityId( 'L3435', storedL3435 );
+		};
+		setUpStubs();
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, true );
+		const result = await resolver.dereferenceLexeme( 'L3435' );
+		assert.deepEqual( result.Z22K1, expectedL3435 );
+	} );
+
+	it( 'Makes Z5 when useWikidata feature flag is false', async () => {
+		const setUpStubs = () => {
+			wikidataStub.setEntityId( 'L3435', storedL3435 );
+		};
+		setUpStubs();
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, false );
+		const result = await resolver.dereferenceLexeme( 'L3435' );
+		assert.deepEqual( result.Z22K1, makeVoid() );
+		const notFound = getMissingZ5( result.Z22K2, [ 'Z500' ] );
+		assert.strictEqual( notFound.size, 0 );
+	} );
+
+	it( 'Makes Z5 when Wikidata lexeme ID is lexically invalid', async () => {
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, true );
+		const result = await resolver.dereferenceLexeme( 'L9999-F2' );
+		assert.deepEqual( result.Z22K1, makeVoid() );
+		// Z549 is invalid_zreference
+		const notFound = getMissingZ5( result.Z22K2, [ 'Z549' ] );
+		assert.strictEqual( notFound.size, 0 );
+	} );
+
+	it( 'Makes Z5 when Wikidata lexeme is not present', async () => {
+		const setUpStubs = () => {
+			wikidataStub.setEntityId( 'L9999', null, true );
+		};
+		setUpStubs();
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, true );
+		const result = await resolver.dereferenceLexeme( 'L9999' );
+		assert.deepEqual( result.Z22K1, makeVoid() );
+		// Z504 is zid_not_found
+		const notFound = getMissingZ5( result.Z22K2, [ 'Z504' ] );
+		assert.strictEqual( notFound.size, 0 );
+	} );
+
+	it( 'Makes Z5 when Wikidata lexeme is syntactically invalid', async () => {
+		const setUpStubs = () => {
+			wikidataStub.setEntityId( 'L3435', storedL3435_no_lemmas );
+		};
+		setUpStubs();
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, true );
+		const result = await resolver.dereferenceLexeme( 'L3435' );
+		assert.deepEqual( result.Z22K1, makeVoid() );
+		// Z548 is invalid_json
+		const notFound = getMissingZ5( result.Z22K2, [ 'Z548' ] );
+		assert.strictEqual( notFound.size, 0 );
+	} );
+
+	it( 'retrieves Wikidata lexeme form when present', async () => {
+		const setUpStubs = () => {
+			wikidataStub.setEntityId( 'L3435-F1', storedL3435_F1 );
+		};
+		setUpStubs();
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, true );
+		const result = await resolver.dereferenceLexemeForm( 'L3435-F1' );
+		assert.deepEqual( result.Z22K1, expectedL3435_F1 );
+	} );
+
+	it( 'Makes Z5 when Wikidata lexeme form ID is lexically invalid', async () => {
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, true );
+		const result = await resolver.dereferenceLexemeForm( 'L9999' );
+		assert.deepEqual( result.Z22K1, makeVoid() );
+		// Z549 is invalid_zreference
+		const notFound = getMissingZ5( result.Z22K2, [ 'Z549' ] );
+		assert.strictEqual( notFound.size, 0 );
+	} );
+
+	it( 'Makes Z5 when Wikidata lexeme form is not present', async () => {
+		const setUpStubs = () => {
+			wikidataStub.setEntityId( 'L9999-F2', null, true );
+		};
+		setUpStubs();
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, true );
+		const result = await resolver.dereferenceLexemeForm( 'L9999-F2' );
+		assert.deepEqual( result.Z22K1, makeVoid() );
+		// Z504 is zid_not_found
+		const notFound = getMissingZ5( result.Z22K2, [ 'Z504' ] );
+		assert.strictEqual( notFound.size, 0 );
+	} );
+
+	it( 'Makes Z5 when Wikidata lexeme form is syntactically invalid', async () => {
+		const setUpStubs = () => {
+			wikidataStub.setEntityId( 'L3435-F1', storedL3435_F1_no_id );
+		};
+		setUpStubs();
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, true );
+		const result = await resolver.dereferenceLexemeForm( 'L3435-F1' );
+		assert.deepEqual( result.Z22K1, makeVoid() );
+		// Z548 is invalid_json
+		const notFound = getMissingZ5( result.Z22K2, [ 'Z548' ] );
+		assert.strictEqual( notFound.size, 0 );
+	} );
 } );

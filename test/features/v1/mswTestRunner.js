@@ -10,7 +10,7 @@ const { isZ24 } = require( '../../../src/utils.js' );
 const { RateLimitCache } = require( '../../../src/rateLimits.js' );
 const { readJSON } = require( '../../../src/fileUtils.js' );
 const { writeJSON } = require( '../../utils/testFileUtils.js' );
-const { getTestInvariants, EVAL_URI, WIKI_URI } = require( '../../utils/mockUtils.js' );
+const { getTestInvariants, EVAL_URI, WIKI_URI, WIKIDATA_URI } = require( '../../utils/mockUtils.js' );
 const canonicalize = require( '../../../function-schemata/javascript/src/canonicalize.js' );
 
 function createExpectation( expectedValue, failureString, doCanonicalize = false ) {
@@ -221,6 +221,7 @@ function attemptOrchestration(
 		doValidate,
 		remainingTime: 15,
 		wikiUri: WIKI_URI,
+		wikidataUri: WIKIDATA_URI,
 		evalUri: EVAL_URI,
 		requestId,
 		invariantZIDs,

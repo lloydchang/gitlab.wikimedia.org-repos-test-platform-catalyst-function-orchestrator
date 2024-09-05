@@ -317,7 +317,7 @@ async function BUILTIN_FETCH_PERSISTENT_ZOBJECT_( quotedZ9, invariants ) {
 		return referenceEnvelope;
 	}
 	const ZID = referenceEnvelope.Z22K1.Z9K1;
-	// For Builtins, we cannot call dereference, because it returns a modified
+	// For Builtins, we cannot call dereferenceZObjects, because it returns a modified
 	// Z2 constructed from resolveBuiltinReference(), which is missing keys such as Z2K3
 	// and fails validation.  So we go straight to the definitions file.
 	if ( resolveBuiltinReference( ZID ) !== null ) {
@@ -326,9 +326,9 @@ async function BUILTIN_FETCH_PERSISTENT_ZOBJECT_( quotedZ9, invariants ) {
 
 	let envelope;
 	try {
-		envelope = ( await invariants.resolver.dereference( [ ZID ] ) ).get( ZID );
+		envelope = ( await invariants.resolver.dereferenceZObjects( [ ZID ] ) ).get( ZID );
 	} catch ( e ) {
-		const message = `Error thrown by dereference(): ${ e }.`;
+		const message = `Error thrown by dereferenceZObjects(): ${ e }.`;
 
 		invariants.logger.log( 'error', { message: message, requestId: invariants.requestId } );
 
@@ -340,6 +340,16 @@ async function BUILTIN_FETCH_PERSISTENT_ZOBJECT_( quotedZ9, invariants ) {
 	return envelope;
 }
 
+async function BUILTIN_FETCH_WIKIDATA_LEXEME_FORM_( Z6, invariants ) {
+	const LFID = Z6.Z6K1;
+	return await invariants.resolver.dereferenceLexemeForm( LFID );
+}
+
+async function BUILTIN_FETCH_WIKIDATA_LEXEME_( Z6, invariants ) {
+	const LID = Z6.Z6K1;
+	return await invariants.resolver.dereferenceLexeme( LID );
+}
+
 function BUILTIN_EQUALS_BOOLEAN_( firstBoolean, secondBoolean ) {
 	const isFirstTrue = isTrue( firstBoolean );
 	const isSecondTrue = isTrue( secondBoolean );
@@ -349,6 +359,7 @@ function BUILTIN_EQUALS_BOOLEAN_( firstBoolean, secondBoolean ) {
 
 function getLanguageMap() {
 	// TODO (T302342): switch to using require maybe?
+	// TODO (T372692): Move getLanguageMap to utils.js & improve function coverage of builtins.js
 	const path = 'function-schemata/data/definitions/naturalLanguages.json';
 	return JSON.parse( fs.readFileSync( path, { encoding: 'utf8' } ) );
 }
@@ -955,6 +966,10 @@ builtinFunctions.set( 'Z988', BUILTIN_SAME_ );
 builtinFunctions.set( 'Z989', BUILTIN_EQUALS_LIST_ );
 builtinFunctions.set( 'Z999', BUILTIN_UNQUOTE_ );
 
+// Wikidata-related Builtins
+builtinFunctions.set( 'Z6924', BUILTIN_FETCH_WIKIDATA_LEXEME_FORM_ );
+builtinFunctions.set( 'Z6925', BUILTIN_FETCH_WIKIDATA_LEXEME_ );
+
 // validators
 builtinFunctions.set( 'Z201', BUILTIN_EMPTY_VALIDATOR_ );
 builtinFunctions.set( 'Z202', BUILTIN_EMPTY_VALIDATOR_ );
@@ -1064,7 +1079,9 @@ const implementationZIDs = [
 	/*
 	 * 'Z983',
 	 */
-	'Z986', 'Z988', 'Z989', 'Z999', 'Z931'
+	'Z986', 'Z988', 'Z989', 'Z999', 'Z931',
+	// Wikidata-related implementations
+	'Z6924', 'Z6925'
 ];
 
 // Built-in functions.
@@ -1072,7 +1089,8 @@ const functionZIDs = [
 	'Z801', 'Z802', 'Z803', 'Z804', 'Z805', 'Z808', 'Z810', 'Z811', 'Z812',
 	'Z813', 'Z820', 'Z821', 'Z822', 'Z823', 'Z828', 'Z844', 'Z860', 'Z866', 'Z868',
 	'Z872', 'Z873', 'Z876',
-	'Z881', 'Z882', 'Z883', 'Z886', 'Z888', 'Z889', 'Z899', 'Z831'
+	'Z881', 'Z882', 'Z883', 'Z886', 'Z888', 'Z889', 'Z899', 'Z831',
+	'Z6824', 'Z6825'
 ];
 
 // Validators for core types.
@@ -1161,5 +1179,5 @@ function resolveBuiltinReference( ZID ) {
 
 module.exports = {
 	getFunction, getLazyVariables, getLazyReturn, resolveBuiltinReference,
-	resolveListType
+	resolveListType, getLanguageMap
 };
