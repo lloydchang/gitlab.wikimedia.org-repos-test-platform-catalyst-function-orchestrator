@@ -32,7 +32,35 @@ git submodule update --init
 <a href='testing'></a>
 ## Testing patches
 
-Before submitting, please run the integration tests. Please install Mediawiki core
+### Unit Tests
+
+To run the unit tests painlessly and swiftly, you can use
+
+```
+npm run test:nolint
+```
+
+If you see output like the following, read on:
+
+```
+ 1) "before all" hook for "orchestration endpoint: record with list and invalid sub-record"
+{"name":"function-orchestrator","hostname":"delphi","pid":147960,"level":60,"err":{"message":"","name":"Error","stack":"Error: listen EADDRINUSE: address already in use :::9100
+```
+
+Output like this probably means that you have stood up a local stack
+(see below).
+The unit tests cannot abide the local stack, so please take the local
+stack down by going to your Mediawiki core directory and running
+
+```
+docker-compose down
+```
+
+BEFORE running the unit tests here.
+
+### "Integration" "Tests"
+
+Before submitting, please run the "integration" "tests." Please install Mediawiki core
 and the WikiLambda extension.
 
 - Point the extension to a local orchestrator by over-riding the `$wgWikiLambdaOrchestratorLocation` config value by editing your `LocalSettings.php` file to add something like:
