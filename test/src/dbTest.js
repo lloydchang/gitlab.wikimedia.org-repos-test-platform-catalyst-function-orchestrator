@@ -8,6 +8,7 @@ const { makeVoid } = require( '../../function-schemata/javascript/src/utils.js' 
 const { readJSON } = require( '../../src/fileUtils' );
 const { testWikidataDir, testOutputsDir } = require( '../utils/testFileUtils' );
 const { getMissingZ5 } = require( '../../function-schemata/javascript/test/testUtils' );
+const normalize = require( '../../function-schemata/javascript/src/normalize.js' );
 
 const storedZ400 = {
 	Z1K1: { Z1K1: 'Z9', Z9K1: 'Z2' },
@@ -23,14 +24,14 @@ const storedZ420 = {
 
 // Lexeme form L3435-F1, as retrieved from Wikidata
 const storedL3435_F1 = readJSON( testWikidataDir( 'L3435-F1.json' ) );
-// Lexeme form L3435-F1, converted to a ZObject
-const expectedL3435_F1 = readJSON( testOutputsDir( 'L3435-F1_expected.json' ) );
+// Lexeme form L3435-F1, as a ZObject. Normalize because dereferenceLexemeForm returns normal form.
+const expectedL3435_F1 = normalize( readJSON( testOutputsDir( 'L3435-F1_expected.json' ) ) ).Z22K1;
 // Lexeme form L3435-F1, with 'id' element missing
 const storedL3435_F1_no_id = readJSON( testWikidataDir( 'L3435-F1_no_id.json' ) );
 // Lexeme L3435, as retrieved from Wikidata
 const storedL3435 = readJSON( testWikidataDir( 'L3435.json' ) );
-// Lexeme L3435, converted to a ZObject
-const expectedL3435 = readJSON( testOutputsDir( 'L3435_expected.json' ) );
+// Lexeme L3435, as a ZObject. Normalize because dereferenceLexeme returns normal form.
+const expectedL3435 = normalize( readJSON( testOutputsDir( 'L3435_expected.json' ) ) ).Z22K1;
 // Lexeme L3435, with 'lemmas' element missing
 const storedL3435_no_lemmas = readJSON( testWikidataDir( 'L3435_no_lemmas.json' ) );
 

@@ -340,13 +340,13 @@ async function BUILTIN_FETCH_PERSISTENT_ZOBJECT_( quotedZ9, invariants ) {
 	return envelope;
 }
 
-async function BUILTIN_FETCH_WIKIDATA_LEXEME_FORM_( Z6, invariants ) {
-	const LFID = Z6.Z6K1;
+async function BUILTIN_FETCH_WIKIDATA_LEXEME_FORM_( Z6694, invariants ) {
+	const LFID = Z6694.Z6694K1.Z6K1;
 	return await invariants.resolver.dereferenceLexemeForm( LFID );
 }
 
-async function BUILTIN_FETCH_WIKIDATA_LEXEME_( Z6, invariants ) {
-	const LID = Z6.Z6K1;
+async function BUILTIN_FETCH_WIKIDATA_LEXEME_( Z6695, invariants ) {
+	const LID = Z6695.Z6695K1.Z6K1;
 	return await invariants.resolver.dereferenceLexeme( LID );
 }
 

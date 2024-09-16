@@ -3,33 +3,45 @@
 const {
 	convertArrayToKnownTypedList,
 	wrapInZ6,
-	wrapInZ9
+	wrapInZ9,
+	isLexemeId,
+	isLexemeFormId
 } = require( '../function-schemata/javascript/src/utils.js' );
 const { getLanguageMap } = require( './builtins.js' );
 
 const languageMap = getLanguageMap();
 
 // ZIDs for the Wikidata-based types
-const ITEM_TYPE = 'Z6001';
+const STATEMENT_TYPE = 'Z6003';
+const STATEMENT_SUBJECT = 'Z6003K1';
+const STATEMENT_PREDICATE = 'Z6003K2';
+const STATEMENT_VALUE = 'Z6003K3';
 const LEXEME_FORM_TYPE = 'Z6004';
 const LEXEME_FORM_IDENTITY = 'Z6004K1';
 const LEXEME_FORM_LEXEME = 'Z6004K2';
 const LEXEME_FORM_REPRESENTATIONS = 'Z6004K3';
 const LEXEME_FORM_GRAMMATICAL_FEATURES = 'Z6004K4';
+const LEXEME_FORM_CLAIMS = 'Z6004K5';
 const LEXEME_TYPE = 'Z6005';
 const LEXEME_IDENTITY = 'Z6005K1';
 const LEXEME_LEMMAS = 'Z6005K2';
 const LEXEME_LANGUAGE = 'Z6005K3';
 const LEXEME_LEXICAL_CATEGORY = 'Z6005K4';
+const LEXEME_CLAIMS = 'Z6005K5';
 const LEXEME_FORMS = 'Z6005K7';
 
+// ZIDs for the Wikidata reference types
+const ITEM_REF = 'Z6691';
+const PROPERTY_REF = 'Z6692';
+const LEXEME_FORM_REF = 'Z6694';
+const LEXEME_REF = 'Z6695';
+
 // TODO( T370072, T341628 ) Use these to support a more comprehensive retrieval & instantiation:
-// const LEXEME_FORM_CLAIMS = 'Z6004K5';
-// const LEXEME_CLAIMS = 'Z6005K5';
 // const LEXEME_SENSES = 'Z6005K6';
+// const ITEM_TYPE = 'Z6001';
 // const PROPERTY_TYPE = 'Z6002';
-// const STATEMENT_TYPE = 'Z6003';
 // const LEXEME_SENSE = 'Z6006';
+// const LEXEME_SENSE_REF = 'Z6696';
 
 /**
  * Given the JSON returned from Wikidata for a lexeme, construct the corresponding ZObject
@@ -59,7 +71,11 @@ function convertLexeme( wdLexeme, logThis = null ) {
 	if ( !wdLexeme.id ) {
 		throw new Error( 'Lexeme from Wikidata has no id' );
 	}
-	wfLexeme[ LEXEME_IDENTITY ] = wrapInZ6( wdLexeme.id );
+	if ( !isLexemeId( wdLexeme.id ) ) {
+		throw new Error( `Lexeme from Wikidata has an invalid id: <${ wdLexeme.id }>` );
+	}
+	const wfLexemeRef = makeWDRef( LEXEME_REF, wdLexeme.id );
+	wfLexeme[ LEXEME_IDENTITY ] = wfLexemeRef;
 
 	if ( !wdLexeme.lemmas || Object.keys( wdLexeme.lemmas ).length === 0 ) {
 		throw new Error( `Lexeme <${ wdLexeme.id }> has no lemmas` );
@@ -72,10 +88,12 @@ function convertLexeme( wdLexeme, logThis = null ) {
 	if ( !wdLexeme.lexicalCategory ) {
 		throw new Error( `Lexeme <${ wdLexeme.id }> has no lexicalCategory` );
 	}
-	wfLexeme[ LEXEME_LEXICAL_CATEGORY ] = wrapInZ6( wdLexeme.lexicalCategory );
+	wfLexeme[ LEXEME_LEXICAL_CATEGORY ] = makeWDRef( ITEM_REF, wdLexeme.lexicalCategory );
 
-	// wfLexeme[ LEXEME_CLAIMS ] - TBD
-	// wfLexeme[ LEXEME_SENSES ] - TBD
+	// Not sure whether there is guaranteed to be a claims property; we provide
+	// an empty object if needed, to avoid having a missing LEXEME_CLAIMS.
+	const wdClaims = wdLexeme.claims || {};
+	wfLexeme[ LEXEME_CLAIMS ] = convertClaims( wfLexemeRef, wdClaims );
 
 	const wfLexemeForms = [];
 	if ( wdLexeme.forms ) {
@@ -116,6 +134,51 @@ function convertLemmas( wdLemmas, logThis = null ) {
 }
 
 /**
+ * Given the JSON returned from Wikidata for the value of a "claims" property, extract statements
+ * we currently handle and transform them into a list of Z6003/'Wikidata statement'.
+ *
+ * The Wikidata JSON (wdClaims) is organized by property ID; e.g.:
+ *   { "P123": [ list of statement objects involving P123 ]
+ *     "P456": [ list of statement objects involving P456 ],
+ *     etc. }
+ * The statement objects do not mention the subject ID (which comes from the object containing the
+ * claims), so we pass in wfSubjectRef from above.
+ *
+ * Each lexeme, lexeme form, lexeme sense, and possibly other entity types, can contain a "claims"
+ * property, which can be an empty object {}.
+ *
+ * @param {Object} wfSubjectRef Instance of reference type, for the subject of the statements
+ * @param {Object} wdClaims JSON returned from Wikidata for the value of a "claims" property
+ * @return {Object} A ZList of Z6003/'Wikidata statement'
+ */
+function convertClaims( wfSubjectRef, wdClaims ) {
+	const wfStatements = [];
+	for ( const key of Object.keys( wdClaims ) ) {
+		for ( const wdStatement of wdClaims[ key ] ) {
+			const wfStatement = convertStatement( wfSubjectRef, wdStatement );
+			if ( wfStatement ) {
+				wfStatements.push( wfStatement );
+			}
+		}
+	}
+	return convertArrayToKnownTypedList( wfStatements, wrapInZ9( STATEMENT_TYPE ) );
+}
+
+function convertStatement( wfSubjectRef, wdStatement ) {
+	if ( wdStatement.type === 'statement' && wdStatement.mainsnak ) {
+		const snak = wdStatement.mainsnak;
+		if ( snak.snaktype === 'value' && snak.datavalue && snak.datavalue.type === 'string' ) {
+			const wfStatement = { Z1K1: wrapInZ9( STATEMENT_TYPE ) };
+			wfStatement[ STATEMENT_SUBJECT ] = wfSubjectRef;
+			wfStatement[ STATEMENT_PREDICATE ] = makeWDRef( PROPERTY_REF, snak.property );
+			wfStatement[ STATEMENT_VALUE ] = wrapInZ6( snak.datavalue.value );
+			return wfStatement;
+		}
+	}
+	return null;
+}
+
+/**
  * Given the JSON returned from Wikidata for a lexeme form, construct the corresponding
  * ZObject of type Wikidata lexeme form.
  *
@@ -129,13 +192,17 @@ function convertLexemeForm( wdLexemeForm, logThis = null ) {
 	if ( !wdLexemeForm.id ) {
 		throw new Error( 'Lexeme form from Wikidata has no id' );
 	}
-	wfLexemeForm[ LEXEME_FORM_IDENTITY ] = wrapInZ6( wdLexemeForm.id );
+	if ( !isLexemeFormId( wdLexemeForm.id ) ) {
+		throw new Error( `Lexeme form from Wikidata has an invalid id: <${ wdLexemeForm.id }>` );
+	}
+	const wfLexemeFormRef = makeWDRef( LEXEME_FORM_REF, wdLexemeForm.id );
+	wfLexemeForm[ LEXEME_FORM_IDENTITY ] = wfLexemeFormRef;
 
 	const lexemeId = wdLexemeForm.id.match( /^(L[1-9]\d*)-(F[1-9]\d*)$/ )[ 1 ];
-	wfLexemeForm[ LEXEME_FORM_LEXEME ] = wrapInZ6( lexemeId );
+	wfLexemeForm[ LEXEME_FORM_LEXEME ] = makeWDRef( LEXEME_REF, lexemeId );
 
 	// Representations have the same structure as lemmas, so we can reuse convertLemmas().
-	// Not sure whether there is guaranteed to be at least one representation; we construct
+	// Not sure whether there is guaranteed to be at least one representation; we provide
 	// an empty object if needed, to avoid having a missing K3.
 	const wdRepresentations = wdLexemeForm.representations || {};
 	wfLexemeForm[ LEXEME_FORM_REPRESENTATIONS ] = convertLemmas( wdRepresentations, logThis );
@@ -144,13 +211,17 @@ function convertLexemeForm( wdLexemeForm, logThis = null ) {
 	const wfFeatures = [];
 	if ( wdLexemeForm.grammaticalFeatures ) {
 		for ( const feature of wdLexemeForm.grammaticalFeatures ) {
-			wfFeatures.push( wrapInZ6( feature ) );
+			wfFeatures.push( makeWDRef( ITEM_REF, feature ) );
 		}
 	}
 	wfLexemeForm[ LEXEME_FORM_GRAMMATICAL_FEATURES ] =
-		convertArrayToKnownTypedList( wfFeatures, wrapInZ9( ITEM_TYPE ) );
+		convertArrayToKnownTypedList( wfFeatures, wrapInZ9( ITEM_REF ) );
 
-	// wfLexemeForm[ LEXEME_FORM_CLAIMS ] - TBD
+	// Not sure whether there is guaranteed to be a claims property; we provide
+	// an empty object if needed, to avoid having a missing LEXEME_FORM_CLAIMS.
+	const wdClaims = wdLexemeForm.claims || {};
+	wfLexemeForm[ LEXEME_FORM_CLAIMS ] =
+		convertClaims( wfLexemeFormRef, wdClaims );
 
 	return wfLexemeForm;
 }
@@ -193,6 +264,20 @@ function makeZ60( code ) {
 		Z1K1: wrapInZ9( 'Z60' ), // Natural language
 		Z60K1: wrapInZ6( code )
 	};
+}
+
+/**
+ * @param {string} RefTypeZID The ZID for a Wikidata reference type (Z669x)
+ * @param {string} WikidataID A Wikidata ID (e.g. L12345, L12345-F1, etc.)
+ * @return {Object} An instance of the given reference type, containing the given ID
+ */
+function makeWDRef( RefTypeZID, WikidataID ) {
+	const WikidataIDKey = RefTypeZID + 'K1';
+	const ref = {
+		Z1K1: wrapInZ9( RefTypeZID )
+	};
+	ref[ WikidataIDKey ] = wrapInZ6( WikidataID );
+	return ref;
 }
 
 module.exports = {
