@@ -580,11 +580,13 @@ describe( 'utils test', function () {
 		const environment = {
 			ORCHESTRATOR_CONFIG: JSON.stringify( {
 				evaluatorConfigs: [],
-				addNestedMetadata: true
+				addNestedMetadata: true,
+				generateFunctionsMetrics: false
 			} )
 		};
 		const expectedConfig = {
-			addNestedMetadata: true
+			addNestedMetadata: true,
+			generateFunctionsMetrics: false
 		};
 		const {
 			orchestratorConfig: actualConfig
@@ -595,10 +597,11 @@ describe( 'utils test', function () {
 	it( 'getEvaluatorAndOrchestratorConfigsForEnvironment (orchestratorConfig) without addNestedMetadata', async () => {
 		const environment = {
 			ORCHESTRATOR_CONFIG: JSON.stringify( {
-				evaluatorConfigs: []
+				evaluatorConfigs: [],
+				generateFunctionsMetrics: false
 			} )
 		};
-		const expectedConfig = {};
+		const expectedConfig = { generateFunctionsMetrics: false };
 		const {
 			orchestratorConfig: actualConfig
 		} = getEvaluatorAndOrchestratorConfigsForEnvironment( environment, true );

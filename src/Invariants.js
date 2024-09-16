@@ -11,13 +11,14 @@ const softwareLanguages = readJSON( dataDir( 'definitions/softwareLanguages.json
 class Invariants {
 	constructor(
 		resolver, evaluators, orchestratorConfig, getRemainingTime,
-		requestId, logger, rateLimiter = null ) {
+		requestId, logger, req = null, rateLimiter = null ) {
 		this.resolver_ = resolver;
 		this.languageToEvaluatorIndex_ = new Map();
 		this.orchestratorConfig_ = Object.freeze( orchestratorConfig );
 		this.getRemainingTime_ = getRemainingTime;
 		this.requestId_ = requestId;
 		this.logger_ = logger;
+		this.req_ = req;
 
 		// We rely on the ordering of these evaluators, so we prohibit modifications
 		// of the list.
@@ -55,6 +56,11 @@ class Invariants {
 		Object.defineProperty( this, 'logger', {
 			get: function () {
 				return this.logger_;
+			}
+		} );
+		Object.defineProperty( this, 'req', {
+			get: function () {
+				return this.req_;
 			}
 		} );
 		Object.defineProperty( this, 'rateLimiter', {

@@ -127,7 +127,7 @@ router.post( '/', async function ( req, res ) {
 		( evaluatorConfig ) => new Evaluator( evaluatorConfig, logger ) );
 	invariants = new Invariants(
 		resolver, evaluators, orchestratorConfig, getRemainingTime,
-		requestId, logger );
+		requestId, logger, req );
 
 	try {
 		// Orchestrate!

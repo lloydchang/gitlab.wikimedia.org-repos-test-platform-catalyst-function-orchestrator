@@ -20,6 +20,7 @@ const {
 } = require( './utils.js' );
 const { MutationType, ZWrapper } = require( './ZWrapper.js' );
 const { resolveListType } = require( './builtins.js' );
+const sUtil = require( '../lib/util' );
 const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error.js' );
 const {
 	createZObjectKey,
@@ -1002,6 +1003,7 @@ execute = async function (
 	zobject, invariants = null, doValidate = true,
 	implementationSelector = null, resolveInternals = true, topLevel = false,
 	doEagerlyEvaluate = true ) {
+
 	if ( invariants !== null ) {
 		const rateLimitError = invariants.rateLimiter.increment( invariants.requestId );
 		if ( rateLimitError !== null ) {
@@ -1012,6 +1014,14 @@ execute = async function (
 			return rateLimitError;
 		}
 	}
+
+	let startTime, functionMetricsInstance;
+	if ( invariants.orchestratorConfig.generateFunctionsMetrics ) {
+		// instantiate metrics data on function performance
+		startTime = performance.now();
+		functionMetricsInstance = sUtil.createFunctionDurationMetrics( invariants.req.app );
+	}
+
 	let result = await executeInternal(
 		zobject, invariants, doValidate,
 		implementationSelector, resolveInternals, topLevel, doEagerlyEvaluate );
@@ -1025,6 +1035,18 @@ execute = async function (
 			return rateLimitError;
 		}
 	}
+
+	if ( invariants.orchestratorConfig.generateFunctionsMetrics ) {
+		// finish creating metrics on function performance
+		sUtil.submitFunctionDurationMetrics(
+			functionMetricsInstance,
+			startTime,
+			zobject.Z7K1,
+			invariants.req.method,
+			invariants.requestId
+		);
+	}
+
 	return result;
 };
 

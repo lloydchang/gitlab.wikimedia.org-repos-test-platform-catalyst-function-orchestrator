@@ -19,7 +19,6 @@ const { attemptOrchestration } = require( './mswTestRunner.js' );
 const { orchestrate } = require( '../../../src/orchestrate.js' );
 
 describe( 'orchestrate', function () {
-
 	const { wikiStub, wikidataStub, evaluatorStub, mockServiceWorker } = getServerWithMocks();
 
 	before( () => {

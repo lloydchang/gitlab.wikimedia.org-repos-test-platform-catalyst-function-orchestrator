@@ -197,6 +197,7 @@ for ( const argument of process.argv ) {
  * @param {boolean} skip whether to skip this test
  * @param {string} requestId request ID to inject for this request
  * @param {Array} invariantZIDs list of Z ids for supported programming languages
+ * @param {Object} req requested object
  * @param {RateLimitCache} rateLimiter
  */
 function attemptOrchestration(
@@ -212,6 +213,7 @@ function attemptOrchestration(
 	skip = false,
 	requestId = null,
 	invariantZIDs = [],
+	req = null,
 	rateLimiter = null
 ) {
 	if ( requestId === null ) {
@@ -224,6 +226,7 @@ function attemptOrchestration(
 		wikidataUri: WIKIDATA_URI,
 		evalUri: EVAL_URI,
 		requestId,
+		req,
 		invariantZIDs,
 		rateLimiter
 	} );

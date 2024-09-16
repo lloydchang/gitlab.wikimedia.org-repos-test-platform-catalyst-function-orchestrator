@@ -9,7 +9,6 @@ const { getServerWithMocks } = require( '../utils/mockUtils.js' );
 const { attemptOrchestration } = require( '../features/v1/mswTestRunner.js' );
 
 describe( 'rateLimits test', function () {
-
 	const { wikiStub, evaluatorStub, mockServiceWorker } = getServerWithMocks();
 
 	before( () => {
@@ -70,6 +69,7 @@ describe( 'rateLimits test', function () {
 			/* skip= */ false,
 			requestId,
 			/* invariantZIDs= */ [],
+			/* req= */ null,
 			/* rateLimiter= */ rateLimiter
 		);
 	}
@@ -113,6 +113,7 @@ describe( 'rateLimits test', function () {
 			/* skip= */ false,
 			requestId,
 			/* invariantZIDs= */ [],
+			/* req= */ null,
 			/* rateLimiter= */ rateLimiter
 		);
 		assert.deepEqual( rateLimiter.idCounter_.has( requestId ), false );

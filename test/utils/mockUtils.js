@@ -420,6 +420,8 @@ function getTestInvariants( invariantParameters ) {
 		wikidataUri,
 		evalUri,
 		requestId,
+		req,
+		generateFunctionsMetrics,
 		rateLimiter
 	} = invariantParameters;
 	let { invariantZIDs } = invariantParameters;
@@ -450,13 +452,17 @@ function getTestInvariants( invariantParameters ) {
 			testLogger
 		)
 	];
-	const orchestratorConfig = { doValidate, addNestedMetadata };
+	const orchestratorConfig = { doValidate, addNestedMetadata, generateFunctionsMetrics };
+	orchestratorConfig.generateFunctionsMetrics = false;
 	function getRemainingTime() {
 		return remainingTime;
 	}
 	const invariantConstructorArgs = [
 		resolver, evaluators, orchestratorConfig, getRemainingTime, requestId, testLogger
 	];
+	if ( req !== undefined ) {
+		invariantConstructorArgs.push( req );
+	}
 	// if rateLimiter is provided, bypass the Invariants constructor's default
 	if ( rateLimiter !== undefined ) {
 		invariantConstructorArgs.push( rateLimiter );
