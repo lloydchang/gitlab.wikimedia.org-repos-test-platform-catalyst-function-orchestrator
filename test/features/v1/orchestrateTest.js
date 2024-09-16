@@ -23,6 +23,15 @@ describe( 'orchestration endpoint', function () {
 
 	after( () => server.stop() );
 
+	const assertContentType = function ( response, regex ) {
+		const justTheHeaders = {
+			headers: {
+				'content-type': response.headers.get( 'content-type' )
+			}
+		};
+		assert.contentType( justTheHeaders, regex );
+	};
+
 	const testZ5 = async function ( input, codes ) {
 		const response = await fetch(
 			uri,
@@ -34,17 +43,10 @@ describe( 'orchestration endpoint', function () {
 				body: JSON.stringify( { zobject: input } )
 			} );
 		assert.status( response, 200 );
+		assertContentType( response, 'application/json' );
 
 		const Z22 = await response.json();
-		const justTheHeaders = {
-			headers: {
-				'content-type': response.headers.get( 'content-type' )
-			}
-		};
-		assert.contentType( justTheHeaders, 'application/json' );
-
 		const notFound = getMissingZ5( Z22, codes );
-
 		strictEqual( notFound.size, 0 );
 	};
 
@@ -75,4 +77,42 @@ describe( 'orchestration endpoint', function () {
 			[ 'Z521' ]
 		);
 	} );
+
+	it( 'bad bad bad JSON', async () => {
+		const doFetch = async ( someInput ) => {
+			return await fetch(
+				uri,
+				{
+					method: 'POST',
+					headers: {
+						'content-type': 'application/json'
+					},
+					body: someInput
+				} );
+		};
+		const goodInput = JSON.stringify( {
+			zobject: {
+				Z1K1: 'Z7',
+				Z7K1: 'Z801',
+				Z801K1: 'hello, yes'
+			},
+			doValidate: false
+		} );
+		let goodResult = await doFetch( goodInput );
+		assert.status( goodResult, 200 );
+		assertContentType( goodResult, 'application/json' );
+		let goodEnvelope = await goodResult.json();
+		assert.deepEqual( 'hello, yes', goodEnvelope.Z22K1 );
+
+		const badInput = '{"key":"\\d"}';
+		const badResult = await doFetch( badInput );
+		assert.status( badResult, 500 );
+
+		goodResult = await doFetch( goodInput );
+		assert.status( goodResult, 200 );
+		assertContentType( goodResult, 'application/json' );
+		goodEnvelope = await goodResult.json();
+		assert.deepEqual( 'hello, yes', goodEnvelope.Z22K1 );
+	} );
+
 } );

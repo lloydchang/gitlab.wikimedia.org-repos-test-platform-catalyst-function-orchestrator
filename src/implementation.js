@@ -1,6 +1,5 @@
 'use strict';
 
-const builtins = require( './builtins.js' );
 const { isGenericListType, makeWrappedResultEnvelope, responseEnvelopeContainsError, traverseZList } = require( './utils.js' );
 const { ZEnvelopeWrapper, ZWrapper } = require( './ZWrapper.js' );
 const { convertItemArrayToZList } = require( '../function-schemata/javascript/src/utils.js' );
@@ -116,9 +115,10 @@ class Implementation {
 
 		if ( Z14.Z14K4 !== undefined ) {
 			const BuiltInZID = Z14.Z14K4.Z6K1;
-			const builtin = builtins.getFunction( BuiltInZID );
-			const lazyVariables = builtins.getLazyVariables( BuiltInZID );
-			const lazyReturn = builtins.getLazyReturn( BuiltInZID );
+			const { getFunction, getLazyVariables, getLazyReturn } = require( './builtins.js' );
+			const builtin = getFunction( BuiltInZID );
+			const lazyVariables = getLazyVariables( BuiltInZID );
+			const lazyReturn = getLazyReturn( BuiltInZID );
 			// eslint-disable-next-line no-use-before-define
 			return new BuiltIn( Z14, BuiltInZID, builtin, lazyVariables, lazyReturn );
 		}
