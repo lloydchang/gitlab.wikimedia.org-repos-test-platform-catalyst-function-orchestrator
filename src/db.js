@@ -13,11 +13,18 @@ const { convertLexeme, convertLexemeForm } = require( './transform.js' );
 
 class ReferenceResolver {
 
-	constructor( wikiUri, wikidataUri, wikifunctionsVirtualHost = null, logThis = null,
-		useWikidata = false ) {
+	constructor(
+		wikiUri,
+		wikidataUri,
+		wikifunctionsVirtualHost = null,
+		wikidataVirtualHost = null,
+		logThis = null,
+		useWikidata = false
+	) {
 		this.wikiUri_ = wikiUri;
 		this.wikidataUri_ = wikidataUri;
 		this.wikifunctionsVirtualHost_ = wikifunctionsVirtualHost;
+		this.wikidataVirtualHost_ = wikidataVirtualHost;
 		this.referenceMap = new Map();
 		this.useWikidata_ = useWikidata;
 		this.logThis_ = logThis;
@@ -199,6 +206,9 @@ class ReferenceResolver {
 		const url = new URL( this.wikidataUri_ );
 		url.pathname = '/wiki/Special:EntityData/' + ID + '.json';
 		const fetchOptions = { method: 'GET' };
+		if ( this.wikidataVirtualHost_ !== null ) {
+			fetchOptions.headers = { Host: this.wikidataVirtualHost_ };
+		}
 
 		if ( this.logThis_ ) {
 			const logMessage = `orchestrator start fetching Wikidata entity <${ ID }> ...`;

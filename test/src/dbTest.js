@@ -67,6 +67,7 @@ describe( 'db.js: ReferenceResolver test', function () {
 			WIKI_URI,
 			WIKIDATA_URI,
 			/* wikifunctionsVirtualHost= */ null,
+			/* wikidataVirtualHost= */ null,
 			/* logThis= */ fakeLog );
 		const resultMap = await resolver.dereferenceZObjects( [ 'Z400', 'Z420' ] );
 		assert.deepEqual( resultMap.get( 'Z400' ).Z22K1, storedZ400 );
@@ -96,6 +97,7 @@ describe( 'db.js: ReferenceResolver test', function () {
 			WIKI_URI,
 			WIKIDATA_URI,
 			/* wikifunctionsVirtualHost= */ null,
+			/* wikidataVirtualHost= */ null,
 			/* logThis= */ fakeLog );
 		await resolver.dereferenceZObjects( [ 'Z400' ] );
 		const timeDelta = logs[ 1 ] = logs[ 0 ];
@@ -119,7 +121,7 @@ describe( 'db.js: ReferenceResolver test', function () {
 			wikidataStub.setEntityId( 'L3435', storedL3435 );
 		};
 		setUpStubs();
-		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, true );
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
 		const result = await resolver.dereferenceLexeme( 'L3435' );
 		assert.deepEqual( result.Z22K1, expectedL3435 );
 	} );
@@ -129,7 +131,7 @@ describe( 'db.js: ReferenceResolver test', function () {
 			wikidataStub.setEntityId( 'L3435', storedL3435 );
 		};
 		setUpStubs();
-		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, false );
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, false );
 		const result = await resolver.dereferenceLexeme( 'L3435' );
 		assert.deepEqual( result.Z22K1, makeVoid() );
 		const notFound = getMissingZ5( result.Z22K2, [ 'Z500' ] );
@@ -137,7 +139,7 @@ describe( 'db.js: ReferenceResolver test', function () {
 	} );
 
 	it( 'Makes Z5 when Wikidata lexeme ID is lexically invalid', async () => {
-		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, true );
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
 		const result = await resolver.dereferenceLexeme( 'L9999-F2' );
 		assert.deepEqual( result.Z22K1, makeVoid() );
 		// Z549 is invalid_zreference
@@ -150,7 +152,7 @@ describe( 'db.js: ReferenceResolver test', function () {
 			wikidataStub.setEntityId( 'L9999', null, true );
 		};
 		setUpStubs();
-		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, true );
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
 		const result = await resolver.dereferenceLexeme( 'L9999' );
 		assert.deepEqual( result.Z22K1, makeVoid() );
 		// Z504 is zid_not_found
@@ -163,7 +165,7 @@ describe( 'db.js: ReferenceResolver test', function () {
 			wikidataStub.setEntityId( 'L3435', storedL3435_no_lemmas );
 		};
 		setUpStubs();
-		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, true );
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
 		const result = await resolver.dereferenceLexeme( 'L3435' );
 		assert.deepEqual( result.Z22K1, makeVoid() );
 		// Z548 is invalid_json
@@ -176,13 +178,13 @@ describe( 'db.js: ReferenceResolver test', function () {
 			wikidataStub.setEntityId( 'L3435-F1', storedL3435_F1 );
 		};
 		setUpStubs();
-		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, true );
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
 		const result = await resolver.dereferenceLexemeForm( 'L3435-F1' );
 		assert.deepEqual( result.Z22K1, expectedL3435_F1 );
 	} );
 
 	it( 'Makes Z5 when Wikidata lexeme form ID is lexically invalid', async () => {
-		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, true );
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
 		const result = await resolver.dereferenceLexemeForm( 'L9999' );
 		assert.deepEqual( result.Z22K1, makeVoid() );
 		// Z549 is invalid_zreference
@@ -195,7 +197,7 @@ describe( 'db.js: ReferenceResolver test', function () {
 			wikidataStub.setEntityId( 'L9999-F2', null, true );
 		};
 		setUpStubs();
-		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, true );
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
 		const result = await resolver.dereferenceLexemeForm( 'L9999-F2' );
 		assert.deepEqual( result.Z22K1, makeVoid() );
 		// Z504 is zid_not_found
@@ -208,7 +210,7 @@ describe( 'db.js: ReferenceResolver test', function () {
 			wikidataStub.setEntityId( 'L3435-F1', storedL3435_F1_no_id );
 		};
 		setUpStubs();
-		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, true );
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
 		const result = await resolver.dereferenceLexemeForm( 'L3435-F1' );
 		assert.deepEqual( result.Z22K1, makeVoid() );
 		// Z548 is invalid_json

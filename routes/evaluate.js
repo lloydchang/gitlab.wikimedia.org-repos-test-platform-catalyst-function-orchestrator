@@ -20,6 +20,7 @@ const { ZWrapper } = require( '../src/ZWrapper.js' );
 const wikiUri = process.env.WIKI_API_URL || null;
 const wikidataUri = process.env.WIKIDATA_API_URL || null;
 const wikifunctionsVirtualHost = process.env.WIKI_VIRTUAL_HOST || null;
+const wikidataVirtualHost = process.env.WIKIDATA_VIRTUAL_HOST || null;
 const defaultTimeout = 20000;
 
 /**
@@ -122,7 +123,8 @@ router.post( '/', async function ( req, res ) {
 	};
 	const useWikidata = orchestratorConfig.useWikidata || false;
 	const resolver = new ReferenceResolver(
-		wikiUri, wikidataUri, wikifunctionsVirtualHost, referenceLogFunction, useWikidata );
+		wikiUri, wikidataUri, wikifunctionsVirtualHost, wikidataVirtualHost,
+		referenceLogFunction, useWikidata );
 	const evaluators = evaluatorConfigs.map(
 		( evaluatorConfig ) => new Evaluator( evaluatorConfig, logger ) );
 	invariants = new Invariants(

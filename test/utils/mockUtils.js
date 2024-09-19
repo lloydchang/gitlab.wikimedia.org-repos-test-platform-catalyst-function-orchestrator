@@ -439,7 +439,7 @@ function getTestInvariants( invariantParameters ) {
 		].concat( softwareLanguages );
 	}
 	const testLogger = new LoggerWrapper( new TestLogger() );
-	const resolver = new ReferenceResolver( wikiUri, wikidataUri, null, null, true );
+	const resolver = new ReferenceResolver( wikiUri, wikidataUri, null, null, null, true );
 
 	const evaluators = [
 		new Evaluator(
