@@ -1093,7 +1093,7 @@ describe( 'orchestrate', function () {
 		const call = {
 			Z1K1: 'Z7',
 			Z7K1: 'Z6825',
-			Z6825K1: { Z1K1: 'Z6695', Z6695K1: 'L3435' }
+			Z6825K1: { Z1K1: 'Z6095', Z6095K1: 'L3435' }
 		};
 		attemptOrchestration(
 			/* testName= */ 'Test that Z6825 retrieves & instantiates a Wikidata lexeme from mock wikidata',
@@ -1112,7 +1112,7 @@ describe( 'orchestrate', function () {
 		const call = {
 			Z1K1: 'Z7',
 			Z7K1: 'Z6825',
-			Z6825K1: { Z1K1: 'Z6695', Z6695K1: 'L9999' }
+			Z6825K1: { Z1K1: 'Z6095', Z6095K1: 'L9999' }
 
 		};
 		attemptOrchestration(
@@ -1131,7 +1131,7 @@ describe( 'orchestrate', function () {
 		const call = {
 			Z1K1: 'Z7',
 			Z7K1: 'Z6824',
-			Z6824K1: { Z1K1: 'Z6694', Z6694K1: 'L3435-F1' }
+			Z6824K1: { Z1K1: 'Z6094', Z6094K1: 'L3435-F1' }
 		};
 		attemptOrchestration(
 			/* testName= */ 'Test that Z6824 retrieves & instantiates a Wikidata lexeme form from mock wikidata',
@@ -1150,7 +1150,7 @@ describe( 'orchestrate', function () {
 		const call = {
 			Z1K1: 'Z7',
 			Z7K1: 'Z6824',
-			Z6824K1: { Z1K1: 'Z6694', Z6694K1: 'L9999-F1' }
+			Z6824K1: { Z1K1: 'Z6094', Z6094K1: 'L9999-F1' }
 		};
 		attemptOrchestration(
 			/* testName= */ 'Test that Z6824 catches an error thrown by dereferenceWikidataLexemeForm()',

@@ -31,17 +31,17 @@ const LEXEME_CLAIMS = 'Z6005K5';
 const LEXEME_FORMS = 'Z6005K7';
 
 // ZIDs for the Wikidata reference types
-const ITEM_REF = 'Z6691';
-const PROPERTY_REF = 'Z6692';
-const LEXEME_FORM_REF = 'Z6694';
-const LEXEME_REF = 'Z6695';
+const ITEM_REF = 'Z6091';
+const PROPERTY_REF = 'Z6092';
+const LEXEME_FORM_REF = 'Z6094';
+const LEXEME_REF = 'Z6095';
 
 // TODO( T370072, T341628 ) Use these to support a more comprehensive retrieval & instantiation:
 // const LEXEME_SENSES = 'Z6005K6';
 // const ITEM_TYPE = 'Z6001';
 // const PROPERTY_TYPE = 'Z6002';
 // const LEXEME_SENSE = 'Z6006';
-// const LEXEME_SENSE_REF = 'Z6696';
+// const LEXEME_SENSE_REF = 'Z6096';
 
 /**
  * Given the JSON returned from Wikidata for a lexeme, construct the corresponding ZObject
