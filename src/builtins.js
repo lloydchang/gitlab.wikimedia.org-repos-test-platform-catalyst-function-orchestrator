@@ -582,7 +582,7 @@ async function resolveAllZ4Keys_( ZType, invariants ) {
 	typesToResolve.push( ZType );
 	while ( typesToResolve.length > 0 ) {
 		const toResolve = typesToResolve.pop( 0 );
-		await traverseZList( toResolve.Z4K2, async function ( Z3Tail ) {
+		await traverseZList( toResolve.Z4K2, async ( Z3Tail ) => {
 			await ( Z3Tail.resolveEphemeral( [ 'K1', 'Z3K1' ], invariants, /* ignoreList= */null, /* resolveInternals= */false ) );
 			const nextType = Z3Tail.K1.getNameEphemeral( 'Z3K1' );
 			const key = createZObjectKey( nextType ).asString();
@@ -782,8 +782,7 @@ async function BUILTIN_MULTILINGUAL_TEXT_VALIDATOR_( ZQuote, invariants ) {
 	const ZObject = unquoteBrashly( ZQuote );
 	const errors = [];
 	const ZMonolingualStrings = convertZListToItemArray( ZObject.Z12K1 || [] );
-	const languages = await Promise.all( ZMonolingualStrings.map( async ( ZMonolingualString ) =>
-		( await ZMonolingualString.resolveKey( [ 'Z11K1', 'Z60K1', 'Z6K1' ], invariants ) ).Z22K1.Z6K1
+	const languages = await Promise.all( ZMonolingualStrings.map( async ( ZMonolingualString ) => ( await ZMonolingualString.resolveKey( [ 'Z11K1', 'Z60K1', 'Z6K1' ], invariants ) ).Z22K1.Z6K1
 	) );
 
 	const seen = new Set();

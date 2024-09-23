@@ -7,7 +7,7 @@ const { getServerWithMocks } = require( '../../../utils/mockUtils.js' );
 const { makeMappedResultEnvelope } = require( '../../../../function-schemata/javascript/src/utils.js' );
 const { FirstImplementationSelector } = require( '../../../../src/implementationSelector.js' );
 
-describe( 'mockedServices – Invariants with Z61 reference objects map to correct evaluator', function () {
+describe( 'mockedServices – Invariants with Z61 reference objects map to correct evaluator', () => {
 	const { evaluatorStub, mockServiceWorker } = getServerWithMocks();
 
 	before( () => {

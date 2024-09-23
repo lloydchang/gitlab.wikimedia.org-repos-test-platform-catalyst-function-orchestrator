@@ -8,7 +8,7 @@ const { readJSON } = require( '../../src/fileUtils.js' );
 const { getServerWithMocks } = require( '../utils/mockUtils.js' );
 const { attemptOrchestration } = require( '../features/v1/mswTestRunner.js' );
 
-describe( 'rateLimits test', function () {
+describe( 'rateLimits test', () => {
 	const { wikiStub, evaluatorStub, mockServiceWorker } = getServerWithMocks();
 
 	before( () => {

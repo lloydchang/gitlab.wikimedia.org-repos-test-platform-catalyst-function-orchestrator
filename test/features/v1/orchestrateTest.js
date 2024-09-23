@@ -14,12 +14,10 @@ describe( 'orchestration endpoint', function () {
 	let uri = null;
 	const server = new Server();
 
-	before( () => {
-		return server.start()
-			.then( () => {
-				uri = `${ server.config.uri }wikifunctions.org/v1/evaluate/`;
-			} );
-	} );
+	before( () => server.start()
+		.then( () => {
+			uri = `${ server.config.uri }wikifunctions.org/v1/evaluate/`;
+		} ) );
 
 	after( () => server.stop() );
 
@@ -79,17 +77,15 @@ describe( 'orchestration endpoint', function () {
 	} );
 
 	it( 'bad bad bad JSON', async () => {
-		const doFetch = async ( someInput ) => {
-			return await fetch(
-				uri,
-				{
-					method: 'POST',
-					headers: {
-						'content-type': 'application/json'
-					},
-					body: someInput
-				} );
-		};
+		const doFetch = async ( someInput ) => await fetch(
+			uri,
+			{
+				method: 'POST',
+				headers: {
+					'content-type': 'application/json'
+				},
+				body: someInput
+			} );
 		const goodInput = JSON.stringify( {
 			zobject: {
 				Z1K1: 'Z7',

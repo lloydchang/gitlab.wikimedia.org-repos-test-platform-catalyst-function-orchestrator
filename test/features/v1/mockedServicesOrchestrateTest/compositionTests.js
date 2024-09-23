@@ -28,7 +28,7 @@ function Z456( theZList, theObject ) {
 	return makeMappedResultEnvelope( result, null );
 }
 
-describe( 'mockedServices – Composition call tests', function () {
+describe( 'mockedServices – Composition call tests', () => {
 
 	const { evaluatorStub, wikiStub, mockServiceWorker } = getServerWithMocks();
 

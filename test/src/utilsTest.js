@@ -190,7 +190,7 @@ class FakeLogger {
 
 const defaultTimeout = 20000;
 
-describe( 'utils test', function () {
+describe( 'utils test', () => {
 
 	// isRefOrString
 
@@ -407,12 +407,8 @@ describe( 'utils test', function () {
 	// returnOnFirstError
 
 	it( 'returnOnFirstError encounters error in first function', async () => {
-		const badFunction = () => {
-			return badZ22;
-		};
-		const goodFunction = () => {
-			return goodZ22;
-		};
+		const badFunction = () => badZ22;
+		const goodFunction = () => goodZ22;
 		const result = await returnOnFirstError(
 			goodZ22, [
 				[ badFunction, [], 'badFunction' ],
@@ -436,9 +432,7 @@ describe( 'utils test', function () {
 
 	it( 'returnOnFirstError calls callback', async () => {
 		let stoolPigeon = false;
-		const goodFunction = () => {
-			return goodZ22;
-		};
+		const goodFunction = () => goodZ22;
 		const indicatorFunction = () => {
 			stoolPigeon = true;
 		};

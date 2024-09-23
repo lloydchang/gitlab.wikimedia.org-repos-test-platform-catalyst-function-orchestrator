@@ -25,7 +25,7 @@ class SnoopingImplementationSelector {
 	}
 }
 
-describe( 'mockedServices – Implementation selector tests', function () {
+describe( 'mockedServices – Implementation selector tests', () => {
 
 	const { evaluatorStub, mockServiceWorker, wikiStub } = getServerWithMocks();
 
@@ -234,9 +234,7 @@ describe( 'mockedServices – Implementation selector tests', function () {
 					Z2K2: readJSON( testObjectsDir( 'prove_resolution_Z9_492.json' ) )
 				}
 			);
-			evaluatorStub.setCodeString( 'Z492', () => {
-				return makeMappedResultEnvelope( { Z1K1: 'Z6', Z6K1: proofsOfResolution.join( '|' ) } );
-			} );
+			evaluatorStub.setCodeString( 'Z492', () => makeMappedResultEnvelope( { Z1K1: 'Z6', Z6K1: proofsOfResolution.join( '|' ) } ) );
 		};
 		attemptOrchestration(
 			/* testName= */ 'prove that all implementations are resolved before running',

@@ -2,7 +2,7 @@
 
 const { use } = require( 'chai' );
 
-module.exports = use( function ( _chai, _utils ) { // eslint-disable-line no-unused-vars
+module.exports = use( ( _chai, _utils ) => { // eslint-disable-line no-unused-vars
 	const { assert } = _chai;
 
 	assert.status = ( res, expected ) => {

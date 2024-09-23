@@ -73,7 +73,7 @@ async function propagateResult( requestId, res, result, invariants ) {
 }
 
 /** ROUTE DECLARATIONS GO HERE */
-router.post( '/', async function ( req, res ) {
+router.post( '/', async ( req, res ) => {
 	sUtil.sendOutgoingResponseMetrics( req );
 
 	const logger = getLogger();
@@ -85,7 +85,7 @@ router.post( '/', async function ( req, res ) {
 	// this and eliminate all calls to propagateResult.
 	let invariants; // eslint-disable-line prefer-const
 	const timer = setTimeout(
-		async function () {
+		async () => {
 			await propagateResult(
 				requestId,
 				res,
@@ -168,7 +168,7 @@ router.post( '/', async function ( req, res ) {
 	}
 } );
 
-router.get( '/', function ( req, res ) {
+router.get( '/', ( req, res ) => {
 	res.sendStatus( 200 );
 } );
 

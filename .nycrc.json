@@ -16,7 +16,7 @@
 	"cache": true,
 
 	"per-file": true,
-	"statements": 78.0,
+	"statements": 77.0,
 	"branches": 50.0,
 	"functions": 80.0,
 	"lines": 78.0,

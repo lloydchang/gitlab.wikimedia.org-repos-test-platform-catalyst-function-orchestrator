@@ -50,7 +50,7 @@ async function runOrchestration( theInput, doValidate ) {
 	return await orchestrate( theInput, invariants );
 }
 
-describe( 'Function orchestrator benchmark test', function () {
+describe( 'Function orchestrator benchmark test', () => {
 
 	const { wikiStub, evaluatorStub, mockServiceWorker } = getServerWithMocks();
 
@@ -89,7 +89,7 @@ describe( 'Function orchestrator benchmark test', function () {
 	 */
 	function runBenchmarkTest(
 		name, theInput, expectedOutput, setUpStubs = null, doValidate = true ) {
-		it( name, async function () {
+		it( name, async () => {
 			if ( setUpStubs !== null ) {
 				setUpStubs();
 			}
@@ -113,7 +113,7 @@ describe( 'Function orchestrator benchmark test', function () {
 
 			suite.add(
 				name,
-				async function ( deferred ) {
+				async ( deferred ) => {
 					// Orchestrate is run twice here. The original call to orchestrate
 					// can't be added to benchmark suite :-/.
 					result = await runOrchestration( theInput, doValidate );

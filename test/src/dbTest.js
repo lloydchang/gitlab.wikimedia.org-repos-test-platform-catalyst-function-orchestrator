@@ -35,7 +35,7 @@ const expectedL3435 = normalize( readJSON( testOutputsDir( 'L3435_expected.json'
 // Lexeme L3435, with 'lemmas' element missing
 const storedL3435_no_lemmas = readJSON( testWikidataDir( 'L3435_no_lemmas.json' ) );
 
-describe( 'db.js: ReferenceResolver test', function () {
+describe( 'db.js: ReferenceResolver test', () => {
 
 	const { wikiStub, wikidataStub, mockServiceWorker } = getServerWithMocks();
 

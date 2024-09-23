@@ -13,7 +13,7 @@ const router = sUtil.router();
  * GET /spec/:ZID
  * Retrieves the JSON schema corresponding to a ZObject type given by ZID.
  */
-router.get( '/spec/:ZID(Z\\d+)', function ( req, res ) {
+router.get( '/spec/:ZID(Z\\d+)', ( req, res ) => {
 	const specFile = `${ __dirname }/../function-schemata/data/NORMAL/${ req.params.ZID }.yaml`;
 
 	// eslint-disable-next-line security/detect-non-literal-fs-filename
@@ -31,12 +31,8 @@ router.get( '/spec/:ZID(Z\\d+)', function ( req, res ) {
 	res.json( yaml.safeLoad( withReferences ) );
 } );
 
-module.exports = ( appObj ) => {
-
-	return {
-		path: '/',
-		skip_domain: true,
-		router
-	};
-
-};
+module.exports = ( appObj ) => ( {
+	path: '/',
+	skip_domain: true,
+	router
+} );

@@ -44,7 +44,7 @@ async function runNestedMetadataTest( functionCall, invariants, expectedNestedMe
 	}
 }
 
-describe( 'nested metadata test', function () {
+describe( 'nested metadata test', () => {
 
 	const { wikiStub, evaluatorStub, mockServiceWorker } = getServerWithMocks();
 
@@ -62,7 +62,7 @@ describe( 'nested metadata test', function () {
 		mockServiceWorker.close();
 	} );
 
-	it( 'nested metadata is added when feature flag is set', async function () {
+	it( 'nested metadata is added when feature flag is set', async () => {
 		const invariants = getTestInvariants(
 			{
 				doValidate: true,
@@ -79,7 +79,7 @@ describe( 'nested metadata test', function () {
 		await runNestedMetadataTest( functionCall, invariants, expectedNestedMetadataFile );
 	} );
 
-	it( 'nested metadata is absent when feature flag is not set', async function () {
+	it( 'nested metadata is absent when feature flag is not set', async () => {
 		const invariants = getTestInvariants(
 			{
 				doValidate: true,
@@ -95,7 +95,7 @@ describe( 'nested metadata test', function () {
 		await runNestedMetadataTest( functionCall, invariants );
 	} );
 
-	it( 'curried function call populates deeply-nested metadata', async function () {
+	it( 'curried function call populates deeply-nested metadata', async () => {
 		const setUpStubs = () => {
 			wikiStub.setZId( 'Z488', {
 				Z1K1: 'Z2',

@@ -13,7 +13,7 @@ const router = sUtil.router();
  * GET /test-data/:fileName
  * Retrieves test data JSON file as a string.
  */
-router.get( '/test-data/:fileName', function ( req, res ) {
+router.get( '/test-data/:fileName', ( req, res ) => {
 	const jsonFile = `${ __dirname }/../test/features/v1/test_data/${ req.params.fileName }.json`;
 	// eslint-disable-next-line security/detect-non-literal-fs-filename
 	if ( !fs.existsSync( jsonFile ) ) {
@@ -26,12 +26,8 @@ router.get( '/test-data/:fileName', function ( req, res ) {
 	res.json( result );
 } );
 
-module.exports = ( appObj ) => {
-
-	return {
-		path: '/',
-		skip_domain: true,
-		router
-	};
-
-};
+module.exports = ( appObj ) => ( {
+	path: '/',
+	skip_domain: true,
+	router
+} );

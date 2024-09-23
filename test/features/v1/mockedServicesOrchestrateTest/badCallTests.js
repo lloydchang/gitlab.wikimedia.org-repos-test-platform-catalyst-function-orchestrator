@@ -5,7 +5,7 @@ const { attemptOrchestration } = require( '../mswTestRunner.js' );
 const { readJSON } = require( '../../../../src/fileUtils.js' );
 const { getServerWithMocks } = require( '../../../utils/mockUtils.js' );
 
-describe( 'mockedServices – Bad call tests', function () {
+describe( 'mockedServices – Bad call tests', () => {
 
 	const { mockServiceWorker } = getServerWithMocks();
 

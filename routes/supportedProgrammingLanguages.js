@@ -8,7 +8,7 @@ const { getEvaluatorAndOrchestratorConfigsForEnvironment } = require( '../src/ut
  */
 const router = sUtil.router();
 
-router.get( '/', function ( req, res ) {
+router.get( '/', ( req, res ) => {
 	const { evaluatorConfigs } = getEvaluatorAndOrchestratorConfigsForEnvironment(
 		process.env, /* useReentrance= */ false );
 	const programmingLanguages = [];

@@ -34,14 +34,12 @@ class TestServiceTemplateNodeRunner extends TestRunner {
 					// this error will be detected later, so ignore it
 					this._spec = { paths: {}, 'x-default-params': {} };
 				} )
-				.then( () => {
-					return {
-						uri,
-						service: myService,
-						conf: this._runner._impl.config,
-						spec: this._spec
-					};
-				} );
+				.then( () => ( {
+					uri,
+					service: myService,
+					conf: this._runner._impl.config,
+					spec: this._spec
+				} ) );
 		}
 
 		return {

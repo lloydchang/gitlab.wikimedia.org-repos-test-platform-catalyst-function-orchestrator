@@ -18,7 +18,7 @@ const { getServerWithMocks, getTestInvariants, EVAL_URI, WIKI_URI, WIKIDATA_URI 
 const { attemptOrchestration } = require( './mswTestRunner.js' );
 const { orchestrate } = require( '../../../src/orchestrate.js' );
 
-describe( 'orchestrate', function () {
+describe( 'orchestrate', () => {
 	const { wikiStub, wikidataStub, evaluatorStub, mockServiceWorker } = getServerWithMocks();
 
 	before( () => {
@@ -2366,12 +2366,10 @@ describe( 'orchestrate', function () {
 			} );
 			evaluatorStub.setZId(
 				'Z400',
-				() => {
-					return makeMappedResultEnvelope( {
-						Z1K1: 'Z6',
-						Z6K1: 'ab'
-					}, null );
-				}
+				() => makeMappedResultEnvelope( {
+					Z1K1: 'Z6',
+					Z6K1: 'ab'
+				}, null )
 			);
 		};
 		const giganticKeyCall = {
@@ -2394,7 +2392,7 @@ describe( 'orchestrate', function () {
 	// its test requires special handling; i.e., it cannot use attemptOrchestration
 	// (We could use a modified form of attemptOrchestration, but let's continue to
 	// call orchestrate() manually for this test as an example of that approach).
-	it( 'function call for Z823/Get envelope', async function () {
+	it( 'function call for Z823/Get envelope', async () => {
 		const input = readJSON( testInputsDir( 'Z823.json' ) );
 		// This will be the first element of the typed pair.
 		const expectedOutput = { Z1K1: 'Z6', Z6K1: 'arbitrary ZObject' };

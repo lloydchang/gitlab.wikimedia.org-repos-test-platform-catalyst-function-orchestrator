@@ -5,7 +5,7 @@ const { ZWrapper } = require( '../../src/ZWrapper.js' );
 const { BaseFrame, EmptyFrame } = require( '../../src/frame.js' );
 const { getError } = require( '../../function-schemata/javascript/src/utils.js' );
 
-describe( 'ZWrapper test', function () {
+describe( 'ZWrapper test', () => {
 
 	it( 'ZWrapper class string construction', () => {
 		const stringIsNotAZWrapper = ZWrapper.create( 'Hello I am a test string', new EmptyFrame() );

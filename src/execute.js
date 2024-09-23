@@ -40,16 +40,14 @@ const ErrorFormatter = require( '../function-schemata/javascript/src/errorFormat
 let execute = null;
 
 async function validateAsType( Z1, invariants, typeZObject = null ) {
-	const wrapInZ9 = ( ZID ) => {
-		return ZWrapper.create(
-			{
-				Z1K1: 'Z9',
-				Z9K1: ZID
-			},
-			// A lone reference doesn't need any scope.
-			new EmptyFrame()
-		);
-	};
+	const wrapInZ9 = ( ZID ) => ZWrapper.create(
+		{
+			Z1K1: 'Z9',
+			Z9K1: ZID
+		},
+		// A lone reference doesn't need any scope.
+		new EmptyFrame()
+	);
 	const callTuples = [];
 	let resolvedType = Z1.getNameEphemeral( 'Z1K1' );
 
@@ -185,7 +183,7 @@ async function getIdentityKeys( zobject, invariants ) {
 	}
 	await traverseZList(
 		zobject.getNameEphemeral( 'Z1K1' ).getNameEphemeral( 'Z4K2' ),
-		async function ( tail ) {
+		async ( tail ) => {
 			const keyEnvelope = await tail.resolveEphemeral(
 				[ 'K1' ],
 				invariants,
@@ -488,7 +486,7 @@ async function resolveFunctionInternals( zobject, invariants, doValidate ) {
 	// If resolution of any Z17/Argument declaration goes badly, we should return the
 	// first error. We will return null if no error occurs.
 	let badEnvelope = null;
-	await traverseZList( zobject.Z7K1.Z8K1, async function ( tail ) {
+	await traverseZList( zobject.Z7K1.Z8K1, async ( tail ) => {
 		// No reason to keep going if an error has already occurred.
 		if ( badEnvelope !== null ) {
 			return;
@@ -548,7 +546,7 @@ async function getArgumentStates( zobject ) {
 	const foundKeys = new Set( zobject.keys() );
 	foundKeys.delete( 'Z1K1' );
 	foundKeys.delete( 'Z7K1' );
-	await traverseZList( zobject.Z7K1.Z8K1, function ( tail ) {
+	await traverseZList( zobject.Z7K1.Z8K1, ( tail ) => {
 		const Z17 = tail.K1;
 		const argumentDict = {};
 		const argumentName = Z17.Z17K2.Z6K1;
@@ -817,7 +815,7 @@ async function executeInternal(
 		doValidate );
 	const Z8K4 = Z7K1.Z8K4;
 
-	let implementations = await traverseZList( Z8K4, async function ( tail ) {
+	let implementations = await traverseZList( Z8K4, async ( tail ) => {
 		// ZID captures the persistent ID when Z14 is a Z9 / Reference,
 		// for Composition and Evaluated implementations.
 		// TODO( T321998 ): If an ID key is added to Z14, this can be removed

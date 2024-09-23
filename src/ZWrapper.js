@@ -626,11 +626,12 @@ class ZWrapper extends ZWrapperBase {
 	 */
 	debug() {
 		const debugObject = this.debugObject();
-		return { [ util.inspect.custom ]: ( _, options, inspect ) => {
-			return util.inspect( debugObject, Object.assign( {}, options, {
-				depth: null
-			} ) );
-		} };
+		return { [ util.inspect.custom ]:
+			( _, options, _inspect ) => util.inspect(
+				debugObject,
+				Object.assign( {}, options, { depth: null } )
+			)
+		};
 	}
 
 	/* eslint-disable jsdoc/no-undefined-types */

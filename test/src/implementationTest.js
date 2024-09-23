@@ -12,7 +12,7 @@ function getNormalizedZWrapper( ZObject ) {
 	return ZWrapper.create( normalize( ZObject ).Z22K1, new EmptyFrame() );
 }
 
-describe( 'Implementation test', function () {
+describe( 'Implementation test', () => {
 
 	const { evaluatorStub, mockServiceWorker } = getServerWithMocks();
 

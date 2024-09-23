@@ -5,7 +5,7 @@ const { testInputsDir, testOutputsDir } = require( '../../../utils/testFileUtils
 const { attemptOrchestration } = require( '../mswTestRunner.js' );
 const { getServerWithMocks } = require( '../../../utils/mockUtils.js' );
 
-describe( 'mockedServices – Type error tests', function () {
+describe( 'mockedServices – Type error tests', () => {
 
 	const { mockServiceWorker } = getServerWithMocks();
 
