@@ -1161,6 +1161,54 @@ describe( 'orchestrate', () => {
 		);
 	}
 
+	attemptOrchestration(
+		/* testName= */ 'Function call to Z6801/Same wikidata item, with equal ZObjects',
+		/* functionCall= */ readJSON( testInputsDir( 'Z6801_equal.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_same.json' )
+	);
+
+	attemptOrchestration(
+		/* testName= */ 'Function call to Z6801/Same wikidata item, with different ZObjects',
+		/* functionCall= */ readJSON( testInputsDir( 'Z6801_different.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_different.json' )
+	);
+
+	attemptOrchestration(
+		/* testName= */ 'Function call to Z6802/Same wikidata property, with equal ZObjects',
+		/* functionCall= */ readJSON( testInputsDir( 'Z6802_equal.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_same.json' )
+	);
+
+	attemptOrchestration(
+		/* testName= */ 'Function call to Z6802/Same wikidata property, with different ZObjects',
+		/* functionCall= */ readJSON( testInputsDir( 'Z6802_different.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_different.json' )
+	);
+
+	attemptOrchestration(
+		/* testName= */ 'Function call to Z6804/Same wikidata lexeme form, with equal ZObjects',
+		/* functionCall= */ readJSON( testInputsDir( 'Z6804_equal.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_same.json' )
+	);
+
+	attemptOrchestration(
+		/* testName= */ 'Function call to Z6804/Same wikidata lexeme form, with different ZObjects',
+		/* functionCall= */ readJSON( testInputsDir( 'Z6804_different.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_different.json' )
+	);
+
+	attemptOrchestration(
+		/* testName= */ 'Function call to Z6805/Same wikidata lexeme, with equal ZObjects',
+		/* functionCall= */ readJSON( testInputsDir( 'Z6805_equal.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_same.json' )
+	);
+
+	attemptOrchestration(
+		/* testName= */ 'Function call to Z6805/Same wikidata lexeme, with different ZObjects',
+		/* functionCall= */ readJSON( testInputsDir( 'Z6805_different.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_different.json' )
+	);
+
 	{
 		const setUpStubs = () => {
 			wikiStub.setZId( 'Z421', readJSON( testObjectsDir( 'Z421-kleenean.json' ) ) );

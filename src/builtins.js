@@ -350,6 +350,34 @@ async function BUILTIN_FETCH_WIKIDATA_LEXEME_( Z6095, invariants ) {
 	return await invariants.resolver.dereferenceLexeme( LID );
 }
 
+function BUILTIN_EQUALS_WIKIDATA_ITEM_( firstItem, secondItem ) {
+	return makeMappedResultEnvelope(
+		makeBoolean( ( firstItem.Z6001K1.Z6091K1.Z6K1 === secondItem.Z6001K1.Z6091K1.Z6K1 ) ),
+		null
+	);
+}
+
+function BUILTIN_EQUALS_WIKIDATA_PROPERTY_( firstItem, secondItem ) {
+	return makeMappedResultEnvelope(
+		makeBoolean( ( firstItem.Z6002K1.Z6092K1.Z6K1 === secondItem.Z6002K1.Z6092K1.Z6K1 ) ),
+		null
+	);
+}
+
+function BUILTIN_EQUALS_WIKIDATA_LEXEME_FORM( firstItem, secondItem ) {
+	return makeMappedResultEnvelope(
+		makeBoolean( ( firstItem.Z6004K1.Z6094K1.Z6K1 === secondItem.Z6004K1.Z6094K1.Z6K1 ) ),
+		null
+	);
+}
+
+function BUILTIN_EQUALS_WIKIDATA_LEXEME( firstItem, secondItem ) {
+	return makeMappedResultEnvelope(
+		makeBoolean( ( firstItem.Z6005K1.Z6095K1.Z6K1 === secondItem.Z6005K1.Z6095K1.Z6K1 ) ),
+		null
+	);
+}
+
 function BUILTIN_EQUALS_BOOLEAN_( firstBoolean, secondBoolean ) {
 	const isFirstTrue = isTrue( firstBoolean );
 	const isSecondTrue = isTrue( secondBoolean );
@@ -968,6 +996,10 @@ builtinFunctions.set( 'Z999', BUILTIN_UNQUOTE_ );
 // Wikidata-related Builtins
 builtinFunctions.set( 'Z6924', BUILTIN_FETCH_WIKIDATA_LEXEME_FORM_ );
 builtinFunctions.set( 'Z6925', BUILTIN_FETCH_WIKIDATA_LEXEME_ );
+builtinFunctions.set( 'Z6901', BUILTIN_EQUALS_WIKIDATA_ITEM_ );
+builtinFunctions.set( 'Z6902', BUILTIN_EQUALS_WIKIDATA_PROPERTY_ );
+builtinFunctions.set( 'Z6904', BUILTIN_EQUALS_WIKIDATA_LEXEME_FORM );
+builtinFunctions.set( 'Z6905', BUILTIN_EQUALS_WIKIDATA_LEXEME );
 
 // validators
 builtinFunctions.set( 'Z201', BUILTIN_EMPTY_VALIDATOR_ );
@@ -1080,6 +1112,7 @@ const implementationZIDs = [
 	 */
 	'Z986', 'Z988', 'Z989', 'Z999', 'Z931',
 	// Wikidata-related implementations
+	'Z6901', 'Z6902', 'Z6904', 'Z6905',
 	'Z6924', 'Z6925'
 ];
 
@@ -1089,6 +1122,7 @@ const functionZIDs = [
 	'Z813', 'Z820', 'Z821', 'Z822', 'Z823', 'Z828', 'Z844', 'Z860', 'Z866', 'Z868',
 	'Z872', 'Z873', 'Z876',
 	'Z881', 'Z882', 'Z883', 'Z886', 'Z888', 'Z889', 'Z899', 'Z831',
+	'Z6801', 'Z6802', 'Z6804', 'Z6805',
 	'Z6824', 'Z6825'
 ];
 
