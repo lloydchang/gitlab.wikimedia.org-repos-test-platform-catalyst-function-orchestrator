@@ -1211,6 +1211,6 @@ function resolveBuiltinReference( ZID ) {
 }
 
 module.exports = {
-	getFunction, getLazyVariables, getLazyReturn, resolveBuiltinReference,
+	builtinReferences, getFunction, getLazyVariables, getLazyReturn, resolveBuiltinReference,
 	resolveListType, getLanguageMap
 };

@@ -878,6 +878,12 @@ async function executeInternal(
 				argumentStates, doEagerlyEvaluate );
 			break;
 		} catch ( err ) {
+			if ( invariants.orchestratorConfig.generateFunctionsMetrics ) {
+				sUtil.sendImplementationErrorMetrics( invariants.req, err );
+				invariants.logger.log( 'debug',
+					{ message: 'function implementation error', requestId: invariants.requestId }
+				);
+			}
 			if ( err instanceof EvaluatorError ) {
 				lastError = err;
 				continue;
@@ -1013,8 +1019,9 @@ execute = async function (
 		}
 	}
 
-	let startTime, functionMetricsInstance;
+	let functionIdentity, functionMetricsInstance, startTime;
 	if ( invariants.orchestratorConfig.generateFunctionsMetrics ) {
+		functionIdentity = findFunctionIdentity( zobject.Z7K1 );
 		// instantiate metrics data on function performance
 		startTime = performance.now();
 		functionMetricsInstance = sUtil.createFunctionDurationMetrics( invariants.req.app );
@@ -1039,8 +1046,7 @@ execute = async function (
 		sUtil.submitFunctionDurationMetrics(
 			functionMetricsInstance,
 			startTime,
-			zobject.Z7K1,
-			invariants.req.method,
+			functionIdentity,
 			invariants.requestId
 		);
 	}
