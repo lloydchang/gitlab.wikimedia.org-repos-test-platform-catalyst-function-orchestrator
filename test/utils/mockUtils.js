@@ -421,6 +421,7 @@ function getTestInvariants( invariantParameters ) {
 		evalUri,
 		requestId,
 		req,
+		implementationZID,
 		generateFunctionsMetrics,
 		rateLimiter
 	} = invariantParameters;
@@ -462,6 +463,9 @@ function getTestInvariants( invariantParameters ) {
 	];
 	if ( req !== undefined ) {
 		invariantConstructorArgs.push( req );
+	}
+	if ( implementationZID !== undefined ) {
+		invariantConstructorArgs.push( implementationZID );
 	}
 	// if rateLimiter is provided, bypass the Invariants constructor's default
 	if ( rateLimiter !== undefined ) {

@@ -872,6 +872,7 @@ async function executeInternal(
 	let implementation = null, result = null, lastError = null;
 	for ( const generatedImplementation of implementationSelector.generate( implementations ) ) {
 		implementation = generatedImplementation;
+		invariants.implementationZID = implementation.ZID_;
 		try {
 			result = await runThatImplementation(
 				zobject, invariants, doValidate, implementation, resolveInternals,
@@ -881,7 +882,11 @@ async function executeInternal(
 			if ( invariants.orchestratorConfig.generateFunctionsMetrics ) {
 				sUtil.sendImplementationErrorMetrics( invariants.req, err );
 				invariants.logger.log( 'debug',
-					{ message: 'function implementation error', requestId: invariants.requestId }
+					{
+						message: 'function implementation error',
+						requestId: invariants.requestId,
+						info: invariants.implementationZID
+					}
 				);
 			}
 			if ( err instanceof EvaluatorError ) {
@@ -1021,7 +1026,7 @@ execute = async function (
 
 	let functionIdentity, functionMetricsInstance, startTime;
 	if ( invariants.orchestratorConfig.generateFunctionsMetrics ) {
-		functionIdentity = findFunctionIdentity( zobject.Z7K1 );
+		functionIdentity = findFunctionIdentity( zobject.Z7K1 ).Z9K1;
 		// instantiate metrics data on function performance
 		startTime = performance.now();
 		functionMetricsInstance = sUtil.createFunctionDurationMetrics( invariants.req.app );
@@ -1047,8 +1052,10 @@ execute = async function (
 			functionMetricsInstance,
 			startTime,
 			functionIdentity,
+			invariants.implementationZID,
 			invariants.requestId
 		);
+		sUtil.sendFunctionExecutionCounterMetrics( invariants.req );
 	}
 
 	return result;
