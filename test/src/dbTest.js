@@ -73,7 +73,7 @@ describe( 'db.js: ReferenceResolver test', () => {
 		assert.deepEqual( resultMap.get( 'Z400' ).Z22K1, storedZ400 );
 		assert.deepEqual( resultMap.get( 'Z420' ).Z22K1, storedZ420 );
 		assert.deepEqual( logs, [
-			'orchestrator start fetching ZIDs <Z400|Z420> from URI <http://thewiki> with host <null> ...',
+			'orchestrator start fetching ZIDs <Z400|Z420> from URI <http://thewiki/?action=wikilambda_fetch&format=json&uselang=content&zids=Z400%7CZ420> with host <null> ...',
 			'... orchestrator final fetching ZIDs <Z400|Z420>'
 		] );
 	} );

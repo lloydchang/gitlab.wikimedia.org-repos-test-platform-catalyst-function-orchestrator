@@ -74,7 +74,7 @@ class ReferenceResolver {
 			}
 
 			if ( this.logThis_ ) {
-				const logMessage = `orchestrator start fetching ZIDs <${ zIDsToFetch }> from URI <${ this.wikiUri_ }> with host <${ this.wikifunctionsVirtualHost_ }> ...`;
+				const logMessage = `orchestrator start fetching ZIDs <${ zIDsToFetch }> from URI <${ url.toString() }> with host <${ this.wikifunctionsVirtualHost_ }> ...`;
 				this.logThis_( 'debug', logMessage );
 			}
 			const fetched = await fetch( url, fetchOptions );
@@ -211,7 +211,7 @@ class ReferenceResolver {
 		}
 
 		if ( this.logThis_ ) {
-			const logMessage = `orchestrator start fetching Wikidata entity <${ ID }> from URI <${ this.wikidataUri_ }> with host <${ this.wikidataVirtualHost_ }> ...`;
+			const logMessage = `orchestrator start fetching Wikidata entity <${ ID }> from URI <${ url.toString() }> with host <${ this.wikidataVirtualHost_ }> ...`;
 			this.logThis_( 'debug', logMessage );
 		}
 		const fetched = await fetch( url, fetchOptions );
