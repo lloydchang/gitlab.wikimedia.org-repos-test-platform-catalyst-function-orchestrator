@@ -5,7 +5,8 @@ const {
 	wrapInZ6,
 	wrapInZ9,
 	isLexemeId,
-	isLexemeFormId
+	isLexemeFormId,
+	isLexemeSenseId
 } = require( '../function-schemata/javascript/src/utils.js' );
 const { getLanguageMap } = require( './builtins.js' );
 
@@ -28,20 +29,23 @@ const LEXEME_LEMMAS = 'Z6005K2';
 const LEXEME_LANGUAGE = 'Z6005K3';
 const LEXEME_LEXICAL_CATEGORY = 'Z6005K4';
 const LEXEME_CLAIMS = 'Z6005K5';
+const LEXEME_SENSES = 'Z6005K6';
 const LEXEME_FORMS = 'Z6005K7';
+const LEXEME_SENSE_TYPE = 'Z6006';
+const LEXEME_SENSE_IDENTITY = 'Z6006K1';
+const LEXEME_SENSE_GLOSSES = 'Z6006K2';
+const LEXEME_SENSE_CLAIMS = 'Z6006K3';
 
 // ZIDs for the Wikidata reference types
 const ITEM_REF = 'Z6091';
 const PROPERTY_REF = 'Z6092';
 const LEXEME_FORM_REF = 'Z6094';
 const LEXEME_REF = 'Z6095';
+const LEXEME_SENSE_REF = 'Z6096';
 
 // TODO( T370072, T341628 ) Use these to support a more comprehensive retrieval & instantiation:
-// const LEXEME_SENSES = 'Z6005K6';
 // const ITEM_TYPE = 'Z6001';
 // const PROPERTY_TYPE = 'Z6002';
-// const LEXEME_SENSE = 'Z6006';
-// const LEXEME_SENSE_REF = 'Z6096';
 
 /**
  * Given the JSON returned from Wikidata for a lexeme, construct the corresponding ZObject
@@ -60,119 +64,107 @@ const LEXEME_REF = 'Z6095';
  *   https://doc.wikimedia.org/WikibaseLexeme/master/php/md_docs_2topics_2json.html
  *   https://phabricator.wikimedia.org/T368654
  *
- * @param {Object} wdLexeme The JSON returned from Wikidata for a lexeme
+ * @param {Object} wikidataLexeme The JSON returned from Wikidata for a lexeme
  * @param {Function} logThis Logging function taking 2 arguments, level and message
  * @return {Object} A ZObject of type Wikidata lexeme, in normal form
- * @throws {Error} If wdLexeme is invalid (shouldn't happen)
+ * @throws {Error} If wikidataLexeme is invalid (shouldn't happen)
  */
-function convertLexeme( wdLexeme, logThis = null ) {
-	const wfLexeme = { Z1K1: wrapInZ9( LEXEME_TYPE ) };
+function convertLexeme( wikidataLexeme, logThis = null ) {
+	const wikifunctionsLexeme = { Z1K1: wrapInZ9( LEXEME_TYPE ) };
 
-	if ( !wdLexeme.id ) {
+	if ( !wikidataLexeme.id ) {
 		throw new Error( 'Lexeme from Wikidata has no id' );
 	}
-	if ( !isLexemeId( wdLexeme.id ) ) {
-		throw new Error( `Lexeme from Wikidata has an invalid id: <${ wdLexeme.id }>` );
+	if ( !isLexemeId( wikidataLexeme.id ) ) {
+		throw new Error( `Lexeme from Wikidata has an invalid id: <${ wikidataLexeme.id }>` );
 	}
-	const wfLexemeRef = makeWDRef( LEXEME_REF, wdLexeme.id );
-	wfLexeme[ LEXEME_IDENTITY ] = wfLexemeRef;
+	const wikifunctionsLexemeRef = makeWDRef( LEXEME_REF, wikidataLexeme.id );
+	wikifunctionsLexeme[ LEXEME_IDENTITY ] = wikifunctionsLexemeRef;
 
-	if ( !wdLexeme.lemmas || Object.keys( wdLexeme.lemmas ).length === 0 ) {
-		throw new Error( `Lexeme <${ wdLexeme.id }> has no lemmas` );
+	if ( !wikidataLexeme.lemmas || Object.keys( wikidataLexeme.lemmas ).length === 0 ) {
+		throw new Error( `Lexeme <${ wikidataLexeme.id }> has no lemmas` );
 	}
-	wfLexeme[ LEXEME_LEMMAS ] = convertLemmas( wdLexeme.lemmas, logThis );
+	wikifunctionsLexeme[ LEXEME_LEMMAS ] =
+		convertToMultilingualText( wikidataLexeme.lemmas, logThis );
 
 	// We ignore the language element & take the language of the first lemma.
-	wfLexeme[ LEXEME_LANGUAGE ] = getLexemeLanguage( wdLexeme );
+	wikifunctionsLexeme[ LEXEME_LANGUAGE ] = getLexemeLanguage( wikidataLexeme );
 
-	if ( !wdLexeme.lexicalCategory ) {
-		throw new Error( `Lexeme <${ wdLexeme.id }> has no lexicalCategory` );
+	if ( !wikidataLexeme.lexicalCategory ) {
+		throw new Error( `Lexeme <${ wikidataLexeme.id }> has no lexicalCategory` );
 	}
-	wfLexeme[ LEXEME_LEXICAL_CATEGORY ] = makeWDRef( ITEM_REF, wdLexeme.lexicalCategory );
+	wikifunctionsLexeme[ LEXEME_LEXICAL_CATEGORY ] =
+		makeWDRef( ITEM_REF, wikidataLexeme.lexicalCategory );
 
 	// Not sure whether there is guaranteed to be a claims property; we provide
 	// an empty object if needed, to avoid having a missing LEXEME_CLAIMS.
-	const wdClaims = wdLexeme.claims || {};
-	wfLexeme[ LEXEME_CLAIMS ] = convertClaims( wfLexemeRef, wdClaims );
+	const wikidataClaims = wikidataLexeme.claims || {};
+	wikifunctionsLexeme[ LEXEME_CLAIMS ] = convertClaims( wikifunctionsLexemeRef, wikidataClaims );
 
-	const wfLexemeForms = [];
-	if ( wdLexeme.forms ) {
-		for ( const wdLexemeForm of wdLexeme.forms ) {
-			wfLexemeForms.push( convertLexemeForm( wdLexemeForm ) );
+	const wikifunctionsLexemeSenses = [];
+	if ( wikidataLexeme.senses ) {
+		for ( const wikidataLexemeSense of wikidataLexeme.senses ) {
+			wikifunctionsLexemeSenses.push( convertLexemeSense( wikidataLexemeSense ) );
 		}
 	}
-	wfLexeme[ LEXEME_FORMS ] =
-		convertArrayToKnownTypedList( wfLexemeForms, wrapInZ9( LEXEME_FORM_TYPE ) );
+	wikifunctionsLexeme[ LEXEME_SENSES ] =
+		convertArrayToKnownTypedList( wikifunctionsLexemeSenses, wrapInZ9( LEXEME_SENSE_TYPE ) );
 
-	return wfLexeme;
-}
-
-function convertLemmas( wdLemmas, logThis = null ) {
-	const wfLemmas = [];
-	for ( const key of Object.keys( wdLemmas ) ) {
-		const wdLemma = wdLemmas[ key ];
-		let wfLanguage;
-		if ( wdLemma.language in languageMap ) {
-			wfLanguage = wrapInZ9( languageMap[ wdLemma.language ] );
-		} else {
-			wfLanguage = makeZ60( wdLemma.language );
-			if ( logThis ) {
-				const logMessage = `No persistent Z60 for <${ wdLemma.language }>; making an inline Z60`;
-				logThis( 'info', logMessage );
-			}
+	const wikifunctionsLexemeForms = [];
+	if ( wikidataLexeme.forms ) {
+		for ( const wikidataLexemeForm of wikidataLexeme.forms ) {
+			wikifunctionsLexemeForms.push( convertLexemeForm( wikidataLexemeForm ) );
 		}
-		wfLemmas.push( {
-			Z1K1: wrapInZ9( 'Z11' ), // Monolingual text
-			Z11K1: wfLanguage,
-			Z11K2: wrapInZ6( wdLemma.value )
-		} );
 	}
-	return {
-		Z1K1: wrapInZ9( 'Z12' ),
-		Z12K1: convertArrayToKnownTypedList( wfLemmas, wrapInZ9( 'Z11' ) )
-	};
+	wikifunctionsLexeme[ LEXEME_FORMS ] =
+		convertArrayToKnownTypedList( wikifunctionsLexemeForms, wrapInZ9( LEXEME_FORM_TYPE ) );
+
+	return wikifunctionsLexeme;
 }
 
 /**
  * Given the JSON returned from Wikidata for the value of a "claims" property, extract statements
  * we currently handle and transform them into a list of Z6003/'Wikidata statement'.
  *
- * The Wikidata JSON (wdClaims) is organized by property ID; e.g.:
+ * The Wikidata JSON (wikidataClaims) is organized by property ID; e.g.:
  *   { "P123": [ list of statement objects involving P123 ]
  *     "P456": [ list of statement objects involving P456 ],
  *     etc. }
  * The statement objects do not mention the subject ID (which comes from the object containing the
- * claims), so we pass in wfSubjectRef from above.
+ * claims), so we pass in wikifunctionsSubjectRef from above.
  *
  * Each lexeme, lexeme form, lexeme sense, and possibly other entity types, can contain a "claims"
  * property, which can be an empty object {}.
  *
- * @param {Object} wfSubjectRef Instance of reference type, for the subject of the statements
- * @param {Object} wdClaims JSON returned from Wikidata for the value of a "claims" property
+ * @param {Object} wikifunctionsSubjectRef Instance of reference type, for the subject of the
+ * statements
+ * @param {Object} wikidataClaims JSON returned from Wikidata for the value of a "claims" property
  * @return {Object} A ZList of Z6003/'Wikidata statement'
  */
-function convertClaims( wfSubjectRef, wdClaims ) {
-	const wfStatements = [];
-	for ( const key of Object.keys( wdClaims ) ) {
-		for ( const wdStatement of wdClaims[ key ] ) {
-			const wfStatement = convertStatement( wfSubjectRef, wdStatement );
-			if ( wfStatement ) {
-				wfStatements.push( wfStatement );
+function convertClaims( wikifunctionsSubjectRef, wikidataClaims ) {
+	const wikifunctionsStatements = [];
+	for ( const key of Object.keys( wikidataClaims ) ) {
+		for ( const wikidataStatement of wikidataClaims[ key ] ) {
+			const wikifunctionsStatement =
+				convertStatement( wikifunctionsSubjectRef, wikidataStatement );
+			if ( wikifunctionsStatement ) {
+				wikifunctionsStatements.push( wikifunctionsStatement );
 			}
 		}
 	}
-	return convertArrayToKnownTypedList( wfStatements, wrapInZ9( STATEMENT_TYPE ) );
+	return convertArrayToKnownTypedList( wikifunctionsStatements, wrapInZ9( STATEMENT_TYPE ) );
 }
 
-function convertStatement( wfSubjectRef, wdStatement ) {
-	if ( wdStatement.type === 'statement' && wdStatement.mainsnak ) {
-		const snak = wdStatement.mainsnak;
+function convertStatement( wikifunctionsSubjectRef, wikidataStatement ) {
+	if ( wikidataStatement.type === 'statement' && wikidataStatement.mainsnak ) {
+		const snak = wikidataStatement.mainsnak;
 		if ( snak.snaktype === 'value' && snak.datavalue && snak.datavalue.type === 'string' ) {
-			const wfStatement = { Z1K1: wrapInZ9( STATEMENT_TYPE ) };
-			wfStatement[ STATEMENT_SUBJECT ] = wfSubjectRef;
-			wfStatement[ STATEMENT_PREDICATE ] = makeWDRef( PROPERTY_REF, snak.property );
-			wfStatement[ STATEMENT_VALUE ] = wrapInZ6( snak.datavalue.value );
-			return wfStatement;
+			const wikifunctionsStatement = { Z1K1: wrapInZ9( STATEMENT_TYPE ) };
+			wikifunctionsStatement[ STATEMENT_SUBJECT ] = wikifunctionsSubjectRef;
+			wikifunctionsStatement[ STATEMENT_PREDICATE ] =
+				makeWDRef( PROPERTY_REF, snak.property );
+			wikifunctionsStatement[ STATEMENT_VALUE ] = wrapInZ6( snak.datavalue.value );
+			return wikifunctionsStatement;
 		}
 	}
 	return null;
@@ -182,57 +174,130 @@ function convertStatement( wfSubjectRef, wdStatement ) {
  * Given the JSON returned from Wikidata for a lexeme form, construct the corresponding
  * ZObject of type Wikidata lexeme form.
  *
- * @param {Object} wdLexemeForm The JSON returned from Wikidata for a lexeme form
+ * @param {Object} wikidataLexemeForm The JSON returned from Wikidata for a lexeme form
  * @param {Function} logThis Logging function taking 2 arguments, level and message
  * @return {Object} A ZObject of type Wikidata lexeme form, in normal form
  */
-function convertLexemeForm( wdLexemeForm, logThis = null ) {
-	const wfLexemeForm = { Z1K1: wrapInZ9( LEXEME_FORM_TYPE ) };
+function convertLexemeForm( wikidataLexemeForm, logThis = null ) {
+	const wikifunctionsLexemeForm = { Z1K1: wrapInZ9( LEXEME_FORM_TYPE ) };
 
-	if ( !wdLexemeForm.id ) {
+	if ( !wikidataLexemeForm.id ) {
 		throw new Error( 'Lexeme form from Wikidata has no id' );
 	}
-	if ( !isLexemeFormId( wdLexemeForm.id ) ) {
-		throw new Error( `Lexeme form from Wikidata has an invalid id: <${ wdLexemeForm.id }>` );
+	if ( !isLexemeFormId( wikidataLexemeForm.id ) ) {
+		throw new Error( `Lexeme form from Wikidata has an invalid id: <${ wikidataLexemeForm.id }>` );
 	}
-	const wfLexemeFormRef = makeWDRef( LEXEME_FORM_REF, wdLexemeForm.id );
-	wfLexemeForm[ LEXEME_FORM_IDENTITY ] = wfLexemeFormRef;
+	const wikifunctionsLexemeFormRef = makeWDRef( LEXEME_FORM_REF, wikidataLexemeForm.id );
+	wikifunctionsLexemeForm[ LEXEME_FORM_IDENTITY ] = wikifunctionsLexemeFormRef;
 
-	const lexemeId = wdLexemeForm.id.match( /^(L[1-9]\d*)-(F[1-9]\d*)$/ )[ 1 ];
-	wfLexemeForm[ LEXEME_FORM_LEXEME ] = makeWDRef( LEXEME_REF, lexemeId );
+	const lexemeId = wikidataLexemeForm.id.match( /^(L[1-9]\d*)-(F[1-9]\d*)$/ )[ 1 ];
+	wikifunctionsLexemeForm[ LEXEME_FORM_LEXEME ] = makeWDRef( LEXEME_REF, lexemeId );
 
-	// Representations have the same structure as lemmas, so we can reuse convertLemmas().
 	// Not sure whether there is guaranteed to be at least one representation; we provide
 	// an empty object if needed, to avoid having a missing K3.
-	const wdRepresentations = wdLexemeForm.representations || {};
-	wfLexemeForm[ LEXEME_FORM_REPRESENTATIONS ] = convertLemmas( wdRepresentations, logThis );
+	const wikidataRepresentations = wikidataLexemeForm.representations || {};
+	wikifunctionsLexemeForm[ LEXEME_FORM_REPRESENTATIONS ] =
+		convertToMultilingualText( wikidataRepresentations, logThis );
 
 	// Each grammatical feature is a QID
-	const wfFeatures = [];
-	if ( wdLexemeForm.grammaticalFeatures ) {
-		for ( const feature of wdLexemeForm.grammaticalFeatures ) {
-			wfFeatures.push( makeWDRef( ITEM_REF, feature ) );
+	const wikifunctionsFeatures = [];
+	if ( wikidataLexemeForm.grammaticalFeatures ) {
+		for ( const feature of wikidataLexemeForm.grammaticalFeatures ) {
+			wikifunctionsFeatures.push( makeWDRef( ITEM_REF, feature ) );
 		}
 	}
-	wfLexemeForm[ LEXEME_FORM_GRAMMATICAL_FEATURES ] =
-		convertArrayToKnownTypedList( wfFeatures, wrapInZ9( ITEM_REF ) );
+	wikifunctionsLexemeForm[ LEXEME_FORM_GRAMMATICAL_FEATURES ] =
+		convertArrayToKnownTypedList( wikifunctionsFeatures, wrapInZ9( ITEM_REF ) );
 
 	// Not sure whether there is guaranteed to be a claims property; we provide
 	// an empty object if needed, to avoid having a missing LEXEME_FORM_CLAIMS.
-	const wdClaims = wdLexemeForm.claims || {};
-	wfLexemeForm[ LEXEME_FORM_CLAIMS ] =
-		convertClaims( wfLexemeFormRef, wdClaims );
+	const wikidataClaims = wikidataLexemeForm.claims || {};
+	wikifunctionsLexemeForm[ LEXEME_FORM_CLAIMS ] =
+		convertClaims( wikifunctionsLexemeFormRef, wikidataClaims );
 
-	return wfLexemeForm;
+	return wikifunctionsLexemeForm;
+}
+
+/**
+ * Given the JSON returned from Wikidata for a lexeme sense, construct the corresponding
+ * ZObject of type Wikidata lexeme sense.
+ *
+ * @param {Object} wikidataLexemeSense The JSON returned from Wikidata for a lexeme sense
+ * @param {Function} logThis Logging function taking 2 arguments, level and message
+ * @return {Object} A ZObject of type Wikidata lexeme sense, in normal form
+ */
+function convertLexemeSense( wikidataLexemeSense, logThis = null ) {
+	const wikifunctionsLexemeSense = { Z1K1: wrapInZ9( LEXEME_SENSE_TYPE ) };
+
+	if ( !wikidataLexemeSense.id ) {
+		throw new Error( 'Lexeme sense from Wikidata has no id' );
+	}
+	if ( !isLexemeSenseId( wikidataLexemeSense.id ) ) {
+		throw new Error( `Lexeme sense from Wikidata has an invalid id: <${ wikidataLexemeSense.id }>` );
+	}
+	const wikifunctionsLexemeSenseRef = makeWDRef( LEXEME_SENSE_REF, wikidataLexemeSense.id );
+	wikifunctionsLexemeSense[ LEXEME_SENSE_IDENTITY ] = wikifunctionsLexemeSenseRef;
+
+	// Not sure whether there is guaranteed to be at least one gloss; we provide
+	// an empty object if needed, to avoid having a missing K2.
+	const wikidataGlosses = wikidataLexemeSense.glosses || {};
+	wikifunctionsLexemeSense[ LEXEME_SENSE_GLOSSES ] =
+		convertToMultilingualText( wikidataGlosses, logThis );
+
+	// Not sure whether there is guaranteed to be a claims property; we provide
+	// an empty object if needed, to avoid having a missing LEXEME_SENSE_CLAIMS.
+	const wikidataClaims = wikidataLexemeSense.claims || {};
+	wikifunctionsLexemeSense[ LEXEME_SENSE_CLAIMS ] =
+		convertClaims( wikifunctionsLexemeSenseRef, wikidataClaims );
+
+	return wikifunctionsLexemeSense;
+}
+
+/**
+ * Given the JSON returned from Wikidata for a group of lemmas, representations, or glosses,
+ * construct the corresponding ZObject of type Z12 / Multilingual text.  Each such group
+ * is a JavaScript Object, and each top-level value is an Object (wikidataPair) containing
+ * a "language" key and a "value" key - and the values of those are strings. The top-level keys
+ * duplicate the language keys.
+ *
+ * @param {Object} wikidataObject The JSON returned from Wikidata for a lexeme sense
+ * @param {Function} logThis Logging function taking 2 arguments, level and message
+ * @return {Object} An instance of Z12 / Multilingual text, in normal form
+ */
+function convertToMultilingualText( wikidataObject, logThis = null ) {
+	const monolingualTexts = [];
+	for ( const key of Object.keys( wikidataObject ) ) {
+		const wikidataPair = wikidataObject[ key ];
+		let wikifunctionsLanguage;
+		if ( wikidataPair.language in languageMap ) {
+			wikifunctionsLanguage = wrapInZ9( languageMap[ wikidataPair.language ] );
+		} else {
+			wikifunctionsLanguage = makeZ60( wikidataPair.language );
+			if ( logThis ) {
+				const logMessage = `No persistent Z60 for <${ wikidataPair.language }>; making an inline Z60`;
+				logThis( 'info', logMessage );
+			}
+		}
+		monolingualTexts.push( {
+			Z1K1: wrapInZ9( 'Z11' ), // Monolingual text
+			Z11K1: wikifunctionsLanguage,
+			Z11K2: wrapInZ6( wikidataPair.value )
+		} );
+	}
+	return {
+		Z1K1: wrapInZ9( 'Z12' ), // Multilingual text
+		Z12K1: convertArrayToKnownTypedList( monolingualTexts, wrapInZ9( 'Z11' ) )
+	};
 }
 
 /**
  * Given the JSON returned from Wikidata for a lexeme, determine the most appropriate
  * Wikifunctions ZObject (of type Z60) representing the language of the lexeme.
  *
- * wdLexeme.language contains a QID. Because there's no perfect mapping from wdLexeme.language
- * to our Z60 instances, and it would be some effort to maintain such a mapping anyway, we
- * currently use a heuristic that should work for the vast majority of lexemes.
+ * wikidataLexeme.language contains a QID. Because there's no perfect mapping from
+ * wikidataLexeme.language to our Z60 instances, and it would be some effort to maintain
+ * such a mapping anyway, we currently use a heuristic that should work for the vast
+ * majority of lexemes.
  *
  * If we fail to determine a known ZID (which should be very unusual), we return a
  * non-persistent Z60.
@@ -240,20 +305,20 @@ function convertLexemeForm( wdLexemeForm, logThis = null ) {
  * See also: https://www.wikidata.org/wiki/Wikidata:Lexicographical_data/Documentation/Lexeme_languages
  * TODO( T373598 ): consider whether any other possible approaches might be better.
  *
- * @param {Object} wdLexeme The JSON returned from Wikidata for a lexeme
+ * @param {Object} wikidataLexeme The JSON returned from Wikidata for a lexeme
  * @param {Function} logThis Logging function taking 2 arguments, level and message
  * @return {Object} Z9/Reference or an instance of Z60 / Natural language
  */
-function getLexemeLanguage( wdLexeme, logThis = null ) {
-	const wdlemmas = wdLexeme.lemmas;
+function getLexemeLanguage( wikidataLexeme, logThis = null ) {
+	const wikidatalemmas = wikidataLexeme.lemmas;
 	// Get the IETF code from the first Lemma
-	const code = Object.keys( wdlemmas )[ 0 ];
+	const code = Object.keys( wikidatalemmas )[ 0 ];
 	if ( code in languageMap ) {
 		return wrapInZ9( languageMap[ code ] );
 	}
 
 	if ( logThis ) {
-		const logMessage = `No persistent Z60 for <${ code }> (lexeme <${ wdLexeme.id }>); making an inline Z60`;
+		const logMessage = `No persistent Z60 for <${ code }> (lexeme <${ wikidataLexeme.id }>); making an inline Z60`;
 		logThis( 'info', logMessage );
 	}
 	return makeZ60( code );
@@ -267,16 +332,16 @@ function makeZ60( code ) {
 }
 
 /**
- * @param {string} RefTypeZID The ZID for a Wikidata reference type (Z669x)
- * @param {string} WikidataID A Wikidata ID (e.g. L12345, L12345-F1, etc.)
+ * @param {string} refTypeZID The ZID for a Wikidata reference type (Z669x)
+ * @param {string} wikidataID A Wikidata ID (e.g. L12345, L12345-F1, etc.)
  * @return {Object} An instance of the given reference type, containing the given ID
  */
-function makeWDRef( RefTypeZID, WikidataID ) {
-	const WikidataIDKey = RefTypeZID + 'K1';
+function makeWDRef( refTypeZID, wikidataID ) {
+	const wikidataIDKey = refTypeZID + 'K1';
 	const ref = {
-		Z1K1: wrapInZ9( RefTypeZID )
+		Z1K1: wrapInZ9( refTypeZID )
 	};
-	ref[ WikidataIDKey ] = wrapInZ6( WikidataID );
+	ref[ wikidataIDKey ] = wrapInZ6( wikidataID );
 	return ref;
 }
 

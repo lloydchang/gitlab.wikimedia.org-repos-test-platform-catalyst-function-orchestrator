@@ -32,6 +32,10 @@ const storedL3435_F1_no_id = readJSON( testWikidataDir( 'L3435-F1_no_id.json' ) 
 const storedL3435 = readJSON( testWikidataDir( 'L3435.json' ) );
 // Lexeme L3435, as a ZObject. Normalize because dereferenceLexeme returns normal form.
 const expectedL3435 = normalize( readJSON( testOutputsDir( 'L3435_expected.json' ) ) ).Z22K1;
+// Lexeme L3828, as retrieved from Wikidata
+const storedL3828 = readJSON( testWikidataDir( 'L3828.json' ) );
+// Lexeme L3828, as a ZObject. Normalize because dereferenceLexeme returns normal form.
+const expectedL3828 = normalize( readJSON( testOutputsDir( 'L3828_expected.json' ) ) ).Z22K1;
 // Lexeme L3435, with 'lemmas' element missing
 const storedL3435_no_lemmas = readJSON( testWikidataDir( 'L3435_no_lemmas.json' ) );
 
@@ -124,6 +128,16 @@ describe( 'db.js: ReferenceResolver test', () => {
 		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
 		const result = await resolver.dereferenceLexeme( 'L3435' );
 		assert.deepEqual( result.Z22K1, expectedL3435 );
+	} );
+
+	it( 'retrieves Wikidata lexeme with multiple senses', async () => {
+		const setUpStubs = () => {
+			wikidataStub.setEntityId( 'L3828', storedL3828 );
+		};
+		setUpStubs();
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
+		const result = await resolver.dereferenceLexeme( 'L3828' );
+		assert.deepEqual( result.Z22K1, expectedL3828 );
 	} );
 
 	it( 'Makes Z5 when useWikidata feature flag is false', async () => {

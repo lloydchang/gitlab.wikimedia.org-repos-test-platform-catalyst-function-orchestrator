@@ -1105,6 +1105,24 @@ describe( 'orchestrate', () => {
 	}
 
 	{
+		const setUpStubs = () => {
+			wikidataStub.setEntityId( 'L3828', readJSON( testWikidataDir( 'L3828.json' ) ) );
+		};
+		const call = {
+			Z1K1: 'Z7',
+			Z7K1: 'Z6825',
+			Z6825K1: { Z1K1: 'Z6095', Z6095K1: 'L3828' }
+		};
+		attemptOrchestration(
+			/* testName= */ 'Test that Z6825 retrieves & instantiates a larger Wikidata lexeme from mock wikidata',
+			/* functionCall= */ call,
+			/* expectedResultFile= */ testOutputsDir( 'L3828_expected.json' ),
+			/* expectedErrorFile= */ null,
+			/* setUpStubs= */ setUpStubs
+		);
+	}
+
+	{
 		// An exception is generated in wikidataStub because it doesn't know about L9999
 		const setUpStubs = () => {
 			wikidataStub.setEntityId( 'L9999', null, true );

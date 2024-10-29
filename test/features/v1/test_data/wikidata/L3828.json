@@ -1,0 +1,1315 @@
+{
+	"pageid": 55193839,
+	"ns": 146,
+	"title": "Lexeme:L3828",
+	"lastrevid": 2188375210,
+	"modified": "2024-06-25T13:31:01Z",
+	"type": "lexeme",
+	"id": "L3828",
+	"lemmas": {
+		"da": {
+			"language": "da",
+			"value": "have"
+		}
+	},
+	"lexicalCategory": "Q24905",
+	"language": "Q9035",
+	"claims": {
+		"P31": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P31",
+					"hash": "7e1317f74c55458bd780a3d9add93f1cf61b5f13",
+					"datavalue": {
+						"value": {
+							"entity-type": "item",
+							"numeric-id": 465800,
+							"id": "Q465800"
+						},
+						"type": "wikibase-entityid"
+					},
+					"datatype": "wikibase-item"
+				},
+				"type": "statement",
+				"id": "L3828$9ec55ad5-4cc8-4fdf-5499-132a2c98e10b",
+				"rank": "normal",
+				"references": [
+					{
+						"hash": "81963783eaa6c47ff7f0f05cd4ecc60a1d70a1b0",
+						"snaks": {
+							"P248": [
+								{
+									"snaktype": "value",
+									"property": "P248",
+									"hash": "1abcf13a1f50c8976a714dfbf6290aea056bf881",
+									"datavalue": {
+										"value": {
+											"entity-type": "item",
+											"numeric-id": 58384014,
+											"id": "Q58384014"
+										},
+										"type": "wikibase-entityid"
+									},
+									"datatype": "wikibase-item"
+								}
+							],
+							"P304": [
+								{
+									"snaktype": "value",
+									"property": "P304",
+									"hash": "7f3114a5a78573fdcdef6ef399261a1378315802",
+									"datavalue": {
+										"value": "115",
+										"type": "string"
+									},
+									"datatype": "string"
+								}
+							]
+						},
+						"snaks-order": [
+							"P248",
+							"P304"
+						]
+					}
+				]
+			},
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P31",
+					"hash": "9c47b7d6d9f3a03e243857cdc97550fc6eddba0e",
+					"datavalue": {
+						"value": {
+							"entity-type": "item",
+							"numeric-id": 1340504,
+							"id": "Q1340504"
+						},
+						"type": "wikibase-entityid"
+					},
+					"datatype": "wikibase-item"
+				},
+				"type": "statement",
+				"id": "L3828$9bfa6ebe-4842-8d78-69a7-6974435fb0c8",
+				"rank": "normal"
+			}
+		],
+		"P5187": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P5187",
+					"hash": "450e8327ff8b44e12102fa31bc89bc27017029bc",
+					"datavalue": {
+						"value": {
+							"text": "hav",
+							"language": "da"
+						},
+						"type": "monolingualtext"
+					},
+					"datatype": "monolingualtext"
+				},
+				"type": "statement",
+				"id": "L3828$6f04b5fa-439d-85ac-d7c8-ec03cc5e21a4",
+				"rank": "normal"
+			}
+		],
+		"P6140": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P6140",
+					"hash": "f9ebc12e69033fe842ba4c11026a0493f873ca5e",
+					"datavalue": {
+						"value": "11020037",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L3828$cdaf0399-4cd2-be19-cae3-1e2894cd7d22",
+				"rank": "normal"
+			}
+		],
+		"P5186": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P5186",
+					"hash": "a1c65f5017ba14da31a3dc7ad4d6a6b2dcd5e5b8",
+					"datavalue": {
+						"value": {
+							"entity-type": "item",
+							"numeric-id": 62494135,
+							"id": "Q62494135"
+						},
+						"type": "wikibase-entityid"
+					},
+					"datatype": "wikibase-item"
+				},
+				"type": "statement",
+				"id": "L3828$5c98c431-46ee-d646-0832-02c398f80610",
+				"rank": "normal",
+				"references": [
+					{
+						"hash": "647661595fd26fdf544bb161f89e729025a297ca",
+						"snaks": {
+							"P248": [
+								{
+									"snaktype": "value",
+									"property": "P248",
+									"hash": "0f7e95145afedbe5addfa5a7f79c953dbd341d84",
+									"datavalue": {
+										"value": {
+											"entity-type": "item",
+											"numeric-id": 54140873,
+											"id": "Q54140873"
+										},
+										"type": "wikibase-entityid"
+									},
+									"datatype": "wikibase-item"
+								}
+							],
+							"P304": [
+								{
+									"snaktype": "value",
+									"property": "P304",
+									"hash": "9f04e324209d5f32ca6f30958bc39cbd35dc80f9",
+									"datavalue": {
+										"value": "250",
+										"type": "string"
+									},
+									"datatype": "string"
+								}
+							]
+						},
+						"snaks-order": [
+							"P248",
+							"P304"
+						]
+					},
+					{
+						"hash": "addd018b59139e17e1123111247329314696fd6e",
+						"snaks": {
+							"P248": [
+								{
+									"snaktype": "value",
+									"property": "P248",
+									"hash": "800882101ac42f34b63f1f5851d09e7c5dafe581",
+									"datavalue": {
+										"value": {
+											"entity-type": "item",
+											"numeric-id": 74657280,
+											"id": "Q74657280"
+										},
+										"type": "wikibase-entityid"
+									},
+									"datatype": "wikibase-item"
+								}
+							],
+							"P304": [
+								{
+									"snaktype": "value",
+									"property": "P304",
+									"hash": "d87248afc59240ee580fab6a212b6e50f211c730",
+									"datavalue": {
+										"value": "78",
+										"type": "string"
+									},
+									"datatype": "string"
+								}
+							]
+						},
+						"snaks-order": [
+							"P248",
+							"P304"
+						]
+					}
+				]
+			}
+		],
+		"P5401": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P5401",
+					"hash": "485d38500f0ad17c67da7b1cf3368f93719ebcbc",
+					"datavalue": {
+						"value": {
+							"entity-type": "lexeme",
+							"numeric-id": 3828,
+							"id": "L3828"
+						},
+						"type": "wikibase-entityid"
+					},
+					"datatype": "wikibase-lexeme"
+				},
+				"type": "statement",
+				"id": "L3828$67589a0b-4870-94d7-a995-4a7b550642f7",
+				"rank": "normal"
+			}
+		],
+		"P5831": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P5831",
+					"hash": "d7189c9462319e237eec25e6face7c407cbccaed",
+					"datavalue": {
+						"value": {
+							"text": "Jeg vil have noget ud af livet",
+							"language": "da"
+						},
+						"type": "monolingualtext"
+					},
+					"datatype": "monolingualtext"
+				},
+				"type": "statement",
+				"qualifiers": {
+					"P6072": [
+						{
+							"snaktype": "value",
+							"property": "P6072",
+							"hash": "390ca7560ead90ff988043898a3ea536648593ce",
+							"datavalue": {
+								"value": {
+									"entity-type": "sense",
+									"id": "L3828-S7"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-sense"
+						}
+					],
+					"P5830": [
+						{
+							"snaktype": "value",
+							"property": "P5830",
+							"hash": "5e94e7b0769794748e25c8b54ce7cc8249428ab7",
+							"datavalue": {
+								"value": {
+									"entity-type": "form",
+									"id": "L3828-F1"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-form"
+						}
+					]
+				},
+				"qualifiers-order": [
+					"P6072",
+					"P5830"
+				],
+				"id": "L3828$de60f477-425f-85ec-c17f-7231cca4e0f6",
+				"rank": "normal"
+			},
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P5831",
+					"hash": "fd589ddd3085b6b7ecbc98059f14df836f5e7070",
+					"datavalue": {
+						"value": {
+							"text": "Jeg har tysk kl. 10",
+							"language": "da"
+						},
+						"type": "monolingualtext"
+					},
+					"datatype": "monolingualtext"
+				},
+				"type": "statement",
+				"qualifiers": {
+					"P5830": [
+						{
+							"snaktype": "value",
+							"property": "P5830",
+							"hash": "33b04b5f84afa6bccd07ad6e7232d777c5ebf342",
+							"datavalue": {
+								"value": {
+									"entity-type": "form",
+									"id": "L3828-F2"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-form"
+						}
+					],
+					"P6072": [
+						{
+							"snaktype": "value",
+							"property": "P6072",
+							"hash": "58065c23ae72d5948d0831afb3e51f1bc3f66458",
+							"datavalue": {
+								"value": {
+									"entity-type": "sense",
+									"id": "L3828-S8"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-sense"
+						}
+					]
+				},
+				"qualifiers-order": [
+					"P5830",
+					"P6072"
+				],
+				"id": "L3828$4f9d7002-4a82-3bd7-35ad-799021cb3cd8",
+				"rank": "normal"
+			},
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P5831",
+					"hash": "953125ce855a6d21addf85044f58fc27876f2b47",
+					"datavalue": {
+						"value": {
+							"text": "Foran sig havde han sin k\u00e6reste",
+							"language": "da"
+						},
+						"type": "monolingualtext"
+					},
+					"datatype": "monolingualtext"
+				},
+				"type": "statement",
+				"qualifiers": {
+					"P5830": [
+						{
+							"snaktype": "value",
+							"property": "P5830",
+							"hash": "14016c15120c5f28aa54ccc617939c44b3353557",
+							"datavalue": {
+								"value": {
+									"entity-type": "form",
+									"id": "L3828-F3"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-form"
+						}
+					],
+					"P6072": [
+						{
+							"snaktype": "value",
+							"property": "P6072",
+							"hash": "179b5ea9060ffe7c069524599d081dd1c7f3b237",
+							"datavalue": {
+								"value": {
+									"entity-type": "sense",
+									"id": "L3828-S9"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-sense"
+						}
+					]
+				},
+				"qualifiers-order": [
+					"P5830",
+					"P6072"
+				],
+				"id": "L3828$49c25eff-474b-2530-82fe-34bd9c57ff95",
+				"rank": "normal"
+			},
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P5831",
+					"hash": "c2a895abe5d2506b0405c693ca85a34f2a0f17e0",
+					"datavalue": {
+						"value": {
+							"text": "Jeg kan ikke have narkotika her, hvad hvis b\u00f8rnene finder det?",
+							"language": "da"
+						},
+						"type": "monolingualtext"
+					},
+					"datatype": "monolingualtext"
+				},
+				"type": "statement",
+				"qualifiers": {
+					"P5830": [
+						{
+							"snaktype": "value",
+							"property": "P5830",
+							"hash": "5e94e7b0769794748e25c8b54ce7cc8249428ab7",
+							"datavalue": {
+								"value": {
+									"entity-type": "form",
+									"id": "L3828-F1"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-form"
+						}
+					],
+					"P6072": [
+						{
+							"snaktype": "value",
+							"property": "P6072",
+							"hash": "62749dbc07b1faf2448367569fbfa897229c7422",
+							"datavalue": {
+								"value": {
+									"entity-type": "sense",
+									"id": "L3828-S12"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-sense"
+						}
+					]
+				},
+				"qualifiers-order": [
+					"P5830",
+					"P6072"
+				],
+				"id": "L3828$9525e693-4f8c-4a77-e018-8fb2a598df96",
+				"rank": "normal"
+			},
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P5831",
+					"hash": "5ec743ba6a32bed82629886290985c46776056ac",
+					"datavalue": {
+						"value": {
+							"text": "Vi kan ikke have, at du drikker s\u00e5 meget alkohol hver weekend.",
+							"language": "da"
+						},
+						"type": "monolingualtext"
+					},
+					"datatype": "monolingualtext"
+				},
+				"type": "statement",
+				"qualifiers": {
+					"P5830": [
+						{
+							"snaktype": "value",
+							"property": "P5830",
+							"hash": "5e94e7b0769794748e25c8b54ce7cc8249428ab7",
+							"datavalue": {
+								"value": {
+									"entity-type": "form",
+									"id": "L3828-F1"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-form"
+						}
+					],
+					"P6072": [
+						{
+							"snaktype": "value",
+							"property": "P6072",
+							"hash": "62749dbc07b1faf2448367569fbfa897229c7422",
+							"datavalue": {
+								"value": {
+									"entity-type": "sense",
+									"id": "L3828-S12"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-sense"
+						}
+					]
+				},
+				"qualifiers-order": [
+					"P5830",
+					"P6072"
+				],
+				"id": "L3828$d639505e-45dd-2753-2858-9b4229721dfe",
+				"rank": "normal"
+			}
+		],
+		"P10831": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P10831",
+					"hash": "677d9ca590f53d2a573be7929775e90aac5cc88d",
+					"datavalue": {
+						"value": "COR.30035",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L3828$b1efd507-4860-1d84-44af-aae052e3502b",
+				"rank": "normal"
+			}
+		],
+		"P1343": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P1343",
+					"hash": "9af10bdae063dd0bc64ce50d0d30e4be55c91f75",
+					"datavalue": {
+						"value": {
+							"entity-type": "item",
+							"numeric-id": 115252472,
+							"id": "Q115252472"
+						},
+						"type": "wikibase-entityid"
+					},
+					"datatype": "wikibase-item"
+				},
+				"type": "statement",
+				"id": "L3828$8d444c7a-4f67-ca34-3c32-8d2aba17c25f",
+				"rank": "normal"
+			}
+		],
+		"P9295": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P9295",
+					"hash": "fb306f008cf417f0ba0ed1780919f6b1317829a2",
+					"datavalue": {
+						"value": {
+							"entity-type": "item",
+							"numeric-id": 116946936,
+							"id": "Q116946936"
+						},
+						"type": "wikibase-entityid"
+					},
+					"datatype": "wikibase-item"
+				},
+				"type": "statement",
+				"id": "L3828$52725d59-40a4-71c1-58a1-99cd87edff0e",
+				"rank": "normal",
+				"references": [
+					{
+						"hash": "71d0f8af1aa2c12b6f596f91e21d2d8f26e1aa3a",
+						"snaks": {
+							"P248": [
+								{
+									"snaktype": "value",
+									"property": "P248",
+									"hash": "338cf711a43784b785831f088ce9b1585f501df0",
+									"datavalue": {
+										"value": {
+											"entity-type": "item",
+											"numeric-id": 118372187,
+											"id": "Q118372187"
+										},
+										"type": "wikibase-entityid"
+									},
+									"datatype": "wikibase-item"
+								}
+							],
+							"P304": [
+								{
+									"snaktype": "value",
+									"property": "P304",
+									"hash": "bbb788e825ff12b79599d30b5dc8be510ad75714",
+									"datavalue": {
+										"value": "349",
+										"type": "string"
+									},
+									"datatype": "string"
+								}
+							]
+						},
+						"snaks-order": [
+							"P248",
+							"P304"
+						]
+					}
+				]
+			}
+		],
+		"P5402": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P5402",
+					"hash": "9933b95aeb79066c0176c3c65faa19a661e6cc15",
+					"datavalue": {
+						"value": {
+							"entity-type": "lexeme",
+							"numeric-id": 53041,
+							"id": "L53041"
+						},
+						"type": "wikibase-entityid"
+					},
+					"datatype": "wikibase-lexeme"
+				},
+				"type": "statement",
+				"id": "L3828$F7D12CCB-01AB-4EB6-9273-6C7E3A0EDE2D",
+				"rank": "normal"
+			}
+		],
+		"P12828": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P12828",
+					"hash": "5f4b6a3afd12b6b501bb1669d39b7bbfb396df16",
+					"datavalue": {
+						"value": "11799",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L3828$9A8884AE-9E83-4569-9DFF-AD6B0845E3E9",
+				"rank": "normal"
+			}
+		],
+		"P9529": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P9529",
+					"hash": "461c3c63b0926c6375b79d692e2b0b51171e98d5",
+					"datavalue": {
+						"value": "11020037",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L3828$C83ECFBF-8D64-43A1-AD8D-210A75FAC958",
+				"rank": "normal"
+			}
+		]
+	},
+	"forms": [
+		{
+			"id": "L3828-F1",
+			"representations": {
+				"da": {
+					"language": "da",
+					"value": "have"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q1317831",
+				"Q179230"
+			],
+			"claims": {
+				"P5279": [
+					{
+						"mainsnak": {
+							"snaktype": "value",
+							"property": "P5279",
+							"hash": "f14f73186c7f3acc2e58b3ab541b2d12379dc5cf",
+							"datavalue": {
+								"value": "ha\u2027ve",
+								"type": "string"
+							},
+							"datatype": "string"
+						},
+						"type": "statement",
+						"id": "L3828-F1$681dadd2-464b-d2e4-d705-1ffbe50c2aaa",
+						"rank": "normal",
+						"references": [
+							{
+								"hash": "0c32483e6ff89ec767dd871b855c233844bbabff",
+								"snaks": {
+									"P854": [
+										{
+											"snaktype": "value",
+											"property": "P854",
+											"hash": "5d1d4a70b3cd111091f6b243f8aa297d0192aceb",
+											"datavalue": {
+												"value": "https://dsn.dk/ro?retskriv=have",
+												"type": "string"
+											},
+											"datatype": "url"
+										}
+									]
+								},
+								"snaks-order": [
+									"P854"
+								]
+							}
+						]
+					}
+				],
+				"P10830": [
+					{
+						"mainsnak": {
+							"snaktype": "value",
+							"property": "P10830",
+							"hash": "101669ad3d1f1804507a39cdd8f19153e58149ba",
+							"datavalue": {
+								"value": "COR.30035.200.01",
+								"type": "string"
+							},
+							"datatype": "external-id"
+						},
+						"type": "statement",
+						"id": "L3828-F1$6ebcc53c-406b-d377-b636-0cbd8aa2c4ce",
+						"rank": "normal"
+					}
+				]
+			}
+		},
+		{
+			"id": "L3828-F2",
+			"representations": {
+				"da": {
+					"language": "da",
+					"value": "har"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q1317831",
+				"Q192613"
+			],
+			"claims": {
+				"P5279": [
+					{
+						"mainsnak": {
+							"snaktype": "novalue",
+							"property": "P5279",
+							"hash": "3a9481824a956e0d41e787d93478531fe8d25a32",
+							"datatype": "string"
+						},
+						"type": "statement",
+						"id": "L3828-F2$0dd5138e-46bb-bd54-39f4-3e243180e25e",
+						"rank": "normal"
+					}
+				],
+				"P10830": [
+					{
+						"mainsnak": {
+							"snaktype": "value",
+							"property": "P10830",
+							"hash": "96841b47d62771bd4a0a8937530ed8ed7bcd820f",
+							"datavalue": {
+								"value": "COR.30035.203.01",
+								"type": "string"
+							},
+							"datatype": "external-id"
+						},
+						"type": "statement",
+						"id": "L3828-F2$86944643-4537-4a31-ab73-f80d244bce49",
+						"rank": "normal"
+					}
+				]
+			}
+		},
+		{
+			"id": "L3828-F3",
+			"representations": {
+				"da": {
+					"language": "da",
+					"value": "havde"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q1317831",
+				"Q442485"
+			],
+			"claims": {
+				"P5279": [
+					{
+						"mainsnak": {
+							"snaktype": "value",
+							"property": "P5279",
+							"hash": "91fff36c1fec752914444fcdbeecae95bdcda09f",
+							"datavalue": {
+								"value": "hav\u2027de",
+								"type": "string"
+							},
+							"datatype": "string"
+						},
+						"type": "statement",
+						"id": "L3828-F3$df729d3e-43a7-a55f-fb73-2a8c9ba2d11d",
+						"rank": "normal"
+					}
+				],
+				"P10830": [
+					{
+						"mainsnak": {
+							"snaktype": "value",
+							"property": "P10830",
+							"hash": "89a05eff5a8f3091523c854fe6495859f353a583",
+							"datavalue": {
+								"value": "COR.30035.206.01",
+								"type": "string"
+							},
+							"datatype": "external-id"
+						},
+						"type": "statement",
+						"id": "L3828-F3$1e0084b5-4f67-ae67-6e4b-4f4a3f8f4642",
+						"rank": "normal"
+					}
+				]
+			}
+		},
+		{
+			"id": "L3828-F4",
+			"representations": {
+				"da": {
+					"language": "da",
+					"value": "haft"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q12717679"
+			],
+			"claims": {
+				"P5279": [
+					{
+						"mainsnak": {
+							"snaktype": "novalue",
+							"property": "P5279",
+							"hash": "3a9481824a956e0d41e787d93478531fe8d25a32",
+							"datatype": "string"
+						},
+						"type": "statement",
+						"id": "L3828-F4$aac84269-46de-7cf1-3590-4c50d7fdafb4",
+						"rank": "normal"
+					}
+				],
+				"P10830": [
+					{
+						"mainsnak": {
+							"snaktype": "value",
+							"property": "P10830",
+							"hash": "1305af840f2fcb91d510c188e1cb6794fc601cf9",
+							"datavalue": {
+								"value": "COR.30035.208.01",
+								"type": "string"
+							},
+							"datatype": "external-id"
+						},
+						"type": "statement",
+						"id": "L3828-F4$8ac4543b-4c11-4149-49f9-a42d1ac819b1",
+						"rank": "normal"
+					}
+				]
+			}
+		},
+		{
+			"id": "L3828-F5",
+			"representations": {
+				"da": {
+					"language": "da",
+					"value": "haves"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q1194697",
+				"Q192613"
+			],
+			"claims": {
+				"P5279": [
+					{
+						"mainsnak": {
+							"snaktype": "value",
+							"property": "P5279",
+							"hash": "84ea98c404e2cf16fe5275268cd06a9de783bf9f",
+							"datavalue": {
+								"value": "ha\u2027ves",
+								"type": "string"
+							},
+							"datatype": "string"
+						},
+						"type": "statement",
+						"id": "L3828-F5$88ed9621-4f88-a4c1-ebf2-75103b85fb4c",
+						"rank": "normal"
+					}
+				]
+			}
+		},
+		{
+			"id": "L3828-F6",
+			"representations": {
+				"da": {
+					"language": "da",
+					"value": "havende"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q10345583"
+			],
+			"claims": {
+				"P5279": [
+					{
+						"mainsnak": {
+							"snaktype": "value",
+							"property": "P5279",
+							"hash": "36009051162fb5490a51d433ca0b8ad004691530",
+							"datavalue": {
+								"value": "ha\u2027ven\u2027de",
+								"type": "string"
+							},
+							"datatype": "string"
+						},
+						"type": "statement",
+						"id": "L3828-F6$2c8d1abd-4ecf-9eb4-da5d-a17db5c40b27",
+						"rank": "normal"
+					}
+				],
+				"P10830": [
+					{
+						"mainsnak": {
+							"snaktype": "value",
+							"property": "P10830",
+							"hash": "8f3dc3f0d3f2c9616cdc615f563c0612df164f48",
+							"datavalue": {
+								"value": "COR.30035.205.01",
+								"type": "string"
+							},
+							"datatype": "external-id"
+						},
+						"type": "statement",
+						"id": "L3828-F6$469a2fde-41a2-205b-105a-9ec7ae0c9a76",
+						"rank": "normal"
+					}
+				]
+			}
+		},
+		{
+			"id": "L3828-F7",
+			"representations": {
+				"da": {
+					"language": "da",
+					"value": "hav"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q22716"
+			],
+			"claims": {
+				"P5279": [
+					{
+						"mainsnak": {
+							"snaktype": "novalue",
+							"property": "P5279",
+							"hash": "3a9481824a956e0d41e787d93478531fe8d25a32",
+							"datatype": "string"
+						},
+						"type": "statement",
+						"id": "L3828-F7$034477b8-4ff9-3369-b0c2-ea414e80c110",
+						"rank": "normal"
+					}
+				],
+				"P10830": [
+					{
+						"mainsnak": {
+							"snaktype": "value",
+							"property": "P10830",
+							"hash": "d3b2a6daec854fbf041059d0829534f0e9b3ad11",
+							"datavalue": {
+								"value": "COR.30035.209.01",
+								"type": "string"
+							},
+							"datatype": "external-id"
+						},
+						"type": "statement",
+						"id": "L3828-F7$7ba1b950-47c1-45de-e7b3-391e3690c170",
+						"rank": "normal"
+					}
+				]
+			}
+		},
+		{
+			"id": "L3828-F8",
+			"representations": {
+				"da": {
+					"language": "da",
+					"value": "ha"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q22716"
+			],
+			"claims": {
+				"P6191": [
+					{
+						"mainsnak": {
+							"snaktype": "value",
+							"property": "P6191",
+							"hash": "5377358702f9eb220b3fed6ebdfbe69caeccd5df",
+							"datavalue": {
+								"value": {
+									"entity-type": "item",
+									"numeric-id": 901711,
+									"id": "Q901711"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-item"
+						},
+						"type": "statement",
+						"id": "L3828-F8$0cb29758-4bce-a6fe-05cf-ae1c1504a7dd",
+						"rank": "normal"
+					}
+				],
+				"P10830": [
+					{
+						"mainsnak": {
+							"snaktype": "novalue",
+							"property": "P10830",
+							"hash": "6a0361020a5853a91105f3ac26bf235dcfaaf497",
+							"datatype": "external-id"
+						},
+						"type": "statement",
+						"id": "L3828-F8$2482cf90-4157-d9bb-7510-1453b657628b",
+						"rank": "normal"
+					}
+				]
+			}
+		},
+		{
+			"id": "L3828-F9",
+			"representations": {
+				"da": {
+					"language": "da",
+					"value": "haves"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q1194697",
+				"Q179230"
+			],
+			"claims": {}
+		}
+	],
+	"senses": [
+		{
+			"id": "L3828-S2",
+			"glosses": {
+				"en": {
+					"language": "en",
+					"value": "to be in control of something"
+				},
+				"da": {
+					"language": "da",
+					"value": "have ejerskab over"
+				}
+			},
+			"claims": {
+				"P5137": [
+					{
+						"mainsnak": {
+							"snaktype": "value",
+							"property": "P5137",
+							"hash": "1e33403f0fd8e7ac7205a92f96be6a6534b91158",
+							"datavalue": {
+								"value": {
+									"entity-type": "item",
+									"numeric-id": 6498684,
+									"id": "Q6498684"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-item"
+						},
+						"type": "statement",
+						"id": "L3828-S2$c0afca58-455e-8c05-20ff-4d77487bfe3b",
+						"rank": "normal"
+					}
+				],
+				"P9295": [
+					{
+						"mainsnak": {
+							"snaktype": "value",
+							"property": "P9295",
+							"hash": "fb306f008cf417f0ba0ed1780919f6b1317829a2",
+							"datavalue": {
+								"value": {
+									"entity-type": "item",
+									"numeric-id": 116946936,
+									"id": "Q116946936"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-item"
+						},
+						"type": "statement",
+						"id": "L3828-S2$29f53aee-4923-da2f-0e15-639655e7e50e",
+						"rank": "normal"
+					}
+				]
+			}
+		},
+		{
+			"id": "L3828-S3",
+			"glosses": {
+				"da": {
+					"language": "da",
+					"value": "holde i noget"
+				},
+				"en": {
+					"language": "en",
+					"value": "to hold something"
+				}
+			},
+			"claims": {}
+		},
+		{
+			"id": "L3828-S4",
+			"glosses": {
+				"da": {
+					"language": "da",
+					"value": "karakteriseret ved, kvalitet af, forhold af"
+				},
+				"en": {
+					"language": "en",
+					"value": "characterized by, quality of"
+				}
+			},
+			"claims": {}
+		},
+		{
+			"id": "L3828-S5",
+			"glosses": {
+				"da": {
+					"language": "da",
+					"value": "f\u00e5 at ske, foranstalte"
+				},
+				"en": {
+					"language": "en",
+					"value": "to make happen, organize"
+				}
+			},
+			"claims": {}
+		},
+		{
+			"id": "L3828-S6",
+			"glosses": {
+				"da": {
+					"language": "da",
+					"value": "at opleve noget, at blive udsat for noget"
+				},
+				"en": {
+					"language": "en",
+					"value": "to experience something, to be subjected to something"
+				}
+			},
+			"claims": {
+				"P5137": [
+					{
+						"mainsnak": {
+							"snaktype": "value",
+							"property": "P5137",
+							"hash": "bd8a25d2325ebc7eb4792d7fd6f54413cd887e13",
+							"datavalue": {
+								"value": {
+									"entity-type": "item",
+									"numeric-id": 76664561,
+									"id": "Q76664561"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-item"
+						},
+						"type": "statement",
+						"id": "L3828-S6$bebad2dc-475c-889c-7a71-b3dfe6f5cd31",
+						"rank": "normal"
+					}
+				]
+			}
+		},
+		{
+			"id": "L3828-S7",
+			"glosses": {
+				"da": {
+					"language": "da",
+					"value": "at f\u00e5 noget, at modtage noget"
+				}
+			},
+			"claims": {
+				"P9970": [
+					{
+						"mainsnak": {
+							"snaktype": "value",
+							"property": "P9970",
+							"hash": "b7023ddfee49b76136740688385ddbc3cef62705",
+							"datavalue": {
+								"value": {
+									"entity-type": "item",
+									"numeric-id": 76664785,
+									"id": "Q76664785"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-item"
+						},
+						"type": "statement",
+						"id": "L3828-S7$8d2cd7d8-4f9a-66cd-40a1-cd3ec46138ef",
+						"rank": "normal"
+					}
+				],
+				"P1552": [
+					{
+						"mainsnak": {
+							"snaktype": "value",
+							"property": "P1552",
+							"hash": "c4df10567b7eeee3451ab55ec9924a28ce5334ba",
+							"datavalue": {
+								"value": {
+									"entity-type": "item",
+									"numeric-id": 110983878,
+									"id": "Q110983878"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-item"
+						},
+						"type": "statement",
+						"id": "L3828-S7$dbcaf840-416c-a424-dcb8-525769bfd6b0",
+						"rank": "normal"
+					}
+				]
+			}
+		},
+		{
+			"id": "L3828-S8",
+			"glosses": {
+				"da": {
+					"language": "da",
+					"value": "skulle, noget man er n\u00f8dsaget eller forpligtet til"
+				}
+			},
+			"claims": {}
+		},
+		{
+			"id": "L3828-S9",
+			"glosses": {
+				"da": {
+					"language": "da",
+					"value": "v\u00e6re p\u00e5 et et sted s\u00e5dan at nogen eller noget er p\u00e5 et specielt plads i forhold til dig"
+				}
+			},
+			"claims": {}
+		},
+		{
+			"id": "L3828-S10",
+			"glosses": {
+				"da": {
+					"language": "da",
+					"value": "bringe noget fra en position eller tilstand til en anden"
+				}
+			},
+			"claims": {}
+		},
+		{
+			"id": "L3828-S11",
+			"glosses": {
+				"da": {
+					"language": "da",
+					"value": "indeholde eller rumme noget, fx om et lands befolkning"
+				}
+			},
+			"claims": {}
+		},
+		{
+			"id": "L3828-S12",
+			"glosses": {
+				"da": {
+					"language": "da",
+					"value": "tillade noget, have noget p\u00e5 en hvis m\u00e5de"
+				}
+			},
+			"claims": {}
+		}
+	]
+}
