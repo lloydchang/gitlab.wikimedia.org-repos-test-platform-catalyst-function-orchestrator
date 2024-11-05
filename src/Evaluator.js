@@ -72,7 +72,7 @@ class Evaluator {
 			this.evaluatorUri_, {
 				method: 'POST',
 				body: binaryForm,
-				headers: { 'Content-type': 'application/octet-stream' }
+				headers: this.determineHeaders()
 			}
 		);
 
@@ -134,6 +134,21 @@ class Evaluator {
 
 	setInvariants( invariants ) {
 		this.invariants_ = invariants;
+	}
+
+	determineHeaders() {
+		const headers = {
+			'Content-type': 'application/octet-stream',
+			...( this.invariants_.orchestratorConfig.generateFunctionsMetrics && {
+				'x-request-id': this.invariants_.requestId,
+				...( this.invariants_.req.headers.traceparent &&
+					{ traceparent: this.invariants_.req.headers.traceparent } ),
+				...( this.invariants_.req.headers.tracestate &&
+					{ tracestate: this.invariants_.req.headers.tracestate } )
+			} )
+		};
+
+		return headers;
 	}
 }
 
