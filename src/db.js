@@ -25,7 +25,8 @@ class ReferenceResolver {
 		this.wikidataUri_ = wikidataUri;
 		this.wikifunctionsVirtualHost_ = wikifunctionsVirtualHost;
 		this.wikidataVirtualHost_ = wikidataVirtualHost;
-		this.referenceMap = new Map();
+		this.referencePreCache = new Map();
+		this.referenceCache = new Map();
 		this.useWikidata_ = useWikidata;
 		this.logThis_ = logThis;
 	}
@@ -40,26 +41,55 @@ class ReferenceResolver {
 		// Importing here instead of at top-level to avoid circular reference.
 		const { resolveBuiltinReference } = require( './builtins.js' );
 		const unresolved = new Set( ZIDs );
+		const toResolve = new Set();
 		const dereferenced = new Map();
+		const resolutionPromises = [];
 
-		// Resolve references to builtins directly within the orchestrator.
 		for ( const ZID of unresolved ) {
+			// Case 1: Object is already in the cache, so just return that.
+			const previouslyDereferenced = this.referenceCache.get( ZID );
+			if ( previouslyDereferenced !== undefined ) {
+				dereferenced.set( ZID, previouslyDereferenced );
+				continue;
+			}
+
+			// Case 2: Object is a built-in, so the reference can be resolved
+			// directly within the orchestrator without performing a fetch.
 			const builtin = resolveBuiltinReference( ZID );
-			const previouslyDereferenced = this.referenceMap.get( ZID );
-			let dereferencedZObject;
 			if ( builtin !== null ) {
-				dereferencedZObject = makeMappedResultEnvelope( { Z2K1: { Z1K1: 'Z6', Z6K1: ZID }, Z2K2: builtin } );
-			} else if ( previouslyDereferenced !== undefined ) {
-				dereferencedZObject = previouslyDereferenced;
+				const builtinZ2 = makeMappedResultEnvelope( { Z2K1: { Z1K1: 'Z6', Z6K1: ZID }, Z2K2: builtin } );
+				this.referenceCache.set( ZID, builtinZ2 );
+				dereferenced.set( ZID, builtinZ2 );
+				continue;
 			}
-			if ( dereferencedZObject !== undefined ) {
-				unresolved.delete( ZID );
-				dereferenced.set( ZID, dereferencedZObject );
+
+			// Case 3: Object is already being dereferenced elsewhere.
+			// Wait for that to finish, then retrieve from the regular cache.
+			const preCachePromise = this.referencePreCache.get( ZID );
+			if ( preCachePromise !== undefined ) {
+				const { promiseForZID } = preCachePromise;
+				resolutionPromises.push( ( async () => {
+					await promiseForZID;
+					dereferenced.set( ZID, this.referenceCache.get( ZID ) );
+				} )() );
+				continue;
 			}
+
+			// Case 4: This is the first time we've heard of this ZID.
+			// Mark it for resolution.
+			toResolve.add( ZID );
+			let resolveForZID;
+			const promiseForZID = new Promise( ( resolve ) => {
+				resolveForZID = resolve;
+			} );
+			this.referencePreCache.set( ZID, {
+				resolveForZID,
+				promiseForZID
+			} );
 		}
 
-		// Otherwise, consult the wiki.
-		if ( ( this.wikiUri_ !== null ) && ( unresolved.size > 0 ) ) {
+		// If there are any ZIDs still to resolve, consult the wiki.
+		if ( ( this.wikiUri_ !== null ) && ( toResolve.size > 0 ) ) {
 			const url = new URL( this.wikiUri_ );
 			url.searchParams.append( 'action', 'wikilambda_fetch' );
 			url.searchParams.append( 'format', 'json' );
@@ -73,37 +103,49 @@ class ReferenceResolver {
 				fetchOptions.headers = { Host: this.wikifunctionsVirtualHost_ };
 			}
 
-			if ( this.logThis_ ) {
-				const logMessage = `orchestrator start fetching ZIDs <${ zIDsToFetch }> from URI <${ url.toString() }> with host <${ this.wikifunctionsVirtualHost_ }> ...`;
-				this.logThis_( 'debug', logMessage );
-			}
-			const fetched = await fetch( url, fetchOptions );
-			if ( this.logThis_ ) {
-				const logMessage = `... orchestrator final fetching ZIDs <${ zIDsToFetch }>`;
-				this.logThis_( 'debug', logMessage );
-			}
-			const result = await fetched.json();
-
-			await Promise.all( [ ...unresolved ].map( async ( ZID ) => {
-				const fetchResult = result[ ZID ];
-				if ( fetchResult === undefined ) {
-					const Z5 = makeMappedResultEnvelope(
-						null,
-						makeErrorInNormalForm(
-							error.zid_not_found,
-							[ ZID ]
-						)
-					);
-					dereferenced.set( ZID, Z5 );
-					this.referenceMap.set( ZID, Z5 );
-					return;
+			const fetchPromise = ( async () => {
+				if ( this.logThis_ ) {
+					const logMessage = `orchestrator start fetching ZIDs <${ zIDsToFetch }> from URI <${ url.toString() }> with host <${ this.wikifunctionsVirtualHost_ }> ...`;
+					this.logThis_( 'debug', logMessage );
 				}
-				const zobject = JSON.parse( fetchResult.wikilambda_fetch );
-				const normalized = normalize( zobject );
-				dereferenced.set( ZID, normalized );
-				this.referenceMap.set( ZID, normalized );
-			} ) );
+				const fetched = await fetch( url, fetchOptions );
+				if ( this.logThis_ ) {
+					const logMessage = `... orchestrator final fetching ZIDs <${ zIDsToFetch }>`;
+					this.logThis_( 'debug', logMessage );
+				}
+				const fetchedJSON = await fetched.json();
+				return fetchedJSON;
+			} )();
+			resolutionPromises.push( fetchPromise );
+
+			for ( const ZID of toResolve ) {
+				resolutionPromises.push( ( async () => {
+					const result = await fetchPromise;
+					const fetchResult = result[ ZID ];
+					let dereferencedZObject;
+					if ( fetchResult === undefined ) {
+						dereferencedZObject = makeMappedResultEnvelope(
+							null,
+							makeErrorInNormalForm(
+								error.zid_not_found,
+								[ ZID ]
+							)
+						);
+					} else {
+						const zobject = JSON.parse( fetchResult.wikilambda_fetch );
+						dereferencedZObject = normalize( zobject );
+					}
+					dereferenced.set( ZID, dereferencedZObject );
+					this.referenceCache.set( ZID, dereferencedZObject );
+					// Value for ZID is now set in this.referenceCache,
+					// so we can resolve the corresponding pre-cache Promise.
+					const { resolveForZID } = this.referencePreCache.get( ZID );
+					resolveForZID();
+				} )() );
+			}
 		}
+
+		await Promise.all( resolutionPromises );
 		return dereferenced;
 	}
 
