@@ -5,6 +5,7 @@ const {
 	createSchema,
 	createZObjectKey,
 	isTrue,
+	isZReference,
 	makeBoolean,
 	traverseZList,
 	responseEnvelopeContainsError,
@@ -17,7 +18,7 @@ const {
 	convertArrayToKnownTypedList,
 	convertZListToItemArray,
 	findFunctionIdentity,
-	findTypeDefinition,
+	findTypeIdentity,
 	getHead,
 	getTail,
 	isEmptyZList,
@@ -719,14 +720,14 @@ function BUILTIN_FUNCTION_VALIDATOR_( ZQuote ) {
 
 function BUILTIN_Z4_TYPE_VALIDATOR_( ZQuote ) {
 	const ZObject = unquoteBrashly( ZQuote );
-	let typeDefinition = findTypeDefinition( ZObject );
-	if ( typeDefinition ) {
-		typeDefinition = typeDefinition.Z9K1;
+	let typeIdentity = findTypeIdentity( ZObject );
+	if ( typeIdentity && isZReference( typeIdentity ) ) {
+		typeIdentity = typeIdentity.Z9K1;
 	}
 	const errors = arrayValidator(
 		ZObject.Z4K2,
 		( x ) => x.Z3K2.Z6K1,
-		typeDefinition
+		typeIdentity
 	);
 
 	return makeValidatorResultEnvelope( ZQuote, errors );
