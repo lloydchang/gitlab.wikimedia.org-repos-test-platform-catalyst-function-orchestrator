@@ -270,7 +270,7 @@ async function eagerlyEvaluate(
 		if ( isGlobalKey( key ) && keyList !== null ) {
 			if ( keyList.seenKeys.has( key ) && keyList.seenTypes.has( typeIdentity ) ) {
 				continue;
-			} else if ( keyList.length > 80 ) {
+			} else if ( keyList.length > 100 ) {
 				invariants.logger.log(
 					'warn',
 					{ message: 'Recursion limit: stack limit reached or exceeded', requestId: invariants.requestId }
@@ -279,7 +279,7 @@ async function eagerlyEvaluate(
 					null,
 					makeErrorInNormalForm(
 						error.orchestrator_recursion_limit,
-						[ '80', 'eagerlyEvaluate' ] ) );
+						[ '100', 'eagerlyEvaluate' ] ) );
 			}
 		}
 		const nextKeyList = new KeyList( key, keyList, typeIdentity );

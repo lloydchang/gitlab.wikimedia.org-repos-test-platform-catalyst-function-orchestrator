@@ -1881,7 +1881,7 @@ describe( 'orchestrate', () => {
 
 	{
 		const theStrings = [ 'Z6' ];
-		for ( let i = 0; i < 61; ++i ) {
+		for ( let i = 0; i < 100; ++i ) {
 			theStrings.push( String( i ) );
 		}
 		const call = {

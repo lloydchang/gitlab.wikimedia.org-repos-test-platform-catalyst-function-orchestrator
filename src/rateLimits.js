@@ -30,7 +30,7 @@ function getTTLForEnvironment( environment ) {
  */
 class RateLimitCache {
 
-	constructor( limit = 100, environment = null ) {
+	constructor( limit = 300, environment = null ) {
 		if ( !environment ) {
 			environment = process.env;
 		}
