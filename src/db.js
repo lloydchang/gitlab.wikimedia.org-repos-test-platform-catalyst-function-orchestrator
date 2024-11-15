@@ -204,9 +204,12 @@ class ReferenceResolver {
 				this.logThis_( 'error', logMessage );
 			}
 			let zerror;
-			if ( err.type === 'invalid-json' ) {
+			if ( err.type === 'not-found' ) {
 				// TODO( T373413 ): Consider whether a Wikidata-specific error should be used here.
 				zerror = makeErrorInNormalForm( error.zid_not_found, [ ID ] );
+			} else if ( err.type === 'invalid-json' ) {
+				// TODO( T373413 ): Consider whether a Wikidata-specific error should be used here.
+				zerror = makeErrorInNormalForm( error.invalid_json, [ ID ] );
 			} else {
 				zerror = makeErrorInNormalForm( error.unknown_error, [ err.message ] );
 			}
@@ -233,8 +236,8 @@ class ReferenceResolver {
 	 * Gets the JSON for a given Wikidata entity identifier, which must exist on Wikidata.
 	 * The JSON returned has the form { entities: { ID: { <entity> } } }
 	 *
-	 * If the ID doesn't exist in Wikidata, Wikidata returns an HTML "Not Found" message, which
-	 * causes fetched.json() to throw a FetchError with type "invalid-json".
+	 * If the ID doesn't exist in Wikidata, Wikidata returns a 404, so we throw a custom Error with
+	 * type "not-found". If it returns a 200 but isn't valid JSON, we throw one with "invalid-json".
 	 *
 	 * @param {string} ID A Wikidata entity identifier to fetch
 	 * @return {Promise} An object containing the JSON representation of the given entity
@@ -262,7 +265,28 @@ class ReferenceResolver {
 			this.logThis_( 'debug', logMessage );
 		}
 
-		return await fetched.json();
+		// If we got back a 404, return a proper error
+		if ( fetched.status === 404 ) {
+			const error = new Error( `Fetched Wikidata entity <${ ID }> entity not found` );
+			// Note that this isn't a standard property, we're just mucking with the Error object
+			error.type = 'not-found';
+			throw error;
+		}
+
+		const fetchedString = await fetched.text();
+
+		// If we didn't get JSON back over the wire, e.g. a network issue, return an error
+		if ( !fetchedString.startsWith( '{' ) ) {
+			const logMessage = `Fetched Wikidata entity for <${ ID }> isn't JSON; value: <${ fetchedString }>`;
+			this.logThis_( 'error', logMessage );
+
+			const error = new Error( logMessage );
+			// Note that this isn't a standard property, we're just mucking with the Error object
+			error.type = 'invalid-json';
+			throw error;
+		}
+
+		return JSON.parse( fetchedString );
 	}
 }
 

@@ -4,7 +4,7 @@ const assert = require( '../utils/assert.js' );
 const { getServerWithMocks, WIKI_URI, WIKIDATA_URI } = require( '../utils/mockUtils.js' );
 
 const { ReferenceResolver } = require( '../../src/db.js' );
-const { makeVoid } = require( '../../function-schemata/javascript/src/utils.js' );
+const { makeVoid, getError } = require( '../../function-schemata/javascript/src/utils.js' );
 const { readJSON } = require( '../../src/fileUtils' );
 const { testWikidataDir, testOutputsDir } = require( '../utils/testFileUtils' );
 const { getMissingZ5 } = require( '../../function-schemata/javascript/test/testUtils' );
@@ -231,4 +231,19 @@ describe( 'db.js: ReferenceResolver test', () => {
 		const notFound = getMissingZ5( result.Z22K2, [ 'Z548' ] );
 		assert.strictEqual( notFound.size, 0 );
 	} );
+
+	it( 'Returns a Z548/invalid_json when Wikidata fetch return is non-JSON', async () => {
+		const setUpStubs = () => {
+			wikidataStub.setEntityId( 'L1', 'upstream connect error or disconnect/reset before headers. retried and the latest reset reason: connection failure' );
+		};
+		setUpStubs();
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
+		const result = await resolver.dereferenceLexeme( 'L1' );
+
+		assert.deepEqual( result.Z22K1, makeVoid() );
+		const foundError = getError( result );
+		assert.notDeepEqual( foundError, makeVoid() );
+		assert.strictEqual( foundError.Z5K1.Z9K1, 'Z548' /* invalid_json */ );
+	} );
+
 } );
