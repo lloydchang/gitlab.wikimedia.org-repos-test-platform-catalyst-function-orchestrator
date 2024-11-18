@@ -1,41 +1,57 @@
 'use strict';
 
 const http = require( 'http' );
-const BBPromise = require( 'bluebird' );
 const express = require( 'express' );
 const compression = require( 'compression' );
 const bodyParser = require( 'body-parser' );
-const fs = BBPromise.promisifyAll( require( 'fs' ) );
+const fs = require( 'node:fs/promises' );
 const sUtil = require( './lib/util.js' );
-const apiUtil = require( './lib/api-util.js' );
 const packageInfo = require( './package.json' );
 const yaml = require( 'js-yaml' );
 const addShutdown = require( 'http-shutdown' );
 const path = require( 'path' );
-const { getLogger, setLogger } = require( './src/logger.js' );
+
+// eslint-disable-next-line no-unused-vars
+const winston = require( 'winston' );
+const ServiceUtils = require( '@wikimedia/service-utils' );
+
+/**
+ * service-utils functionality that is added to Express
+ *
+ * @typedef {Object} _ServiceUtils
+ * @property {winston.Logger} logger
+ * @property {ServiceUtils.metrics} Prometheus metrics
+ * @property {Object} conf
+ * @property {Function} close
+ */
 
 /**
  * Creates an express app and initialises it
+ * Express app with service-utils functionality
  *
- * @param {Object} options the options to initialise the app with
- * @return {BBPromise} the promise resolving to the app object
+ * @param {Object?} options - options for ServiceUtils.initialize()
+ * @return {Promise} ServiceUtilsExpress the promise resolving to the app object
  */
-function initApp( options ) {
+async function initApp( options ) {
+
+	const serviceUtil = await ServiceUtils.getInstance( options );
 
 	// the main application object
 	const app = express();
 
-	setLogger( options.logger );
+	// Attach service-utils helpers and make them available in the app
+	app.logger = serviceUtil.logger;
+	app.metrics = serviceUtil.metrics; // the metrics
+	const conf = serviceUtil.config;
+	// Default to old service-runner config shape or override with top level
+	// TODO: Make config top level in helmchart
+	app.conf = {
+		...conf.services[ 0 ].conf, // TypeError: Cannot read properties of undefined (reading '0')
+		...conf
+	}; // this app's config options
+	app.close = serviceUtil.teardown;
 
-	// get the options and make them available in the app
-	// the logging device
-	app.logger = getLogger();
-	// the metrics
-	app.metrics = options.metrics;
-	// this app's config options
-	app.conf = options.config;
-	// this app's package info
-	app.info = packageInfo;
+	app.info = packageInfo; // this app's package info
 
 	// ensure some reasonable defaults
 	if ( !app.conf.port ) {
@@ -79,18 +95,17 @@ function initApp( options ) {
 	// eslint-disable-next-line security/detect-non-literal-regexp
 	app.conf.log_header_whitelist = new RegExp( `^(?:${ app.conf.log_header_whitelist.map( ( item ) => item.trim() ).join( '|' ) })$`, 'i' );
 
-	// set up the request templates for the APIs
-	apiUtil.setupApiTemplates( app );
-
 	// set up the spec
 	if ( !app.conf.spec ) {
 		app.conf.spec = `${ __dirname }/spec.yaml`;
 	}
 	if ( app.conf.spec.constructor !== Object ) {
 		try {
-			app.conf.spec = yaml.safeLoad( fs.readFileSync( app.conf.spec ) );
+			// eslint-disable-next-line security/detect-non-literal-fs-filename
+			app.conf.spec = yaml.safeLoad( await fs.readFile( app.conf.spec ) );
 		} catch ( e ) {
-			app.logger.log( 'warn/spec', { message: `Could not load the spec: ${ e }` } );
+			// app.logger.log( 'warn/spec', { message: `Could not load the spec: ${ e }` } );
+			app.logger.warn( `Could not load the spec: ${ e }`, { levelPath: 'warn/spec' } );
 			app.conf.spec = {};
 		}
 	}
@@ -143,120 +158,119 @@ function initApp( options ) {
 	// use the application/x-www-form-urlencoded parser
 	app.use( bodyParser.urlencoded( { extended: true } ) );
 
-	return BBPromise.resolve( app );
-
+	return app;
 }
 
 /**
  * Loads all routes declared in routes/ into the app
  *
- * @param {express} app the application object to load routes into
- * @param {string} dir routes folder
- * @return {BBPromise} a promise resolving to the app object
+ * @param {app} app the application object to load routes into
+ * @param {dir} dir routes folder
+ * @return {Promise} a promise resolving to the app object
  */
-function loadRoutes( app, dir ) {
-
+async function loadRoutes( app, dir ) {
 	// recursively load routes from .js files under routes/
-	return fs.readdirAsync( dir ).map( ( fname ) => BBPromise.try( () => {
-		let route;
-		const resolvedPath = path.resolve( dir, fname );
-		const isDirectory = fs.statSync( resolvedPath ).isDirectory();
-		if ( isDirectory ) {
-			loadRoutes( app, resolvedPath );
-		} else if ( /\.js$/.test( fname ) ) {
-			// import the route file
-			// eslint-disable-next-line security/detect-non-literal-require
-			route = require( `${ dir }/${ fname }` );
-			return route( app );
+	// eslint-disable-next-line security/detect-non-literal-fs-filename
+	const dirContents = await fs.readdir( dir );
+	dirContents.map( async ( fname ) => {
+		try {
+			const resolvedPath = path.resolve( dir, fname );
+			// eslint-disable-next-line security/detect-non-literal-fs-filename
+			const isDirectory = ( await fs.stat( resolvedPath ) ).isDirectory();
+			if ( isDirectory ) {
+				await loadRoutes( app, resolvedPath );
+			} else if ( /\.js$/.test( fname ) ) {
+				// import the route file (should be a method) and call it
+				// /**
+				// eslint-disable-next-line max-len
+				// @type {{path: string, skip_domain: string, api_version?: boolean, router: express.Router}}
+				// */
+				// eslint-disable-next-line security/detect-non-literal-require
+				const route = await require( `${ dir }/${ fname }` )( app );
+				if ( route === undefined ) {
+					return undefined;
+				}
+				// check that the route exports the object we need
+				if ( route.constructor !== Object || !route.path || !route.router ||
+					!( route.api_version || route.skip_domain ) ) {
+					throw new TypeError( `routes/${ fname } does not export the correct object!` );
+				}
+				// normalise the path to be used as the mount point
+				if ( route.path[ 0 ] !== '/' ) {
+					route.path = `/${ route.path }`;
+				}
+				if ( route.path[ route.path.length - 1 ] !== '/' ) {
+					route.path = `${ route.path }/`;
+				}
+				if ( !route.skip_domain ) {
+					route.path = `/:domain/v${ route.api_version }${ route.path }`;
+				}
+				// all good, use that route
+				app.use( route.path, route.router );
+			}
+		} catch ( e ) {
+			app.logger.error( e );
+			throw new Error( e );
 		}
-		// import the route file
-		// eslint-disable-next-line security/detect-non-literal-require
-		route = require( `${ __dirname }/routes/${ fname }` );
-		return route( app );
-	} ).then( ( route ) => {
-		if ( route === undefined ) {
-			return undefined;
-		}
-		// check that the route exports the object we need
-		if (
-			route.constructor !== Object ||
-				!route.path ||
-				!route.router ||
-				!( route.api_version || route.skip_domain )
-		) {
-			throw new TypeError( `routes/${ fname } does not export the correct object!` );
-		}
-		// normalise the path to be used as the mount point
-		if ( route.path[ 0 ] !== '/' ) {
-			route.path = `/${ route.path }`;
-		}
-		if ( route.path[ route.path.length - 1 ] !== '/' ) {
-			route.path = `${ route.path }/`;
-		}
-		if ( !route.skip_domain ) {
-			route.path = `/:domain/v${ route.api_version }${ route.path }`;
-		}
-		// wrap the route handlers with Promise.try() blocks
-		sUtil.wrapRouteHandlers( route, app );
-		// all good, use that route
-		app.use( route.path, route.router );
-	} ) ).then( () => {
-		// catch errors
-		sUtil.setErrorHandler( app );
-		// route loading is now complete, return the app object
-		return BBPromise.resolve( app );
 	} );
-
+	// wrap the route handlers with Promise.try() blocks
+	ServiceUtils.helpers.wrapExpressRouteHandlers(
+		app, ( await ServiceUtils.getInstance() ).metrics
+	);
+	// catch errors
+	sUtil.setErrorHandler( app );
+	// route loading is now complete, return the app object
+	return app;
 }
 
 /**
  * Creates and start the service's web server
  *
- * @param {express} app the app object to use in the service
- * @return {BBPromise} a promise creating the web server
+ * @param {app} app
+ * @return {http.Server} a promise creating the web server
  */
 function createServer( app ) {
 
 	// return a promise which creates an HTTP server,
 	// attaches the app to it, and starts accepting
 	// incoming client requests
-	let server;
-	return new BBPromise( ( resolve ) => {
-		server = http.createServer( app ).listen(
-			app.conf.port,
-			app.conf.interface,
-			resolve
-		);
-		server = addShutdown( server );
-	} ).then( () => {
-		const logMessage = `Worker ${ process.pid } listening on ${ app.conf.interface || '*' }:${ app.conf.port }`;
-		app.logger.log( 'info', { message: logMessage } );
-
-		// Don't delay incomplete packets for 40ms (Linux default) on
-		// pipelined HTTP sockets. We write in large chunks or buffers, so
-		// lack of coalescing should not be an issue here.
-		server.on( 'connection', ( socket ) => {
-			socket.setNoDelay( true );
-		} );
-
-		return server;
+	let server = http.createServer( app ).listen(
+		app.conf.port,
+		app.conf.interface
+	);
+	server.on( 'close', () => {
+		app.close();
 	} );
+	server = addShutdown( server );
+	app.logger.info(
+		`Worker ${ process.pid } listening on ${ app.conf.interface || '*' }:${ app.conf.port }` );
+
+	// Don't delay incomplete packets for 40ms (Linux default) on
+	// pipelined HTTP sockets. We write in large chunks or buffers, so
+	// lack of coalescing should not be an issue here.
+	server.on( 'connection', ( socket ) => {
+		socket.setNoDelay( true );
+	} );
+
+	return server;
 
 }
 
 /**
- * The service's entry point. It takes over the configuration
- * options and the logger- and metrics-reporting objects from
- * service-runner and starts an HTTP server, attaching the application
- * object to it.
- *
- * @param {Object} options
- * @return {BBPromise}
+ * * @param {Object} options ServiceUtils configuration
+ *  * @return {http.Server}
  */
-module.exports = ( options ) => initApp( options )
+
+const startApp = async ( options ) => initApp( {
+	envName: process.env.NODE_ENV,
+	configFile: 'config',
+	...options
+} )
 	.then( ( app ) => loadRoutes( app, `${ __dirname }/routes` ) )
 	.then( ( app ) => {
 		// serve static files from static/
 		app.use( '/static', express.static( `${ __dirname }/static` ) );
 		return app;
 	} ).then( createServer );
+
+module.exports = startApp;

@@ -2,9 +2,9 @@
 	"name": "function-orchestrator",
 	"version": "0.0.1",
 	"description": "A Wikifunctions service to orchestrate WikiLambda function executors",
-	"main": "./app.js",
+	"main": "./server.js",
 	"scripts": {
-		"start": "service-runner",
+		"start": "node server.js",
 		"test": "npm run lint && npm run test:nolint",
 		"test:nolint": "PREQ_CONNECT_TIMEOUT=15 nyc --reporter text-summary _mocha --recursive --timeout 20000 test",
 		"lint": "eslint --max-warnings 0 --cache .",
@@ -32,10 +32,9 @@
 	},
 	"homepage": "http://meta.wikimedia.org/wiki/Abstract%20Wikipedia",
 	"dependencies": {
+		"@wikimedia/service-utils": "^1.0.1",
 		"benchmark": "^2.1.4",
-		"bluebird": "^3.7.2",
 		"body-parser": "^1.19.0",
-		"bunyan": "^1.8.15",
 		"compression": "^1.7.4",
 		"cross-fetch": "^4.0.0",
 		"domino": "^2.1.6",
@@ -45,7 +44,6 @@
 		"js-yaml": "^3.14.1",
 		"node-cache": "^5.1.2",
 		"node-fetch": "2.6.7",
-		"service-runner": "5.0.0",
 		"swagger-router": "^0.7.4",
 		"uuid": "^3.4.0",
 		"ws": "^8.7.0"

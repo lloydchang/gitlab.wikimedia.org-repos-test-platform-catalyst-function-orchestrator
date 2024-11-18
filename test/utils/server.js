@@ -1,55 +1,61 @@
 'use strict';
 
-const TestRunner = require( 'service-runner/test/TestServer' );
-
+const { ServiceUtils } = require( '@wikimedia/service-utils' );
 const fetch = require( '../../lib/fetch.js' );
+const startApp = require( '../../app.js' );
 
-class TestServiceTemplateNodeRunner extends TestRunner {
-	constructor( configPath = `${ __dirname }/../../config.yaml` ) {
-		super( configPath );
-		this._spec = null;
+class TestExpressServer {
+	constructor( configDirectory = `${ __dirname }/../../` ) {
+		this.configDirectory = configDirectory;
+	}
+
+	async start() {
+		if ( this.running ) {
+			return;
+		}
+		this.conf = ( await ServiceUtils
+			.loadConfig( {
+				cwd: this.configDirectory,
+				envName: 'test',
+				configFile: 'config',
+				overrides: { logging: { level: 'debug', format: 'simple' } }
+			} ) )
+			.services[ 0 ].conf;
+		this.app = await startApp( {
+			configDirectory: this.configDirectory,
+			envName: 'test',
+			// Don't start metrics endpoint just in case service is running when tests are running
+			startPrometheusServer: false
+		} );
+		this.uri = `http://${ this.conf.interface || '127.0.0.1' }:${ this.conf.port }/`;
+		this.spec = await fetch( `${ this.uri }?spec` )
+			.then( ( res ) => {
+				if ( !res.body ) { // TODO: can use res.json() if the tests are converted
+					throw new Error( 'Failed to get spec' );
+				}
+				return res.body;
+			} )
+			.catch( () => {
+				// this error will be detected later, so ignore it
+				this.spec = { paths: {}, 'x-default-params': {} };
+			} );
+		this.running = true;
 	}
 
 	get config() {
-		if ( !this._running ) {
+		if ( !this.running ) {
 			throw new Error( 'Accessing test service config before starting the service' );
 		}
-
-		// build the API endpoint URI by supposing the actual service
-		// is the last one in the 'services' list in the config file
-		const myServiceIdx = this._runner._impl.config.services.length - 1;
-		const myService = this._runner._impl.config.services[ myServiceIdx ];
-		const uri = `http://localhost:${ myService.conf.port }/`;
-		if ( !this._spec ) {
-			// We only want to load this once.
-			fetch( `${ uri }?spec` )
-				.then( ( res ) => {
-					if ( !res.body ) {
-						throw new Error( 'Failed to get spec' );
-					}
-					// save a copy
-					this._spec = res.body;
-				} )
-				.catch( ( err ) => { // eslint-disable-line no-unused-vars
-					// this error will be detected later, so ignore it
-					this._spec = { paths: {}, 'x-default-params': {} };
-				} )
-				.then( () => ( {
-					uri,
-					service: myService,
-					conf: this._runner._impl.config,
-					spec: this._spec
-				} ) );
-		}
-
 		return {
-			uri,
-			service: myService,
-			conf: this._runner._impl.config,
-			spec: this._spec
+			uri: this.uri,
+			conf: this.conf,
+			spec: this.spec
 		};
+	}
 
+	async stop() {
+		await this.app.close();
 	}
 }
 
-module.exports = TestServiceTemplateNodeRunner;
+module.exports = TestExpressServer;

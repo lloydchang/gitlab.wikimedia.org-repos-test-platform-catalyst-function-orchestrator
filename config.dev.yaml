@@ -1,15 +1,13 @@
-# Number of worker processes to spawn.
-# Set to 0 to run everything in a single process without clustering.
-# Use 'ncpu' to run as many workers as there are CPU units
-num_workers: 0
+# service-utils.config.yaml
+# service-utils v0.0.2
 
-# Log error messages and gracefully restart a worker if v8 reports that it
-# uses more heap (note: not RSS) than this many mb.
-worker_heap_limit_mb: 250
+service_name: function-orchestrator
 
 # Logger info
 logging:
-  level: trace
+  type: winston
+  options:
+    level: debug
   streams:
     - type: stdout
 
@@ -23,7 +21,7 @@ metrics:
 
 services:
   - name: function-orchestrator
-    # a relative path or the name of an npm package, if different from name
+    # a relative path or the name of a npm package, if different from name
     module: ./app.js
     # optionally, a version constraint of the npm package
     # version: ^0.4.0

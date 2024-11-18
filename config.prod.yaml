@@ -20,11 +20,11 @@ logging:
 
 # Metrics reporters
 metrics:
-  - type: prometheus
-    port: 9100
   - type: statsd
     host: localhost
     port: 8125
+  - type: prometheus
+    port: 9100
 
 services:
   - name: function-orchestrator

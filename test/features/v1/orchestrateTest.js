@@ -14,12 +14,12 @@ describe( 'orchestration endpoint', function () {
 	let uri = null;
 	const server = new Server();
 
-	before( () => server.start()
-		.then( () => {
-			uri = `${ server.config.uri }wikifunctions.org/v1/evaluate/`;
-		} ) );
+	before( async () => {
+		await server.start();
+		uri = `${ server.config.uri }wikifunctions.org/v1/evaluate/`;
+	} );
 
-	after( () => server.stop() );
+	after( async () => await server.stop() );
 
 	const assertContentType = function ( response, regex ) {
 		const justTheHeaders = {

@@ -7,7 +7,6 @@ const { wrapInZ6 } = require( '../function-schemata/javascript/src/utils.js' );
 const { ReferenceResolver } = require( '../src/db.js' );
 const { Evaluator } = require( '../src/Evaluator.js' );
 const { Invariants } = require( '../src/Invariants.js' );
-const { getLogger } = require( '../src/logger.js' );
 const { orchestrate } = require( '../src/orchestrate.js' );
 const {
 	getEvaluatorAndOrchestratorConfigsForEnvironment,
@@ -76,7 +75,7 @@ async function propagateResult( requestId, res, result, invariants ) {
 router.post( '/', async ( req, res ) => {
 	sUtil.sendOutgoingResponseMetrics( req );
 
-	const logger = getLogger();
+	const logger = req.app.logger;
 	const requestId = req.context.reqId;
 
 	const timeoutInMilliseconds = getTimeoutForEnvironment( process.env, defaultTimeout, logger );
