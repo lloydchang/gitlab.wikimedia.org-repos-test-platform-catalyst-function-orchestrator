@@ -6,17 +6,19 @@ const {
 	wrapInZ9,
 	isLexemeId,
 	isLexemeFormId,
-	isLexemeSenseId
+	isLexemeSenseId,
+	isObject
 } = require( '../function-schemata/javascript/src/utils.js' );
 const { getLanguageMap } = require( './builtins.js' );
 
 const languageMap = getLanguageMap();
 
-// ZIDs for the Wikidata-based types
+// ZIDs for the Wikidata-based types and their keys
 const STATEMENT_TYPE = 'Z6003';
 const STATEMENT_SUBJECT = 'Z6003K1';
 const STATEMENT_PREDICATE = 'Z6003K2';
 const STATEMENT_VALUE = 'Z6003K3';
+const STATEMENT_RANK = 'Z6003K4';
 const LEXEME_FORM_TYPE = 'Z6004';
 const LEXEME_FORM_IDENTITY = 'Z6004K1';
 const LEXEME_FORM_LEXEME = 'Z6004K2';
@@ -35,6 +37,11 @@ const LEXEME_SENSE_TYPE = 'Z6006';
 const LEXEME_SENSE_IDENTITY = 'Z6006K1';
 const LEXEME_SENSE_GLOSSES = 'Z6006K2';
 const LEXEME_SENSE_CLAIMS = 'Z6006K3';
+
+// ZIDs for the instances of Z6040 / Wikidata statement rank
+const STATEMENT_RANK_PREFERRED = 'Z6041';
+const STATEMENT_RANK_NORMAL = 'Z6042';
+const STATEMENT_RANK_DEPRECATED = 'Z6043';
 
 // ZIDs for the Wikidata reference types
 const ITEM_REF = 'Z6091';
@@ -156,14 +163,61 @@ function convertClaims( wikifunctionsSubjectRef, wikidataClaims ) {
 }
 
 function convertStatement( wikifunctionsSubjectRef, wikidataStatement ) {
-	if ( wikidataStatement.type === 'statement' && wikidataStatement.mainsnak ) {
+	// For now, we ignore statements with qualifiers.  We also ignore statements without a rank (we
+	// don't expect any, but if we encounter one we consider it to be a defective statement.)
+	if ( wikidataStatement.type === 'statement' && wikidataStatement.mainsnak &&
+		wikidataStatement.rank && !wikidataStatement.qualifiers ) {
 		const snak = wikidataStatement.mainsnak;
-		if ( snak.snaktype === 'value' && snak.datavalue && snak.datavalue.type === 'string' ) {
+
+		// See if there's a value we want to keep
+		let statementValue = null;
+		if ( snak.snaktype === 'value' && snak.datavalue && isObject( snak.datavalue ) ) {
+			const datavalue = snak.datavalue;
+			if ( datavalue.type === 'string' ) {
+				statementValue = wrapInZ6( snak.datavalue.value );
+			} else if ( datavalue.type === 'monolingualtext' && isObject( datavalue.value ) ) {
+				statementValue =
+					convertToMonolingualText( datavalue.value.language, datavalue.value.text );
+			} else if ( datavalue.type === 'wikibase-entityid' && isObject( datavalue.value ) ) {
+				switch ( datavalue.value[ 'entity-type' ] ) {
+				case 'item':
+					statementValue = makeWDRef( ITEM_REF, datavalue.value.id );
+					break;
+				case 'form':
+					statementValue = makeWDRef( LEXEME_FORM_REF, datavalue.value.id );
+					break;
+				case 'lexeme':
+					statementValue = makeWDRef( LEXEME_REF, datavalue.value.id );
+					break;
+				case 'sense':
+					statementValue = makeWDRef( LEXEME_SENSE_REF, datavalue.value.id );
+					break;
+				}
+			}
+		}
+
+		// If there's a value, construct & return the statement
+		if ( statementValue ) {
 			const wikifunctionsStatement = { Z1K1: wrapInZ9( STATEMENT_TYPE ) };
 			wikifunctionsStatement[ STATEMENT_SUBJECT ] = wikifunctionsSubjectRef;
 			wikifunctionsStatement[ STATEMENT_PREDICATE ] =
 				makeWDRef( PROPERTY_REF, snak.property );
-			wikifunctionsStatement[ STATEMENT_VALUE ] = wrapInZ6( snak.datavalue.value );
+			wikifunctionsStatement[ STATEMENT_VALUE ] = statementValue;
+
+			let wikifunctionsRank;
+			switch ( wikidataStatement.rank ) {
+			case 'preferred':
+				wikifunctionsRank = STATEMENT_RANK_PREFERRED;
+				break;
+			case 'normal':
+				wikifunctionsRank = STATEMENT_RANK_NORMAL;
+				break;
+			case 'deprecated':
+				wikifunctionsRank = STATEMENT_RANK_DEPRECATED;
+				break;
+			}
+			wikifunctionsStatement[ STATEMENT_RANK ] = wrapInZ9( wikifunctionsRank );
+
 			return wikifunctionsStatement;
 		}
 	}
@@ -268,25 +322,31 @@ function convertToMultilingualText( wikidataObject, logThis = null ) {
 	const monolingualTexts = [];
 	for ( const key of Object.keys( wikidataObject ) ) {
 		const wikidataPair = wikidataObject[ key ];
-		let wikifunctionsLanguage;
-		if ( wikidataPair.language in languageMap ) {
-			wikifunctionsLanguage = wrapInZ9( languageMap[ wikidataPair.language ] );
-		} else {
-			wikifunctionsLanguage = makeZ60( wikidataPair.language );
-			if ( logThis ) {
-				const logMessage = `No persistent Z60 for <${ wikidataPair.language }>; making an inline Z60`;
-				logThis( 'info', logMessage );
-			}
-		}
-		monolingualTexts.push( {
-			Z1K1: wrapInZ9( 'Z11' ), // Monolingual text
-			Z11K1: wikifunctionsLanguage,
-			Z11K2: wrapInZ6( wikidataPair.value )
-		} );
+		monolingualTexts.push(
+			convertToMonolingualText( wikidataPair.language, wikidataPair.value, logThis )
+		);
 	}
 	return {
 		Z1K1: wrapInZ9( 'Z12' ), // Multilingual text
 		Z12K1: convertArrayToKnownTypedList( monolingualTexts, wrapInZ9( 'Z11' ) )
+	};
+}
+
+function convertToMonolingualText( languageCode, text, logThis = null ) {
+	let wikifunctionsLanguage;
+	if ( languageCode in languageMap ) {
+		wikifunctionsLanguage = wrapInZ9( languageMap[ languageCode ] );
+	} else {
+		wikifunctionsLanguage = makeZ60( languageCode );
+		if ( logThis ) {
+			const logMessage = `No persistent Z60 for <${ languageCode }>; making an inline Z60`;
+			logThis( 'info', logMessage );
+		}
+	}
+	return {
+		Z1K1: wrapInZ9( 'Z11' ), // Monolingual text
+		Z11K1: wikifunctionsLanguage,
+		Z11K2: wrapInZ6( text )
 	};
 }
 
