@@ -19,6 +19,13 @@ function randomlyShuffledIndices( numberOfElements ) {
 
 class RandomImplementationSelector {
 
+	/**
+	 * Generator function that invokes random shuffling for implementations.
+	 * Per shuffle, it returns (yields) the index value of the implementation shuffled.
+	 *
+	 * @param {Array} implementations array of implementations
+	 * @yield {number} index of each implementation per execution of shuffle
+	 */
 	* generate( implementations ) {
 		for ( const index of randomlyShuffledIndices( implementations.length ) ) {
 			yield implementations[ index ];
@@ -29,6 +36,12 @@ class RandomImplementationSelector {
 
 class FirstImplementationSelector {
 
+	/**
+	 * Generator function that invokes and then returns (yields) the implementation result.
+	 *
+	 * @param {Array} implementations array of implementations
+	 * @yield {Object} result from the implementation
+	 */
 	* generate( implementations ) {
 		for ( const implementation of implementations ) {
 			yield implementation;

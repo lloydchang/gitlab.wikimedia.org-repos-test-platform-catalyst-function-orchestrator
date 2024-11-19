@@ -149,6 +149,12 @@ class ReferenceResolver {
 		return dereferenced;
 	}
 
+	/**
+	 * Gets the ZObjects of a Lexeme ID.
+	 *
+	 * @param {string} LID to fetch.
+	 * @return {Promise} Z22 (envelope), containing the desired ZObject or an error
+	 */
 	async dereferenceLexeme( LID ) {
 		return await this.dereferenceWikidataEntity(
 			LID,
@@ -157,6 +163,12 @@ class ReferenceResolver {
 		);
 	}
 
+	/**
+	 * Gets the ZObjects of a list of Lexeme Form ID.
+	 *
+	 * @param {string} LFID Wikidata entity identifier to fetch.
+	 * @return {Promise} Z22 (envelope), containing the desired ZObject or an error
+	 */
 	async dereferenceLexemeForm( LFID ) {
 		return await this.dereferenceWikidataEntity(
 			LFID,

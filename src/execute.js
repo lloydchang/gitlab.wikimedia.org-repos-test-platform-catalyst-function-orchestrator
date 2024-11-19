@@ -953,6 +953,13 @@ async function executeInternal(
 	return result;
 }
 
+/**
+ * Helper recursive function that 'resolves' any remaining unresolved nested zobjects
+ *
+ * @param {Object} zobject
+ * @param {Object} invariants
+ * @return {ZWrapper} zobject instance of ZWrapper, key (i.e. Z22) of evaluated ZObject
+ */
 async function resolveDanglingReferences( zobject, invariants ) {
 	if ( !( zobject instanceof ZWrapper ) ) {
 		return;

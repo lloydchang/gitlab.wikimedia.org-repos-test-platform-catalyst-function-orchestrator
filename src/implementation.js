@@ -171,6 +171,13 @@ class BuiltIn extends Implementation {
 	}
 }
 
+/**
+ * Used for resolving code in an implementation
+ *
+ * @param {Object} codeObject an unresolved ZObject
+ * @param {Object} implementation the implementation object of the ZObject to resolve
+ * @return {Object} resolved ZObject
+ */
 async function resolveCodeObject( codeObject, implementation ) {
 	// Code string.
 	const envelope = await codeObject.resolveEphemeral(
@@ -191,6 +198,15 @@ async function resolveCodeObject( codeObject, implementation ) {
 		implementation.doValidate );
 }
 
+/**
+ * Used for resolving objects in a List Type during implementation
+ *
+ * @param {Object} codeConverterList the List object
+ * @param {string} converterKey e.g. 'Z64K1'
+ * @param {Object} implementation the implementation object of the ZObject to resolve
+ * @return {Promise<Array[Object]>} the result of resolving objects and keys in the list,
+ * caching them for future calls, and finally running callback on the List elements
+ */
 async function resolveCodeConverterList( codeConverterList, converterKey, implementation ) {
 	return await traverseZList(
 		codeConverterList,
@@ -208,6 +224,18 @@ async function resolveCodeConverterList( codeConverterList, converterKey, implem
 		} );
 }
 
+/**
+ * Resolves any remaining unresolved elements in List type,
+ * returning null or the Object containing error if any arise
+ *
+ * @param {Object} sourceZWrapper ZObject, an instance of ZWrapper
+ * @param {Object} destinationObject
+ * @param {string} destinationObjectKey
+ * @param {string} codeConverterListKey
+ * @param {string} converterKey
+ * @param {Object} implementation the implementation object of the ZObject to resolve
+ * @return {Object|null} null or ZObject with an error
+ */
 async function maybeResolveListElementType(
 	sourceZWrapper, destinationObject, destinationObjectKey,
 	codeConverterListKey, converterKey, implementation ) {
@@ -387,6 +415,11 @@ class Composition extends Implementation {
 		this.composition_ = Z14.Z14K2.asJSON();
 	}
 
+	/**
+	 * Creates a ZObject, i.e. a ZWrapper instance, and resolves it.
+	 *
+	 * @return {Promise<ZWrapper>} A result envelope zobject representing the result.
+	 */
 	async executeInternal() {
 		return await ZWrapper.create(
 			this.composition_, this.getZ14().scope_, this.getZ14().parent_

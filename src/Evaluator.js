@@ -6,6 +6,15 @@ const WebSocket = require( 'ws' );
 
 const AVRO_SCHEMA_VERSION_ = '0.1.1';
 
+/**
+ * Gets the ZObjects of a list of LID.
+ *
+ * @param {Object} functionCall zobject
+ * @param {boolean} useReentrance Boolean
+ * @param {number} remainingTime Number
+ * @param {string} requestId string
+ * @return {Object} zobject ZObject retrieved from current binary version
+ */
 function convertWrappedZObjectToCurrentVersionedBinary(
 	functionCall, useReentrance, remainingTime, requestId ) {
 	return convertWrappedZObjectToVersionedBinary(
@@ -48,6 +57,13 @@ class Evaluator {
 		} );
 	}
 
+	/**
+	 * Evaluates a Z7 object or invokes a call back to the Orchestrator
+	 * to run another function concurrently (if useReentrance)
+	 *
+	 * @param {Object} functionCall ZObject Z7/function call
+	 * @return {Object} fetched evaluated zobject from the Evaluator
+	 */
 	async evaluate( functionCall ) {
 		if ( this.useReentrance_ ) {
 			return await this.evaluateReentrant_( functionCall );
@@ -56,6 +72,12 @@ class Evaluator {
 		}
 	}
 
+	/**
+	 * Primary evaluator function for a Z7 object
+	 *
+	 * @param {Object} functionCall ZObject, i.e. Z7/function call
+	 * @return {Object} fetched evaluated zobject from the Evaluator
+	 */
 	async evaluate_( functionCall ) {
 		const binaryForm = convertWrappedZObjectToCurrentVersionedBinary(
 			functionCall,
@@ -83,6 +105,17 @@ class Evaluator {
 		return response;
 	}
 
+	/**
+	 * Evaluator function for a 're-entrant' calls, meaning we need to call the Orchestrator
+	 * for a Wikifunctions function call while evaluating.
+	 *
+	 * Our security model prohibits outgoing network requests from the Evaluator,
+	 * so we use a websocket: Evaluator -> Orchestrator -> Evaluator.
+	 *
+	 * @param {Object} zobject ZObject function call
+	 * @return {Object} fetched evaluated zobject
+	 * (fetched as result of communication protocol and finally from Evaluator)
+	 */
 	/*
 	 * Ignore the subsequent function for coverage purposes; we can't feasibly
 	 * unit-test this functionality.
@@ -136,6 +169,13 @@ class Evaluator {
 		this.invariants_ = invariants;
 	}
 
+	/**
+	 * In Prod, generateFunctionMetrics is set to 'true' so trace headers is propogated.
+	 * In other envs like local/test, trace headers will not be included as OTel is not
+	 * available. Headers in both cases does include 'Content-type'.
+	 *
+	 * @return {Object} headers object
+	 */
 	determineHeaders() {
 		const headers = {
 			'Content-type': 'application/octet-stream',

@@ -97,7 +97,7 @@ class ZWrapper extends ZWrapperBase {
 	/**
 	 * Get the scope ZWrapper set for this ZObject, if any.
 	 *
-	 * @return {ZWrapper|null}
+	 * @return {ZWrapper|null} scope that is an instance of ZWrapper
 	 */
 	getScope() {
 		return this.scope_ || this.parent_.getScope();
@@ -112,6 +112,11 @@ class ZWrapper extends ZWrapperBase {
 		this.scope_ = scope;
 	}
 
+	/**
+	 * Create the keys for a ZObject and throw an error if faulty input
+	 *
+	 * @param {JSON} zobjectJSON JSON-ified ZObject
+	 */
 	populateKeys_( zobjectJSON ) {
 		let keys;
 		try {
@@ -137,6 +142,12 @@ class ZWrapper extends ZWrapperBase {
 		ZWrapper.defineProperties( this, keys );
 	}
 
+	/**
+	 * Retrieves and sets the resolved objects for a given ZWrapper instance
+	 *
+	 * @param {Object} theWrapper ZObject
+	 * @param {Array} keys array of keys of a ZObject
+	 */
 	static defineProperties( theWrapper, keys ) {
 		for ( const key of keys ) {
 			theWrapper.keys_.add( key );

@@ -70,6 +70,13 @@ class Invariants {
 		} );
 	}
 
+	/**
+	 * Finds the corresponding Evaluator for the given programming language
+	 * and returns the Evaluator object
+	 *
+	 * @param {string} programmingLanguage e.g. 'javascript'
+	 * @return {Object|null} Evaluator object or null if none found
+	 */
 	evaluatorFor( programmingLanguage ) {
 		const evaluatorIndex = this.languageToEvaluatorIndex_.get( programmingLanguage );
 		if ( evaluatorIndex === undefined ) {
@@ -78,12 +85,19 @@ class Invariants {
 		return this.evaluators_[ evaluatorIndex ];
 	}
 
+	/**
+	 * Finds the mapped/corresponding ZID of the programming language literal.
+	 *
+	 * @param {Object} codingLanguageObject a ZObject
+	 * @return {string|null} String the ZID of the programming language (e.g. 'Z600') or null
+	 */
 	mappedProgrammingLangObj( codingLanguageObject ) {
 		const explicitStringLiteral = codingLanguageObject.Z61K1.Z6K1;
 		if ( explicitStringLiteral !== null ) {
 			// map string literal to its ZID via schemata
 			return softwareLanguages[ explicitStringLiteral ] || null;
 		}
+		return null;
 	}
 
 	getRemainingTime() {
