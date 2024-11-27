@@ -407,5 +407,6 @@ function makeWDRef( refTypeZID, wikidataID ) {
 
 module.exports = {
 	convertLexeme,
-	convertLexemeForm
+	convertLexemeForm,
+	convertLexemeSense
 };

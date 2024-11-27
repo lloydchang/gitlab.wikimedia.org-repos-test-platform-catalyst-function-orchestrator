@@ -1179,6 +1179,43 @@ describe( 'orchestrate', () => {
 		);
 	}
 
+	{
+		const setUpStubs = () => {
+			wikidataStub.setEntityId( 'L3435-S1', readJSON( testWikidataDir( 'L3435-S1.json' ) ) );
+		};
+		const call = {
+			Z1K1: 'Z7',
+			Z7K1: 'Z6826',
+			Z6826K1: { Z1K1: 'Z6096', Z6096K1: 'L3435-S1' }
+		};
+		attemptOrchestration(
+			/* testName= */ 'Test that Z6826 retrieves & instantiates a Wikidata lexeme sense from mock wikidata',
+			/* functionCall= */ call,
+			/* expectedResultFile= */ testOutputsDir( 'L3435-S1_expected.json' ),
+			/* expectedErrorFile= */ null,
+			/* setUpStubs= */ setUpStubs
+		);
+	}
+
+	{
+		// An exception is generated in wikidataStub because it doesn't know about L9999-S1
+		const setUpStubs = () => {
+			wikidataStub.setEntityId( 'L9999-S1', null, true );
+		};
+		const call = {
+			Z1K1: 'Z7',
+			Z7K1: 'Z6826',
+			Z6826K1: { Z1K1: 'Z6096', Z6096K1: 'L9999-S1' }
+		};
+		attemptOrchestration(
+			/* testName= */ 'Test that Z6826 catches an error thrown by dereferenceWikidataLexemeSense()',
+			/* functionCall= */ call,
+			/* expectedResultFile= */ null,
+			/* expectedErrorFile= */ testOutputsDir( 'missing_lexemesense_error_expected.json' ),
+			/* setUpStubs= */ setUpStubs
+		);
+	}
+
 	attemptOrchestration(
 		/* testName= */ 'Function call to Z6801/Same wikidata item, with equal ZObjects',
 		/* functionCall= */ readJSON( testInputsDir( 'Z6801_equal.json' ) ),

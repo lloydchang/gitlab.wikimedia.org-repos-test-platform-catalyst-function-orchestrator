@@ -22,22 +22,30 @@ const storedZ420 = {
 	Z2K2: { Z1K1: 'Z6', Z6K1: 'yaaaaay' }
 };
 
+// Lexeme L3435, as retrieved from Wikidata
+const storedL3435 = readJSON( testWikidataDir( 'L3435.json' ) );
+// Lexeme L3435, as a ZObject. Normalize because dereferenceLexeme returns normal form.
+const expectedL3435 = normalize( readJSON( testOutputsDir( 'L3435_expected.json' ) ) ).Z22K1;
+// Lexeme L3435, with 'lemmas' element missing
+const storedL3435_no_lemmas = readJSON( testWikidataDir( 'L3435_no_lemmas.json' ) );
+// Lexeme L3828, as retrieved from Wikidata
+const storedL3828 = readJSON( testWikidataDir( 'L3828.json' ) );
+// Lexeme L3828, as a ZObject. Normalize because dereferenceLexeme returns normal form.
+const expectedL3828 = normalize( readJSON( testOutputsDir( 'L3828_expected.json' ) ) ).Z22K1;
+
 // Lexeme form L3435-F1, as retrieved from Wikidata
 const storedL3435_F1 = readJSON( testWikidataDir( 'L3435-F1.json' ) );
 // Lexeme form L3435-F1, as a ZObject. Normalize because dereferenceLexemeForm returns normal form.
 const expectedL3435_F1 = normalize( readJSON( testOutputsDir( 'L3435-F1_expected.json' ) ) ).Z22K1;
 // Lexeme form L3435-F1, with 'id' element missing
 const storedL3435_F1_no_id = readJSON( testWikidataDir( 'L3435-F1_no_id.json' ) );
-// Lexeme L3435, as retrieved from Wikidata
-const storedL3435 = readJSON( testWikidataDir( 'L3435.json' ) );
-// Lexeme L3435, as a ZObject. Normalize because dereferenceLexeme returns normal form.
-const expectedL3435 = normalize( readJSON( testOutputsDir( 'L3435_expected.json' ) ) ).Z22K1;
-// Lexeme L3828, as retrieved from Wikidata
-const storedL3828 = readJSON( testWikidataDir( 'L3828.json' ) );
-// Lexeme L3828, as a ZObject. Normalize because dereferenceLexeme returns normal form.
-const expectedL3828 = normalize( readJSON( testOutputsDir( 'L3828_expected.json' ) ) ).Z22K1;
-// Lexeme L3435, with 'lemmas' element missing
-const storedL3435_no_lemmas = readJSON( testWikidataDir( 'L3435_no_lemmas.json' ) );
+
+// Lexeme sense L3435-S1, as retrieved from Wikidata
+const storedL3435_S1 = readJSON( testWikidataDir( 'L3435-S1.json' ) );
+// Lexeme sense L3435-S1, as a ZObject. Normalize because dereferenceLexemeForm returns normal form.
+const expectedL3435_S1 = normalize( readJSON( testOutputsDir( 'L3435-S1_expected.json' ) ) ).Z22K1;
+// Lexeme sense L3435-S1, with 'id' element missing
+const storedL3435_S1_no_id = readJSON( testWikidataDir( 'L3435-S1_no_id.json' ) );
 
 describe( 'db.js: ReferenceResolver test', () => {
 
@@ -187,6 +195,20 @@ describe( 'db.js: ReferenceResolver test', () => {
 		assert.strictEqual( notFound.size, 0 );
 	} );
 
+	it( 'Returns a Z548/invalid_json when Wikidata fetch return is non-JSON', async () => {
+		const setUpStubs = () => {
+			wikidataStub.setEntityId( 'L1', 'upstream connect error or disconnect/reset before headers. retried and the latest reset reason: connection failure' );
+		};
+		setUpStubs();
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
+		const result = await resolver.dereferenceLexeme( 'L1' );
+
+		assert.deepEqual( result.Z22K1, makeVoid() );
+		const foundError = getError( result );
+		assert.notDeepEqual( foundError, makeVoid() );
+		assert.strictEqual( foundError.Z5K1.Z9K1, 'Z548' /* invalid_json */ );
+	} );
+
 	it( 'retrieves Wikidata lexeme form when present', async () => {
 		const setUpStubs = () => {
 			wikidataStub.setEntityId( 'L3435-F1', storedL3435_F1 );
@@ -232,18 +254,48 @@ describe( 'db.js: ReferenceResolver test', () => {
 		assert.strictEqual( notFound.size, 0 );
 	} );
 
-	it( 'Returns a Z548/invalid_json when Wikidata fetch return is non-JSON', async () => {
+	it( 'retrieves Wikidata lexeme sense when present', async () => {
 		const setUpStubs = () => {
-			wikidataStub.setEntityId( 'L1', 'upstream connect error or disconnect/reset before headers. retried and the latest reset reason: connection failure' );
+			wikidataStub.setEntityId( 'L3435-S1', storedL3435_S1 );
 		};
 		setUpStubs();
 		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
-		const result = await resolver.dereferenceLexeme( 'L1' );
-
-		assert.deepEqual( result.Z22K1, makeVoid() );
-		const foundError = getError( result );
-		assert.notDeepEqual( foundError, makeVoid() );
-		assert.strictEqual( foundError.Z5K1.Z9K1, 'Z548' /* invalid_json */ );
+		const result = await resolver.dereferenceLexemeSense( 'L3435-S1' );
+		assert.deepEqual( result.Z22K1, expectedL3435_S1 );
 	} );
 
+	it( 'Makes Z5 when Wikidata lexeme sense ID is lexically invalid', async () => {
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
+		const result = await resolver.dereferenceLexemeSense( 'L9999-F1' );
+		assert.deepEqual( result.Z22K1, makeVoid() );
+		// Z549 is invalid_zreference
+		const notFound = getMissingZ5( result.Z22K2, [ 'Z549' ] );
+		assert.strictEqual( notFound.size, 0 );
+	} );
+
+	it( 'Makes Z5 when Wikidata lexeme sense is not present', async () => {
+		const setUpStubs = () => {
+			wikidataStub.setEntityId( 'L9999-S2', null, true );
+		};
+		setUpStubs();
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
+		const result = await resolver.dereferenceLexemeSense( 'L9999-S2' );
+		assert.deepEqual( result.Z22K1, makeVoid() );
+		// Z504 is zid_not_found
+		const notFound = getMissingZ5( result.Z22K2, [ 'Z504' ] );
+		assert.strictEqual( notFound.size, 0 );
+	} );
+
+	it( 'Makes Z5 when Wikidata lexeme sense is syntactically invalid', async () => {
+		const setUpStubs = () => {
+			wikidataStub.setEntityId( 'L3435-S1', storedL3435_S1_no_id );
+		};
+		setUpStubs();
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
+		const result = await resolver.dereferenceLexemeSense( 'L3435-S1' );
+		assert.deepEqual( result.Z22K1, makeVoid() );
+		// Z548 is invalid_json
+		const notFound = getMissingZ5( result.Z22K2, [ 'Z548' ] );
+		assert.strictEqual( notFound.size, 0 );
+	} );
 } );

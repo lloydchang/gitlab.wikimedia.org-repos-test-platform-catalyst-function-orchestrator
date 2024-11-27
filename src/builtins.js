@@ -351,6 +351,11 @@ async function BUILTIN_FETCH_WIKIDATA_LEXEME_( Z6095, invariants ) {
 	return await invariants.resolver.dereferenceLexeme( LID );
 }
 
+async function BUILTIN_FETCH_WIKIDATA_LEXEME_SENSE_( Z6096, invariants ) {
+	const LSID = Z6096.Z6096K1.Z6K1;
+	return await invariants.resolver.dereferenceLexemeSense( LSID );
+}
+
 function BUILTIN_EQUALS_WIKIDATA_ITEM_( firstItem, secondItem ) {
 	return makeMappedResultEnvelope(
 		makeBoolean( ( firstItem.Z6001K1.Z6091K1.Z6K1 === secondItem.Z6001K1.Z6091K1.Z6K1 ) ),
@@ -997,6 +1002,7 @@ builtinFunctions.set( 'Z999', BUILTIN_UNQUOTE_ );
 // Wikidata-related Builtins
 builtinFunctions.set( 'Z6924', BUILTIN_FETCH_WIKIDATA_LEXEME_FORM_ );
 builtinFunctions.set( 'Z6925', BUILTIN_FETCH_WIKIDATA_LEXEME_ );
+builtinFunctions.set( 'Z6926', BUILTIN_FETCH_WIKIDATA_LEXEME_SENSE_ );
 builtinFunctions.set( 'Z6901', BUILTIN_EQUALS_WIKIDATA_ITEM_ );
 builtinFunctions.set( 'Z6902', BUILTIN_EQUALS_WIKIDATA_PROPERTY_ );
 builtinFunctions.set( 'Z6904', BUILTIN_EQUALS_WIKIDATA_LEXEME_FORM );
@@ -1114,7 +1120,7 @@ const implementationZIDs = [
 	'Z986', 'Z988', 'Z989', 'Z999', 'Z931',
 	// Wikidata-related implementations
 	'Z6901', 'Z6902', 'Z6904', 'Z6905',
-	'Z6924', 'Z6925'
+	'Z6924', 'Z6925', 'Z6926'
 ];
 
 // Built-in functions.
@@ -1124,7 +1130,7 @@ const functionZIDs = [
 	'Z872', 'Z873', 'Z876',
 	'Z881', 'Z882', 'Z883', 'Z886', 'Z888', 'Z889', 'Z899', 'Z831',
 	'Z6801', 'Z6802', 'Z6804', 'Z6805',
-	'Z6824', 'Z6825'
+	'Z6824', 'Z6825', 'Z6826'
 ];
 
 // Validators for core types.

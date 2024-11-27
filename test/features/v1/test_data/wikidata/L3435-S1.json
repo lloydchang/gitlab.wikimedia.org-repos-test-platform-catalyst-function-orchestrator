@@ -1,0 +1,110 @@
+{
+	"pageid": 55168598,
+	"ns": 146,
+	"title": "Lexeme:L3435",
+	"lastrevid": 2261824123,
+	"modified": "2024-10-17T18:40:17Z",
+	"id": "L3435-S1",
+	"glosses": {
+		"es": {
+			"language": "es",
+			"value": "utensilio empleado para cubrirse de la lluvia"
+		}
+	},
+	"claims": {
+		"P5137": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P5137",
+					"hash": "950ad076c93289391a842c55680055c49929553d",
+					"datavalue": {
+						"value": {
+							"entity-type": "item",
+							"numeric-id": 41607,
+							"id": "Q41607"
+						},
+						"type": "wikibase-entityid"
+					},
+					"datatype": "wikibase-item"
+				},
+				"type": "statement",
+				"id": "L3435-S1$b7200596-4031-bed9-68eb-725e1179649d",
+				"rank": "normal"
+			}
+		],
+		"P5972": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P5972",
+					"hash": "c25a2f79f3d6443e77339667e36ab06917a71be1",
+					"datavalue": {
+						"value": {
+							"entity-type": "sense",
+							"id": "L44936-S1"
+						},
+						"type": "wikibase-entityid"
+					},
+					"datatype": "wikibase-sense"
+				},
+				"type": "statement",
+				"id": "L3435-S1$f0dba153-407e-9a51-fc47-8a426ae35401",
+				"rank": "normal"
+			},
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P5972",
+					"hash": "b6cd98de34ae30bf3921d97f55d288eb82cb1be5",
+					"datavalue": {
+						"value": {
+							"entity-type": "sense",
+							"id": "L501926-S1"
+						},
+						"type": "wikibase-entityid"
+					},
+					"datatype": "wikibase-sense"
+				},
+				"type": "statement",
+				"id": "L3435-S1$eb4093c5-422e-971f-7409-9643561b8cf1",
+				"rank": "normal"
+			},
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P5972",
+					"hash": "e1876ea924efe0dfae4f4353fbeed2f10103220e",
+					"datavalue": {
+						"value": {
+							"entity-type": "sense",
+							"id": "L1232584-S1"
+						},
+						"type": "wikibase-entityid"
+					},
+					"datatype": "wikibase-sense"
+				},
+				"type": "statement",
+				"id": "L3435-S1$3B3325A6-0DCE-4E67-8E2F-65DFEAD990F8",
+				"rank": "normal"
+			}
+		],
+		"P18": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P18",
+					"hash": "40db25ddbaecaf8fa3a501dce7f8788fff833d43",
+					"datavalue": {
+						"value": "M0354 000727-005 1.jpg",
+						"type": "string"
+					},
+					"datatype": "commonsMedia"
+				},
+				"type": "statement",
+				"id": "L3435-S1$11cc92ed-4977-a303-c25e-02e53ae0a02d",
+				"rank": "normal"
+			}
+		]
+	}
+}
