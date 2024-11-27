@@ -377,6 +377,13 @@ function BUILTIN_EQUALS_WIKIDATA_LEXEME_FORM( firstItem, secondItem ) {
 	);
 }
 
+function BUILTIN_EQUALS_WIKIDATA_LEXEME_SENSE( firstItem, secondItem ) {
+	return makeMappedResultEnvelope(
+		makeBoolean( ( firstItem.Z6006K1.Z6096K1.Z6K1 === secondItem.Z6006K1.Z6096K1.Z6K1 ) ),
+		null
+	);
+}
+
 function BUILTIN_EQUALS_WIKIDATA_LEXEME( firstItem, secondItem ) {
 	return makeMappedResultEnvelope(
 		makeBoolean( ( firstItem.Z6005K1.Z6095K1.Z6K1 === secondItem.Z6005K1.Z6095K1.Z6K1 ) ),
@@ -1007,6 +1014,7 @@ builtinFunctions.set( 'Z6901', BUILTIN_EQUALS_WIKIDATA_ITEM_ );
 builtinFunctions.set( 'Z6902', BUILTIN_EQUALS_WIKIDATA_PROPERTY_ );
 builtinFunctions.set( 'Z6904', BUILTIN_EQUALS_WIKIDATA_LEXEME_FORM );
 builtinFunctions.set( 'Z6905', BUILTIN_EQUALS_WIKIDATA_LEXEME );
+builtinFunctions.set( 'Z6906', BUILTIN_EQUALS_WIKIDATA_LEXEME_SENSE );
 
 // validators
 builtinFunctions.set( 'Z201', BUILTIN_EMPTY_VALIDATOR_ );
@@ -1119,7 +1127,7 @@ const implementationZIDs = [
 	 */
 	'Z986', 'Z988', 'Z989', 'Z999', 'Z931',
 	// Wikidata-related implementations
-	'Z6901', 'Z6902', 'Z6904', 'Z6905',
+	'Z6901', 'Z6902', 'Z6904', 'Z6905', 'Z6906',
 	'Z6924', 'Z6925', 'Z6926'
 ];
 
@@ -1129,7 +1137,7 @@ const functionZIDs = [
 	'Z813', 'Z820', 'Z821', 'Z822', 'Z823', 'Z828', 'Z844', 'Z860', 'Z866', 'Z868',
 	'Z872', 'Z873', 'Z876',
 	'Z881', 'Z882', 'Z883', 'Z886', 'Z888', 'Z889', 'Z899', 'Z831',
-	'Z6801', 'Z6802', 'Z6804', 'Z6805',
+	'Z6801', 'Z6802', 'Z6804', 'Z6805', 'Z6806',
 	'Z6824', 'Z6825', 'Z6826'
 ];
 

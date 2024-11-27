@@ -1243,109 +1243,142 @@ describe( 'orchestrate', () => {
 	);
 
 	attemptOrchestration(
-		/* testName= */ 'Function call to Z6801/Same wikidata item, where one argument is a reference and one is a lieral',
+		/* testName= */ 'Function call to Z6801/Same wikidata item, where one argument is a reference and one is a literal',
 		/* functionCall= */ readJSON( testInputsDir( 'Z6801_ref_vs_literal.json' ) ),
 		/* expectedResultFile= */ null,
 		/* expectedErrorFile= */ testOutputsDir( 'Z6801_ref_vs_literal_expected.json' )
 	);
 
 	attemptOrchestration(
-		/* testName= */ 'Function call to Z6802/Same wikidata item, with equal ZObjects',
+		/* testName= */ 'Function call to Z6802/Same wikidata property, with equal ZObjects',
 		/* functionCall= */ readJSON( testInputsDir( 'Z6802_equal.json' ) ),
 		/* expectedResultFile= */ testOutputsDir( 'expected_same.json' )
 	);
 
 	attemptOrchestration(
-		/* testName= */ 'Function call to Z6802/Same wikidata item, with different ZObjects',
+		/* testName= */ 'Function call to Z6802/Same wikidata property, with different ZObjects',
 		/* functionCall= */ readJSON( testInputsDir( 'Z6802_different.json' ) ),
 		/* expectedResultFile= */ testOutputsDir( 'expected_different.json' )
 	);
 
 	attemptOrchestration(
-		/* testName= */ 'Function call to Z6802/Same wikidata item, where first argument is of the wrong type',
+		/* testName= */ 'Function call to Z6802/Same wikidata property, where first argument is of the wrong type',
 		/* functionCall= */ readJSON( testInputsDir( 'Z6802_first_arg_wrong_type.json' ) ),
 		/* expectedResultFile= */ null,
 		/* expectedErrorFile= */ testOutputsDir( 'Z6802_first_arg_wrong_type_expected.json' )
 	);
 
 	attemptOrchestration(
-		/* testName= */ 'Function call to Z6802/Same wikidata item, where second argument is of the wrong type',
+		/* testName= */ 'Function call to Z6802/Same wikidata property, where second argument is of the wrong type',
 		/* functionCall= */ readJSON( testInputsDir( 'Z6802_second_arg_wrong_type.json' ) ),
 		/* expectedResultFile= */ null,
 		/* expectedErrorFile= */ testOutputsDir( 'Z6802_second_arg_wrong_type_expected.json' )
 	);
 
 	attemptOrchestration(
-		/* testName= */ 'Function call to Z6802/Same wikidata item, where one argument is a reference and one is a lieral',
+		/* testName= */ 'Function call to Z6802/Same wikidata property, where one argument is a reference and one is a literal',
 		/* functionCall= */ readJSON( testInputsDir( 'Z6802_ref_vs_literal.json' ) ),
 		/* expectedResultFile= */ null,
 		/* expectedErrorFile= */ testOutputsDir( 'Z6802_ref_vs_literal_expected.json' )
 	);
 
 	attemptOrchestration(
-		/* testName= */ 'Function call to Z6804/Same wikidata item, with equal ZObjects',
+		/* testName= */ 'Function call to Z6804/Same wikidata lexeme form, with equal ZObjects',
 		/* functionCall= */ readJSON( testInputsDir( 'Z6804_equal.json' ) ),
 		/* expectedResultFile= */ testOutputsDir( 'expected_same.json' )
 	);
 
 	attemptOrchestration(
-		/* testName= */ 'Function call to Z6804/Same wikidata item, with different ZObjects',
+		/* testName= */ 'Function call to Z6804/Same wikidata lexeme form, with different ZObjects',
 		/* functionCall= */ readJSON( testInputsDir( 'Z6804_different.json' ) ),
 		/* expectedResultFile= */ testOutputsDir( 'expected_different.json' )
 	);
 
 	attemptOrchestration(
-		/* testName= */ 'Function call to Z6804/Same wikidata item, where first argument is of the wrong type',
+		/* testName= */ 'Function call to Z6804/Same wikidata lexeme form, where first argument is of the wrong type',
 		/* functionCall= */ readJSON( testInputsDir( 'Z6804_first_arg_wrong_type.json' ) ),
 		/* expectedResultFile= */ null,
 		/* expectedErrorFile= */ testOutputsDir( 'Z6804_first_arg_wrong_type_expected.json' )
 	);
 
 	attemptOrchestration(
-		/* testName= */ 'Function call to Z6804/Same wikidata item, where second argument is of the wrong type',
+		/* testName= */ 'Function call to Z6804/Same wikidata lexeme form, where second argument is of the wrong type',
 		/* functionCall= */ readJSON( testInputsDir( 'Z6804_second_arg_wrong_type.json' ) ),
 		/* expectedResultFile= */ null,
 		/* expectedErrorFile= */ testOutputsDir( 'Z6804_second_arg_wrong_type_expected.json' )
 	);
 
 	attemptOrchestration(
-		/* testName= */ 'Function call to Z6804/Same wikidata item, where one argument is a reference and one is a lieral',
+		/* testName= */ 'Function call to Z6804/Same wikidata lexeme form, where one argument is a reference and one is a literal',
 		/* functionCall= */ readJSON( testInputsDir( 'Z6804_ref_vs_literal.json' ) ),
 		/* expectedResultFile= */ null,
 		/* expectedErrorFile= */ testOutputsDir( 'Z6804_ref_vs_literal_expected.json' )
 	);
 
 	attemptOrchestration(
-		/* testName= */ 'Function call to Z6805/Same wikidata item, with equal ZObjects',
+		/* testName= */ 'Function call to Z6805/Same wikidata lexeme, with equal ZObjects',
 		/* functionCall= */ readJSON( testInputsDir( 'Z6805_equal.json' ) ),
 		/* expectedResultFile= */ testOutputsDir( 'expected_same.json' )
 	);
 
 	attemptOrchestration(
-		/* testName= */ 'Function call to Z6805/Same wikidata item, with different ZObjects',
+		/* testName= */ 'Function call to Z6805/Same wikidata lexeme, with different ZObjects',
 		/* functionCall= */ readJSON( testInputsDir( 'Z6805_different.json' ) ),
 		/* expectedResultFile= */ testOutputsDir( 'expected_different.json' )
 	);
 
 	attemptOrchestration(
-		/* testName= */ 'Function call to Z6805/Same wikidata item, where first argument is of the wrong type',
+		/* testName= */ 'Function call to Z6805/Same wikidata lexeme, where first argument is of the wrong type',
 		/* functionCall= */ readJSON( testInputsDir( 'Z6805_first_arg_wrong_type.json' ) ),
 		/* expectedResultFile= */ null,
 		/* expectedErrorFile= */ testOutputsDir( 'Z6805_first_arg_wrong_type_expected.json' )
 	);
 
 	attemptOrchestration(
-		/* testName= */ 'Function call to Z6805/Same wikidata item, where second argument is of the wrong type',
+		/* testName= */ 'Function call to Z6805/Same wikidata lexeme, where second argument is of the wrong type',
 		/* functionCall= */ readJSON( testInputsDir( 'Z6805_second_arg_wrong_type.json' ) ),
 		/* expectedResultFile= */ null,
 		/* expectedErrorFile= */ testOutputsDir( 'Z6805_second_arg_wrong_type_expected.json' )
 	);
 
 	attemptOrchestration(
-		/* testName= */ 'Function call to Z6805/Same wikidata item, where one argument is a reference and one is a lieral',
+		/* testName= */ 'Function call to Z6805/Same wikidata lexeme, where one argument is a reference and one is a literal',
 		/* functionCall= */ readJSON( testInputsDir( 'Z6805_ref_vs_literal.json' ) ),
 		/* expectedResultFile= */ null,
 		/* expectedErrorFile= */ testOutputsDir( 'Z6805_ref_vs_literal_expected.json' )
+	);
+
+	attemptOrchestration(
+		/* testName= */ 'Function call to Z6806/Same wikidata lexeme sense, with equal ZObjects',
+		/* functionCall= */ readJSON( testInputsDir( 'Z6806_equal.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_same.json' )
+	);
+
+	attemptOrchestration(
+		/* testName= */ 'Function call to Z6806/Same wikidata lexeme sense, with different ZObjects',
+		/* functionCall= */ readJSON( testInputsDir( 'Z6806_different.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_different.json' )
+	);
+
+	attemptOrchestration(
+		/* testName= */ 'Function call to Z6806/Same wikidata lexeme sense, where first argument is of the wrong type',
+		/* functionCall= */ readJSON( testInputsDir( 'Z6806_first_arg_wrong_type.json' ) ),
+		/* expectedResultFile= */ null,
+		/* expectedErrorFile= */ testOutputsDir( 'Z6806_first_arg_wrong_type_expected.json' )
+	);
+
+	attemptOrchestration(
+		/* testName= */ 'Function call to Z6806/Same wikidata lexeme sense, where second argument is of the wrong type',
+		/* functionCall= */ readJSON( testInputsDir( 'Z6806_second_arg_wrong_type.json' ) ),
+		/* expectedResultFile= */ null,
+		/* expectedErrorFile= */ testOutputsDir( 'Z6806_second_arg_wrong_type_expected.json' )
+	);
+
+	attemptOrchestration(
+		/* testName= */ 'Function call to Z6806/Same wikidata lexeme sense, where one argument is a reference and one is a literal',
+		/* functionCall= */ readJSON( testInputsDir( 'Z6806_ref_vs_literal.json' ) ),
+		/* expectedResultFile= */ null,
+		/* expectedErrorFile= */ testOutputsDir( 'Z6806_ref_vs_literal_expected.json' )
 	);
 
 	{
