@@ -845,9 +845,12 @@ async function executeInternal(
 			return { implementation: impl };
 		} else {
 			const stringifiedResult = safeJsonStringify( tail.K1 );
-			invariants.logger.log(
-				'error',
-				{ message: 'Could not create implementation from Z14', requestId: invariants.requestId, info: stringifiedResult }
+			invariants.logger.log( 'error',
+				{
+					message: 'Could not create implementation from Z14',
+					requestId: invariants.requestId,
+					info: stringifiedResult
+				}
 			);
 		}
 	} );
@@ -880,14 +883,14 @@ async function executeInternal(
 			break;
 		} catch ( err ) {
 			if ( invariants.orchestratorConfig.generateFunctionsMetrics ) {
-				sUtil.sendImplementationErrorMetrics( invariants.req, err );
-				invariants.logger.log( 'debug',
+				const errorMessage = `function implementation: ${ invariants.implementationZID } error: ${ err }`;
+				invariants.logger.log( 'error',
 					{
-						message: 'function implementation error',
-						requestId: invariants.requestId,
-						info: invariants.implementationZID
+						message: errorMessage,
+						requestId: invariants.requestId
 					}
 				);
+				sUtil.sendImplementationErrorMetrics( invariants.req, errorMessage );
 			}
 			if ( err instanceof EvaluatorError ) {
 				lastError = err;
@@ -1055,12 +1058,11 @@ execute = async function (
 
 	if ( invariants.orchestratorConfig.generateFunctionsMetrics ) {
 		// finish creating metrics on function performance
-		sUtil.submitFunctionDurationMetrics(
+		sUtil.submitFunctionDurationMetricsAndLog(
+			invariants,
 			functionMetricsInstance,
 			startTime,
-			functionIdentity,
-			invariants.implementationZID,
-			invariants.requestId
+			functionIdentity
 		);
 		sUtil.sendFunctionExecutionCounterMetrics( invariants.req );
 	}
