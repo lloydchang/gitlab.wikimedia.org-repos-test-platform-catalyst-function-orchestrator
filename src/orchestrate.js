@@ -9,6 +9,7 @@ const { execute } = require( './execute.js' );
 const { isError, makeWrappedResultEnvelope, safeJsonStringify, returnOnFirstError } = require( './utils.js' );
 const { Invariants } = require( './Invariants.js' );
 const { ZWrapper } = require( './ZWrapper.js' );
+const sUtil = require( '../lib/util' );
 const ImplementationSelector = require( './implementationSelector.js' );
 const { cpuUsage, memoryUsage } = require( 'node:process' );
 const os = require( 'os' );
@@ -78,8 +79,14 @@ async function orchestrate( zobject, invariants, implementationSelector = null )
 		]
 	];
 
+	if ( invariants.orchestratorConfig.generateFunctionsMetrics ) {
+		sUtil.logHeapUsage( invariants.logger, invariants.requestId, 'during orchestrate()' );
+	}
 	try {
 		currentResponseEnvelope = await returnOnFirstError( currentResponseEnvelope, callTuples );
+		if ( invariants.orchestratorConfig.generateFunctionsMetrics ) {
+			sUtil.logHeapUsage( invariants.logger, invariants.requestId, 'after orchestrate()' );
+		}
 	} catch ( e ) {
 		const errorMessage = `Call tuples failed in returnOnFirstError. Error: ${ e }.`;
 		invariants.logger.log( 'error', { message: errorMessage, requestId: invariants.requestId } );
