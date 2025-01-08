@@ -5,12 +5,15 @@ const express = require( 'express' );
 const compression = require( 'compression' );
 const bodyParser = require( 'body-parser' );
 const fs = require( 'node:fs/promises' );
-const sUtil = require( './lib/util.js' );
-const packageInfo = require( './package.json' );
 const yaml = require( 'js-yaml' );
 const addShutdown = require( 'http-shutdown' );
 const path = require( 'path' );
+const packageInfo = require( './package.json' );
 
+const sUtil = require( './lib/util.js' );
+const { getEvaluatorAndOrchestratorConfigsForEnvironment } = require( './src/utils.js' );
+const { orchestratorConfig } =
+	getEvaluatorAndOrchestratorConfigsForEnvironment( process.env, /* useReentrance= */ false );
 // eslint-disable-next-line no-unused-vars
 const winston = require( 'winston' );
 const ServiceUtils = require( '@wikimedia/service-utils' );
@@ -244,6 +247,10 @@ function createServer( app ) {
 	server = addShutdown( server );
 	app.logger.info(
 		`Worker ${ process.pid } listening on ${ app.conf.interface || '*' }:${ app.conf.port }` );
+
+	if ( orchestratorConfig.generateFunctionsMetrics ) {
+		sUtil.periodicResourceLogging( app.logger );
+	}
 
 	// Don't delay incomplete packets for 40ms (Linux default) on
 	// pipelined HTTP sockets. We write in large chunks or buffers, so

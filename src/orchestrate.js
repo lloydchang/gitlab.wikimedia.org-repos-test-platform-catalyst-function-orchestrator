@@ -80,12 +80,12 @@ async function orchestrate( zobject, invariants, implementationSelector = null )
 	];
 
 	if ( invariants.orchestratorConfig.generateFunctionsMetrics ) {
-		sUtil.logHeapUsage( invariants.logger, invariants.requestId, 'during orchestrate()' );
+		sUtil.logResourceUsage( invariants.logger, invariants.requestId, 'DURING orchestrate()' );
 	}
 	try {
 		currentResponseEnvelope = await returnOnFirstError( currentResponseEnvelope, callTuples );
 		if ( invariants.orchestratorConfig.generateFunctionsMetrics ) {
-			sUtil.logHeapUsage( invariants.logger, invariants.requestId, 'after orchestrate()' );
+			sUtil.logResourceUsage( invariants.logger, invariants.requestId, 'AFTER orchestrate()' );
 		}
 	} catch ( e ) {
 		const errorMessage = `Call tuples failed in returnOnFirstError. Error: ${ e }.`;
