@@ -1,0 +1,3782 @@
+{
+	"pageid": 43885,
+	"ns": 0,
+	"title": "Q41607",
+	"lastrevid": 2280777168,
+	"modified": "2024-11-28T17:02:55Z",
+	"type": "item",
+	"id": "Q41607",
+	"labels": {
+		"szl": {
+			"language": "szl",
+			"value": "Paryzol"
+		},
+		"lb": {
+			"language": "lb",
+			"value": "Prabbeli"
+		},
+		"zh": {
+			"language": "zh",
+			"value": "\u5098"
+		},
+		"jv": {
+			"language": "jv",
+			"value": "Payung"
+		},
+		"bo": {
+			"language": "bo",
+			"value": "\u0f49\u0f72\u0f0b\u0f42\u0f51\u0f74\u0f42\u0f66\u0f0b"
+		},
+		"eu": {
+			"language": "eu",
+			"value": "Euritako"
+		},
+		"pl": {
+			"language": "pl",
+			"value": "parasol"
+		},
+		"es": {
+			"language": "es",
+			"value": "paraguas"
+		},
+		"ta": {
+			"language": "ta",
+			"value": "\u0b95\u0bc1\u0b9f\u0bc8"
+		},
+		"or": {
+			"language": "or",
+			"value": "\u0b1b\u0b24\u0b3e"
+		},
+		"ceb": {
+			"language": "ceb",
+			"value": "Payong"
+		},
+		"ms": {
+			"language": "ms",
+			"value": "payung"
+		},
+		"et": {
+			"language": "et",
+			"value": "vihmavari"
+		},
+		"bn": {
+			"language": "bn",
+			"value": "\u099b\u09be\u09a4\u09be"
+		},
+		"br": {
+			"language": "br",
+			"value": "Disglavier"
+		},
+		"el": {
+			"language": "el",
+			"value": "\u03bf\u03bc\u03c0\u03c1\u03ad\u03bb\u03b1"
+		},
+		"am": {
+			"language": "am",
+			"value": "\u1303\u1295\u1325\u120b"
+		},
+		"nl": {
+			"language": "nl",
+			"value": "paraplu"
+		},
+		"sv": {
+			"language": "sv",
+			"value": "paraply"
+		},
+		"pt": {
+			"language": "pt",
+			"value": "guarda-chuva"
+		},
+		"eo": {
+			"language": "eo",
+			"value": "ombrelo"
+		},
+		"is": {
+			"language": "is",
+			"value": "Regnhl\u00edf"
+		},
+		"yi": {
+			"language": "yi",
+			"value": "\u05e9\u05d9\u05e8\u05e2\u05dd"
+		},
+		"su": {
+			"language": "su",
+			"value": "Payung"
+		},
+		"ru": {
+			"language": "ru",
+			"value": "\u0437\u043e\u043d\u0442"
+		},
+		"tr": {
+			"language": "tr",
+			"value": "\u015eemsiye"
+		},
+		"fi": {
+			"language": "fi",
+			"value": "sateenvarjo"
+		},
+		"uk": {
+			"language": "uk",
+			"value": "\u043f\u0430\u0440\u0430\u0441\u043e\u043b\u044f"
+		},
+		"be-tarask": {
+			"language": "be-tarask",
+			"value": "\u043f\u0430\u0440\u0430\u0441\u043e\u043d"
+		},
+		"nn": {
+			"language": "nn",
+			"value": "paraply"
+		},
+		"sco": {
+			"language": "sco",
+			"value": "umberellae"
+		},
+		"ne": {
+			"language": "ne",
+			"value": "\u091b\u093e\u0924\u093e"
+		},
+		"az": {
+			"language": "az",
+			"value": "\u00c7\u0259tir"
+		},
+		"tl": {
+			"language": "tl",
+			"value": "Payong"
+		},
+		"an": {
+			"language": "an",
+			"value": "Bateauguas"
+		},
+		"da": {
+			"language": "da",
+			"value": "paraply"
+		},
+		"wa": {
+			"language": "wa",
+			"value": "Paraplu"
+		},
+		"chy": {
+			"language": "chy",
+			"value": "Hov\u00e9o'k\u00f4heo'"
+		},
+		"ko": {
+			"language": "ko",
+			"value": "\uc6b0\uc0b0\uacfc \uc591\uc0b0"
+		},
+		"fr": {
+			"language": "fr",
+			"value": "parapluie"
+		},
+		"be": {
+			"language": "be",
+			"value": "\u043f\u0430\u0440\u0430\u0441\u043e\u043d"
+		},
+		"he": {
+			"language": "he",
+			"value": "\u05de\u05d8\u05e8\u05d9\u05d9\u05d4"
+		},
+		"lv": {
+			"language": "lv",
+			"value": "lietussargs"
+		},
+		"it": {
+			"language": "it",
+			"value": "ombrello"
+		},
+		"gl": {
+			"language": "gl",
+			"value": "Paraugas"
+		},
+		"id": {
+			"language": "id",
+			"value": "payung"
+		},
+		"de": {
+			"language": "de",
+			"value": "Schirm"
+		},
+		"ja": {
+			"language": "ja",
+			"value": "\u5098"
+		},
+		"ml": {
+			"language": "ml",
+			"value": "\u0d15\u0d41\u0d1f"
+		},
+		"en": {
+			"language": "en",
+			"value": "umbrella"
+		},
+		"scn": {
+			"language": "scn",
+			"value": "Paracqua"
+		},
+		"sa": {
+			"language": "sa",
+			"value": "\u091b\u0924\u094d\u0930\u092e\u094d"
+		},
+		"ht": {
+			"language": "ht",
+			"value": "Parapli"
+		},
+		"sk": {
+			"language": "sk",
+			"value": "d\u00e1\u017ednik"
+		},
+		"ku": {
+			"language": "ku",
+			"value": "S\u00eewan"
+		},
+		"tt": {
+			"language": "tt",
+			"value": "\u043a\u0443\u043b\u0447\u0430\u0442\u044b\u0440"
+		},
+		"cv": {
+			"language": "cv",
+			"value": "\u0421\u0443\u043d\u0447\u0103\u043a"
+		},
+		"th": {
+			"language": "th",
+			"value": "\u0e23\u0e48\u0e21"
+		},
+		"ro": {
+			"language": "ro",
+			"value": "Umbrel\u0103"
+		},
+		"nds-nl": {
+			"language": "nds-nl",
+			"value": "parreplu"
+		},
+		"ca": {
+			"language": "ca",
+			"value": "paraigua"
+		},
+		"war": {
+			"language": "war",
+			"value": "Payong"
+		},
+		"sl": {
+			"language": "sl",
+			"value": "de\u017enik"
+		},
+		"cs": {
+			"language": "cs",
+			"value": "de\u0161tn\u00edk"
+		},
+		"fa": {
+			"language": "fa",
+			"value": "\u0633\u0627\u06cc\u0647\u200c\u0628\u0627\u0646"
+		},
+		"bg": {
+			"language": "bg",
+			"value": "\u0427\u0430\u0434\u044a\u0440"
+		},
+		"te": {
+			"language": "te",
+			"value": "\u0c17\u0c4a\u0c21\u0c41\u0c17\u0c41"
+		},
+		"lt": {
+			"language": "lt",
+			"value": "Sk\u0117tis"
+		},
+		"vi": {
+			"language": "vi",
+			"value": "\u00d4"
+		},
+		"si": {
+			"language": "si",
+			"value": "\u0d9a\u0dd4\u0da9\u0dba"
+		},
+		"sh": {
+			"language": "sh",
+			"value": "Ki\u0161obran"
+		},
+		"ar": {
+			"language": "ar",
+			"value": "\u0645\u0638\u0644\u0629"
+		},
+		"en-ca": {
+			"language": "en-ca",
+			"value": "Umbrella"
+		},
+		"en-gb": {
+			"language": "en-gb",
+			"value": "umbrella"
+		},
+		"hr": {
+			"language": "hr",
+			"value": "Ki\u0161obran"
+		},
+		"nb": {
+			"language": "nb",
+			"value": "paraply"
+		},
+		"pt-br": {
+			"language": "pt-br",
+			"value": "Guarda-chuva"
+		},
+		"hu": {
+			"language": "hu",
+			"value": "erny\u0151"
+		},
+		"sr": {
+			"language": "sr",
+			"value": "\u043a\u0438\u0448\u043e\u0431\u0440\u0430\u043d"
+		},
+		"yue": {
+			"language": "yue",
+			"value": "\u906e"
+		},
+		"mr": {
+			"language": "mr",
+			"value": "\u091b\u0924\u094d\u0930\u0940"
+		},
+		"cdo": {
+			"language": "cdo",
+			"value": "S\u0101ng"
+		},
+		"la": {
+			"language": "la",
+			"value": "Umbella"
+		},
+		"hi": {
+			"language": "hi",
+			"value": "\u091b\u093e\u0924\u093e"
+		},
+		"hy": {
+			"language": "hy",
+			"value": "\u0570\u0578\u057e\u0561\u0576\u0578\u0581"
+		},
+		"ur": {
+			"language": "ur",
+			"value": "\u0686\u06be\u062a\u0631\u06cc"
+		},
+		"bs": {
+			"language": "bs",
+			"value": "Ki\u0161obran"
+		},
+		"tcy": {
+			"language": "tcy",
+			"value": "\u0c95\u0cca\u0ca1\u0cc6"
+		},
+		"af": {
+			"language": "af",
+			"value": "Sambreel"
+		},
+		"pnb": {
+			"language": "pnb",
+			"value": "\u0686\u06be\u062a\u0631\u06cc"
+		},
+		"sw": {
+			"language": "sw",
+			"value": "Mwavuli"
+		},
+		"bcl": {
+			"language": "bcl",
+			"value": "Payong"
+		},
+		"nan": {
+			"language": "nan",
+			"value": "H\u014d\u0358-s\u00f2a\u207f"
+		},
+		"kn": {
+			"language": "kn",
+			"value": "\u0c95\u0cca\u0ca1\u0cc6"
+		},
+		"gor": {
+			"language": "gor",
+			"value": "Toyungo"
+		},
+		"ky": {
+			"language": "ky",
+			"value": "\u041a\u043e\u043b \u0447\u0430\u0442\u044b\u0440"
+		},
+		"ban": {
+			"language": "ban",
+			"value": "Pajeng"
+		},
+		"hyw": {
+			"language": "hyw",
+			"value": "\u0540\u0578\u057e\u0561\u0576\u0578\u0581"
+		},
+		"szy": {
+			"language": "szy",
+			"value": "cacebalen"
+		},
+		"fj": {
+			"language": "fj",
+			"value": "Iviu"
+		},
+		"to": {
+			"language": "to",
+			"value": "Fakamalu"
+		},
+		"wuu": {
+			"language": "wuu",
+			"value": "\u4f1e"
+		},
+		"sat": {
+			"language": "sat",
+			"value": "\u1c6a\u1c5f\u1c5b\u1c5a\u1c62"
+		},
+		"hsb": {
+			"language": "hsb",
+			"value": "p\u0159ede\u0161\u0107nik"
+		},
+		"lzh": {
+			"language": "lzh",
+			"value": "\u7c26"
+		},
+		"mk": {
+			"language": "mk",
+			"value": "\u0427\u0430\u0434\u043e\u0440"
+		},
+		"ami": {
+			"language": "ami",
+			"value": "Linay"
+		},
+		"sq": {
+			"language": "sq",
+			"value": "Ombrella"
+		},
+		"ha": {
+			"language": "ha",
+			"value": "Lema"
+		},
+		"ks": {
+			"language": "ks",
+			"value": "\u0686\u0654\u06be\u062a\u0655\u0631"
+		},
+		"as": {
+			"language": "as",
+			"value": "\u099b\u09be\u09a4\u09bf"
+		},
+		"gur": {
+			"language": "gur",
+			"value": "ma'asumtia"
+		},
+		"za": {
+			"language": "za",
+			"value": "Liengj"
+		},
+		"dsb": {
+			"language": "dsb",
+			"value": "p\u015bede\u0161\u0107nik"
+		},
+		"csb": {
+			"language": "csb",
+			"value": "szorem"
+		},
+		"sms": {
+			"language": "sms",
+			"value": "zo\u02b9nti\u01e9"
+		},
+		"se": {
+			"language": "se",
+			"value": "arvesuodji"
+		},
+		"smn": {
+			"language": "smn",
+			"value": "arvesyeji"
+		},
+		"pap": {
+			"language": "pap",
+			"value": "Parapl\u00fc"
+		},
+		"nrm": {
+			"language": "nrm",
+			"value": "parapie"
+		},
+		"hak": {
+			"language": "hak",
+			"value": "Ch\u00e2-\u00e9"
+		},
+		"rn": {
+			"language": "rn",
+			"value": "Umutaka"
+		},
+		"tw": {
+			"language": "tw",
+			"value": "kyinii\u025b"
+		},
+		"ckb": {
+			"language": "ckb",
+			"value": "\u0686\u06d5\u062a\u0631"
+		},
+		"os": {
+			"language": "os",
+			"value": "\u0445\u0443\u0440\u0430\u0443\u0443\u043e\u043d"
+		},
+		"iba": {
+			"language": "iba",
+			"value": "Payung"
+		},
+		"kk": {
+			"language": "kk",
+			"value": "\u049a\u043e\u043b\u0448\u0430\u0442\u044b\u0440"
+		},
+		"zh-tw": {
+			"language": "zh-tw",
+			"value": "\u5098"
+		},
+		"ann": {
+			"language": "ann",
+			"value": "uwat"
+		}
+	},
+	"descriptions": {
+		"ru": {
+			"language": "ru",
+			"value": "\u043f\u0440\u0438\u0441\u043f\u043e\u0441\u043e\u0431\u043b\u0435\u043d\u0438\u0435 \u043e\u0442 \u0434\u043e\u0436\u0434\u044f \u0438 \u0441\u043e\u043b\u043d\u0446\u0430"
+		},
+		"fr": {
+			"language": "fr",
+			"value": "dispositif, portable et pliable, permettant de se prot\u00e9ger de la pluie et du soleil"
+		},
+		"en": {
+			"language": "en",
+			"value": "canopy designed to protect against inclement weather, particularly rain and sun"
+		},
+		"de": {
+			"language": "de",
+			"value": "Gebrauchsgegenstand zum Schutz vor Niederschlag und Sonne"
+		},
+		"hi": {
+			"language": "hi",
+			"value": "\u092e\u094c\u0938\u092e \u0938\u0947 \u092c\u091a\u0928\u0947 \u0915\u093e \u0909\u092a\u0915\u0930\u0923"
+		},
+		"eo": {
+			"language": "eo",
+			"value": "\u015dirmilo kontra\u016d pluvo, ne\u011do, a\u016d suno"
+		},
+		"te": {
+			"language": "te",
+			"value": "\u0c35\u0c30\u0c4d\u0c37\u0c02 \u0c2e\u0c30\u0c3f\u0c2f\u0c41 \u0c0e\u0c02\u0c21\u0c32 \u0c28\u0c41\u0c02\u0c21\u0c3f \u0c30\u0c15\u0c4d\u0c37\u0c3f\u0c02\u0c1a\u0c41\u0c1f\u0c15\u0c41 \u0c35\u0c3e\u0c21\u0c2c\u0c21\u0c47 \u0c38\u0c3e\u0c27\u0c28\u0c02."
+		},
+		"he": {
+			"language": "he",
+			"value": "\u05db\u05dc\u05d9 \u05d4\u05de\u05e9\u05de\u05e9 \u05dc\u05d4\u05d2\u05e0\u05d4 \u05de\u05e4\u05e0\u05d9 \u05d2\u05e9\u05dd"
+		},
+		"ml": {
+			"language": "ml",
+			"value": "\u0d2e\u0d34\u0d2f\u0d3f\u0d7d \u0d28\u0d3f\u0d28\u0d4d\u0d28\u0d41\u0d02 \u0d35\u0d46\u0d2f\u0d3f\u0d32\u0d3f\u0d7d \u0d28\u0d3f\u0d28\u0d4d\u0d28\u0d41\u0d02 \u0d38\u0d02\u200c\u0d30\u0d15\u0d4d\u0d37\u0d23\u0d02 \u0d28\u0d47\u0d1f\u0d3e\u0d28\u0d41\u0d33\u0d4d\u0d33 \u0d12\u0d30\u0d41 \u0d09\u0d2a\u0d15\u0d30\u0d23\u0d2e\u0d3e\u0d23\u0d4d\u200c \u0d15\u0d41\u0d1f"
+		},
+		"ja": {
+			"language": "ja",
+			"value": "\u96e8\u3084\u65e5\u5149\u306a\u3069\u3092\u906e\u308b\u305f\u3081\u306b\u982d\u4e0a\u306b\u5e83\u3052\u5dee\u3057\u304b\u3056\u3059\u3082\u306e"
+		},
+		"nb": {
+			"language": "nb",
+			"value": "skjerm av vanntett stoff til beskyttelse mot regn, annen nedb\u00f8r eller sollys"
+		},
+		"tr": {
+			"language": "tr",
+			"value": "Ya\u011fmur ve g\u00fcne\u015ften korunmak i\u00e7in kullan\u0131lan e\u015fya"
+		},
+		"cs": {
+			"language": "cs",
+			"value": "p\u0159edm\u011bt slou\u017e\u00edc\u00ed k osobn\u00ed ochran\u011b p\u0159ed de\u0161t\u011bm nebo p\u0159ed slune\u010dn\u00edm z\u00e1\u0159en\u00edm"
+		},
+		"it": {
+			"language": "it",
+			"value": "accessorio"
+		},
+		"el": {
+			"language": "el",
+			"value": "\u03b1\u03bd\u03c4\u03b9\u03ba\u03b5\u03af\u03bc\u03b5\u03bd\u03bf \u03c4\u03bf \u03bf\u03c0\u03bf\u03af\u03bf \u03c7\u03c1\u03b7\u03c3\u03b9\u03bc\u03b5\u03cd\u03b5\u03b9 \u03b3\u03b9\u03b1 \u03c4\u03b7\u03bd \u03c0\u03c1\u03bf\u03c3\u03c4\u03b1\u03c3\u03af\u03b1 \u03b1\u03c0\u03cc \u03c4\u03bf\u03bd \u03ae\u03bb\u03b9\u03bf \u03ae \u03c4\u03b7 \u03b2\u03c1\u03bf\u03c7\u03ae"
+		},
+		"pl": {
+			"language": "pl",
+			"value": "baldachim chroni\u0105cy przed opadami lub s\u0142o\u0144cem"
+		},
+		"gur": {
+			"language": "gur",
+			"value": "Paka ti ba maal\u025b ti tu tara gu'ura saa la wunt\u025b\u025b\u014ba"
+		},
+		"ko": {
+			"language": "ko",
+			"value": "\ube44 \ub4f1\uc744 \ud30c\ud788\uae30 \uc704\ud574 \uc0ac\uc6a9\ud558\ub294 \ubb3c\uac74"
+		},
+		"rn": {
+			"language": "rn",
+			"value": "Igikoresho bakoresha mu kwifuka imvura iriko iragwa ngo ntibanyagire"
+		},
+		"es": {
+			"language": "es",
+			"value": "objeto port\u00e1til para protegerse de la lluvia o el sol"
+		},
+		"lb": {
+			"language": "lb",
+			"value": "Gebrauchsg\u00e9igestand, dee viru Sonn oder Reen sch\u00fctzt"
+		},
+		"ann": {
+			"language": "ann",
+			"value": "inu ya ekisa ikwek ura m\u00e8 \u00ecbot"
+		}
+	},
+	"aliases": {
+		"lb": [
+			{
+				"language": "lb",
+				"value": "Pr\u00e4bbeli"
+			}
+		],
+		"zh": [
+			{
+				"language": "zh",
+				"value": "\u6674\u96e8\u4f1e"
+			},
+			{
+				"language": "zh",
+				"value": "\u7e56"
+			},
+			{
+				"language": "zh",
+				"value": "\u592a\u9633\u4f1e"
+			},
+			{
+				"language": "zh",
+				"value": "\u967d\u5098"
+			},
+			{
+				"language": "zh",
+				"value": "\u96e8\u5098"
+			},
+			{
+				"language": "zh",
+				"value": "\u6d0b\u5098"
+			},
+			{
+				"language": "zh",
+				"value": "\u96e8\u4f1e"
+			}
+		],
+		"eu": [
+			{
+				"language": "eu",
+				"value": "Euritakoa"
+			}
+		],
+		"es": [
+			{
+				"language": "es",
+				"value": "paragua"
+			}
+		],
+		"or": [
+			{
+				"language": "or",
+				"value": "\u0b06\u0b24\u0b2a\u0b24\u0b4d\u0b30"
+			},
+			{
+				"language": "or",
+				"value": "\u0b1b\u0b24\u0b4d\u0b30"
+			},
+			{
+				"language": "or",
+				"value": "\u0b1b\u0b24\u0b4d\u0b30\u0b40"
+			},
+			{
+				"language": "or",
+				"value": "\u0b1b\u0b24\u0b3f"
+			}
+		],
+		"nl": [
+			{
+				"language": "nl",
+				"value": "Regenscherm"
+			}
+		],
+		"sv": [
+			{
+				"language": "sv",
+				"value": "\u2602"
+			},
+			{
+				"language": "sv",
+				"value": "parapluie"
+			},
+			{
+				"language": "sv",
+				"value": "paraflax"
+			},
+			{
+				"language": "sv",
+				"value": "regnsk\u00e4rm"
+			}
+		],
+		"pt": [
+			{
+				"language": "pt",
+				"value": "\u2602"
+			},
+			{
+				"language": "pt",
+				"value": "guarda chuva"
+			},
+			{
+				"language": "pt",
+				"value": "sombrinha"
+			}
+		],
+		"eo": [
+			{
+				"language": "eo",
+				"value": "Sunombrelo"
+			}
+		],
+		"tr": [
+			{
+				"language": "tr",
+				"value": "\u2602"
+			},
+			{
+				"language": "tr",
+				"value": "\u2614"
+			},
+			{
+				"language": "tr",
+				"value": "G\u00fcne\u015flik"
+			}
+		],
+		"fi": [
+			{
+				"language": "fi",
+				"value": "sontikka"
+			}
+		],
+		"uk": [
+			{
+				"language": "uk",
+				"value": "\u041f\u0430\u0440\u0430\u0441\u043e\u043b\u044c\u043a\u0430"
+			}
+		],
+		"tl": [
+			{
+				"language": "tl",
+				"value": "Nagpayong"
+			},
+			{
+				"language": "tl",
+				"value": "Paraguas"
+			},
+			{
+				"language": "tl",
+				"value": "Paragua"
+			},
+			{
+				"language": "tl",
+				"value": "Paraguwas"
+			},
+			{
+				"language": "tl",
+				"value": "Paragwa"
+			},
+			{
+				"language": "tl",
+				"value": "Parasol"
+			},
+			{
+				"language": "tl",
+				"value": "Paragwas"
+			},
+			{
+				"language": "tl",
+				"value": "Paraguwa"
+			},
+			{
+				"language": "tl",
+				"value": "Payungan"
+			},
+			{
+				"language": "tl",
+				"value": "Magpayong"
+			}
+		],
+		"an": [
+			{
+				"language": "an",
+				"value": "Batiauguas"
+			},
+			{
+				"language": "an",
+				"value": "Bateaguas"
+			},
+			{
+				"language": "an",
+				"value": "Batiaguas"
+			}
+		],
+		"ko": [
+			{
+				"language": "ko",
+				"value": "\ud30c\ub77c\uc194"
+			},
+			{
+				"language": "ko",
+				"value": "\uc591\uc0b0"
+			},
+			{
+				"language": "ko",
+				"value": "\uc288\ub8f9"
+			},
+			{
+				"language": "ko",
+				"value": "\uc6b0\uc0b0"
+			}
+		],
+		"fr": [
+			{
+				"language": "fr",
+				"value": "p\u00e9broque"
+			},
+			{
+				"language": "fr",
+				"value": "pebroc"
+			}
+		],
+		"he": [
+			{
+				"language": "he",
+				"value": "\u05de\u05d8\u05e8\u05d9\u05d4"
+			},
+			{
+				"language": "he",
+				"value": "\u05e9\u05de\u05e9\u05d9\u05d9\u05d4"
+			}
+		],
+		"lv": [
+			{
+				"language": "lv",
+				"value": "Saulessargi"
+			},
+			{
+				"language": "lv",
+				"value": "Lietussargi"
+			},
+			{
+				"language": "lv",
+				"value": "Saulessargs"
+			}
+		],
+		"it": [
+			{
+				"language": "it",
+				"value": "parapioggia"
+			}
+		],
+		"de": [
+			{
+				"language": "de",
+				"value": "Parapluie"
+			},
+			{
+				"language": "de",
+				"value": "Paraplui"
+			},
+			{
+				"language": "de",
+				"value": "Parapl\u00fc"
+			},
+			{
+				"language": "de",
+				"value": "Entoutcas"
+			}
+		],
+		"ja": [
+			{
+				"language": "ja",
+				"value": "\u76f8\u5408\u3044\u5098"
+			},
+			{
+				"language": "ja",
+				"value": "\u5510\u5098"
+			},
+			{
+				"language": "ja",
+				"value": "\u3053\u3046\u3082\u308a\u5098"
+			},
+			{
+				"language": "ja",
+				"value": "\u304b\u3089\u5098"
+			},
+			{
+				"language": "ja",
+				"value": "\u7acb\u5098"
+			},
+			{
+				"language": "ja",
+				"value": "\u756a\u5098"
+			}
+		],
+		"ml": [
+			{
+				"language": "ml",
+				"value": "\u0d13\u0d32\u0d15\u0d4d\u0d15\u0d41\u0d1f"
+			},
+			{
+				"language": "ml",
+				"value": "\u0d35\u0d7c\u0d23\u0d4d\u0d23\u0d15\u0d4d\u0d15\u0d41\u0d1f"
+			}
+		],
+		"scn": [
+			{
+				"language": "scn",
+				"value": "Paraccu"
+			}
+		],
+		"ca": [
+			{
+				"language": "ca",
+				"value": "paraig\u00fces"
+			}
+		],
+		"sl": [
+			{
+				"language": "sl",
+				"value": "marela"
+			}
+		],
+		"fa": [
+			{
+				"language": "fa",
+				"value": "\u0686\u062a\u0631"
+			},
+			{
+				"language": "fa",
+				"value": "\u0633\u0627\u06cc\u0628\u0627\u0646"
+			},
+			{
+				"language": "fa",
+				"value": "\u0633\u0627\u06cc\u0647\u0654 \u0628\u0627\u0646"
+			}
+		],
+		"te": [
+			{
+				"language": "te",
+				"value": "\u0c17\u0c4a\u0c21\u0c41\u0c17\u0c41\u0c32\u0c41"
+			}
+		],
+		"lt": [
+			{
+				"language": "lt",
+				"value": "Lietsargis"
+			}
+		],
+		"ru": [
+			{
+				"language": "ru",
+				"value": "\u0437\u043e\u043d\u0442\u0438\u043a"
+			}
+		],
+		"en": [
+			{
+				"language": "en",
+				"value": "brolly"
+			},
+			{
+				"language": "en",
+				"value": "parapluie"
+			},
+			{
+				"language": "en",
+				"value": "rainshade"
+			},
+			{
+				"language": "en",
+				"value": "gamp"
+			},
+			{
+				"language": "en",
+				"value": "bumbershoot"
+			},
+			{
+				"language": "en",
+				"value": "umbrolly"
+			},
+			{
+				"language": "en",
+				"value": "en-tout-cas"
+			},
+			{
+				"language": "en",
+				"value": "shields"
+			},
+			{
+				"language": "en",
+				"value": "shield"
+			},
+			{
+				"language": "en",
+				"value": "umbrollies"
+			},
+			{
+				"language": "en",
+				"value": "bumbershoots"
+			},
+			{
+				"language": "en",
+				"value": "gamps"
+			},
+			{
+				"language": "en",
+				"value": "rainshades"
+			},
+			{
+				"language": "en",
+				"value": "parapluies"
+			},
+			{
+				"language": "en",
+				"value": "brollies"
+			},
+			{
+				"language": "en",
+				"value": "umbrellas"
+			},
+			{
+				"language": "en",
+				"value": "brella"
+			},
+			{
+				"language": "en",
+				"value": "brellas"
+			},
+			{
+				"language": "en",
+				"value": "chatta"
+			},
+			{
+				"language": "en",
+				"value": "chattas"
+			},
+			{
+				"language": "en",
+				"value": "chattah"
+			},
+			{
+				"language": "en",
+				"value": "chattahs"
+			}
+		],
+		"nb": [
+			{
+				"language": "nb",
+				"value": "\u2602"
+			},
+			{
+				"language": "nb",
+				"value": "paraplymaker"
+			},
+			{
+				"language": "nb",
+				"value": "paraplyer"
+			}
+		],
+		"sco": [
+			{
+				"language": "sco",
+				"value": "parasol"
+			}
+		],
+		"ar": [
+			{
+				"language": "ar",
+				"value": "\u0627\u0644\u0645\u0638\u0644\u0629"
+			}
+		],
+		"hu": [
+			{
+				"language": "hu",
+				"value": "eserny\u0151"
+			},
+			{
+				"language": "hu",
+				"value": "naperny\u0151"
+			}
+		],
+		"pl": [
+			{
+				"language": "pl",
+				"value": "parasolka"
+			},
+			{
+				"language": "pl",
+				"value": "parapluj"
+			}
+		],
+		"sms": [
+			{
+				"language": "sms",
+				"value": "\u00e2\u02b9brrsue\u02b9jj"
+			}
+		],
+		"tw": [
+			{
+				"language": "tw",
+				"value": "kyene\u025b"
+			}
+		],
+		"os": [
+			{
+				"language": "os",
+				"value": "\u0437\u043e\u043d\u0442\u044b\u043a\u043a"
+			},
+			{
+				"language": "os",
+				"value": "\u0437\u043e\u043d\u0442"
+			}
+		],
+		"zh-tw": [
+			{
+				"language": "zh-tw",
+				"value": "\u96e8\u5098"
+			}
+		],
+		"ann": [
+			{
+				"language": "ann",
+				"value": "uwat-ura"
+			}
+		]
+	},
+	"claims": {
+		"P279": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P279",
+					"hash": "c3771bad68cf23f03d93f81858647d505f54b5dc",
+					"datavalue": {
+						"value": {
+							"entity-type": "item",
+							"numeric-id": 1065579,
+							"id": "Q1065579"
+						},
+						"type": "wikibase-entityid"
+					},
+					"datatype": "wikibase-item"
+				},
+				"type": "statement",
+				"id": "Q41607$d76e3dce-4300-63f8-dfd8-33c0ce1690ff",
+				"rank": "normal"
+			},
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P279",
+					"hash": "4355c74b430be0a844ef19199eab77a8971a4d48",
+					"datavalue": {
+						"value": {
+							"entity-type": "item",
+							"numeric-id": 1333024,
+							"id": "Q1333024"
+						},
+						"type": "wikibase-entityid"
+					},
+					"datatype": "wikibase-item"
+				},
+				"type": "statement",
+				"id": "Q41607$4655fb75-45a5-2d37-6830-7732e41d133c",
+				"rank": "normal"
+			}
+		],
+		"P487": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P487",
+					"hash": "00d2009aea271eb98c835d908cabe0c33050392c",
+					"datavalue": {
+						"value": "\u2602",
+						"type": "string"
+					},
+					"datatype": "string"
+				},
+				"type": "statement",
+				"id": "q41607$8751eb21-4e5c-f303-9e0a-99dc5c718287",
+				"rank": "normal"
+			},
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P487",
+					"hash": "31cac5d86a8e18677c923c0c17104d0b87856387",
+					"datavalue": {
+						"value": "\ud83c\udf02",
+						"type": "string"
+					},
+					"datatype": "string"
+				},
+				"type": "statement",
+				"id": "Q41607$5e8af3c2-4ea5-9805-6c86-83fb2af2f420",
+				"rank": "normal"
+			}
+		],
+		"P373": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P373",
+					"hash": "01f679731fd872c7ffce4c910e79e3c909b1f2b1",
+					"datavalue": {
+						"value": "Umbrellas",
+						"type": "string"
+					},
+					"datatype": "string"
+				},
+				"type": "statement",
+				"id": "q41607$D3ACAA7C-C907-4789-92FD-26C42B96F4B6",
+				"rank": "normal"
+			}
+		],
+		"P349": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P349",
+					"hash": "07ed0e63fab8cd2774d76c6782e02674793e860a",
+					"datavalue": {
+						"value": "00565083",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "Q41607$54BBFF02-A76F-43DE-B5F1-A51934F56F1B",
+				"rank": "normal"
+			}
+		],
+		"P646": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P646",
+					"hash": "c02f6c2a1f694c8b17f06e944e0273b3061c2534",
+					"datavalue": {
+						"value": "/m/0hnnb",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "Q41607$9A353553-3425-4EA4-9411-0F3DEB45317D",
+				"rank": "normal",
+				"references": [
+					{
+						"hash": "2b00cb481cddcac7623114367489b5c194901c4a",
+						"snaks": {
+							"P248": [
+								{
+									"snaktype": "value",
+									"property": "P248",
+									"hash": "a94b740202b097dd33355e0e6c00e54b9395e5e0",
+									"datavalue": {
+										"value": {
+											"entity-type": "item",
+											"numeric-id": 15241312,
+											"id": "Q15241312"
+										},
+										"type": "wikibase-entityid"
+									},
+									"datatype": "wikibase-item"
+								}
+							],
+							"P577": [
+								{
+									"snaktype": "value",
+									"property": "P577",
+									"hash": "fde79ecb015112d2f29229ccc1ec514ed3e71fa2",
+									"datavalue": {
+										"value": {
+											"time": "+2013-10-28T00:00:00Z",
+											"timezone": 0,
+											"before": 0,
+											"after": 0,
+											"precision": 11,
+											"calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+										},
+										"type": "time"
+									},
+									"datatype": "time"
+								}
+							]
+						},
+						"snaks-order": [
+							"P248",
+							"P577"
+						]
+					}
+				]
+			}
+		],
+		"P18": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P18",
+					"hash": "40db25ddbaecaf8fa3a501dce7f8788fff833d43",
+					"datavalue": {
+						"value": "M0354 000727-005 1.jpg",
+						"type": "string"
+					},
+					"datatype": "commonsMedia"
+				},
+				"type": "statement",
+				"id": "Q41607$88F5DE1B-E495-49A1-8F88-2CC358291C34",
+				"rank": "preferred"
+			},
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P18",
+					"hash": "52125af07276350d1caaa1a7c92f68e7fa91a20b",
+					"datavalue": {
+						"value": "An inside view of an Umbrella, \u0d15\u0d41\u0d1f\u0d2f\u0d41\u0d1f\u0d46 \u0d09\u0d7e\u0d35\u0d36\u0d02.JPG",
+						"type": "string"
+					},
+					"datatype": "commonsMedia"
+				},
+				"type": "statement",
+				"id": "Q41607$945781BE-F3A6-4B41-B16F-418692D90000",
+				"rank": "normal"
+			},
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P18",
+					"hash": "c850de87835755498f520b4aa43f787f88a9c285",
+					"datavalue": {
+						"value": "Umbrella (drawing).jpg",
+						"type": "string"
+					},
+					"datatype": "commonsMedia"
+				},
+				"type": "statement",
+				"id": "Q41607$317269c9-4707-7e31-811b-fff6f4244f4b",
+				"rank": "normal"
+			}
+		],
+		"P935": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P935",
+					"hash": "990bbaa6c237e2537d3ed85d8f19bc0c2054f307",
+					"datavalue": {
+						"value": "Umbrella",
+						"type": "string"
+					},
+					"datatype": "string"
+				},
+				"type": "statement",
+				"id": "Q41607$6FEA259F-7496-41DC-BD09-7BEB90CDA1F9",
+				"rank": "normal"
+			}
+		],
+		"P1417": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P1417",
+					"hash": "154f0195ad9d89e88492d727190869b989f40f5e",
+					"datavalue": {
+						"value": "topic/umbrella",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"qualifiers": {
+					"P1810": [
+						{
+							"snaktype": "value",
+							"property": "P1810",
+							"hash": "f8e9cc47c386392681da0c48539cd615f4c2e6aa",
+							"datavalue": {
+								"value": "umbrella",
+								"type": "string"
+							},
+							"datatype": "string"
+						}
+					]
+				},
+				"qualifiers-order": [
+					"P1810"
+				],
+				"id": "Q41607$CBBFEF32-1729-44EF-8620-0F961DBFF2EC",
+				"rank": "normal"
+			}
+		],
+		"P3417": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P3417",
+					"hash": "554244419b35511401b68132989127c0bce5fc0f",
+					"datavalue": {
+						"value": "Umbrellas",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "Q41607$198B45AC-A89D-4340-898E-4C9235962EA6",
+				"rank": "normal",
+				"references": [
+					{
+						"hash": "3b0a5bb3c1f955edce73740124f7d935698092ad",
+						"snaks": {
+							"P248": [
+								{
+									"snaktype": "value",
+									"property": "P248",
+									"hash": "3ac9682e789a3a3791d4fd088b265ea03abef101",
+									"datavalue": {
+										"value": {
+											"entity-type": "item",
+											"numeric-id": 51711,
+											"id": "Q51711"
+										},
+										"type": "wikibase-entityid"
+									},
+									"datatype": "wikibase-item"
+								}
+							]
+						},
+						"snaks-order": [
+							"P248"
+						]
+					}
+				]
+			}
+		],
+		"P3827": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P3827",
+					"hash": "fad382f84d804ac5f37ed17b752d7f0098dc46a1",
+					"datavalue": {
+						"value": "umbrellas",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "Q41607$70B5E5C4-700B-466B-9BEC-B81768519605",
+				"rank": "normal"
+			}
+		],
+		"P3222": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P3222",
+					"hash": "59dd0829e1f6d7fdc9458f0e84a0754fec0011b4",
+					"datavalue": {
+						"value": "paraply",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "Q41607$DCD37922-56A2-44AC-9BB3-FD1439998636",
+				"rank": "normal"
+			}
+		],
+		"P269": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P269",
+					"hash": "80eb19a345e10dd13a82ddd9bb4a780fe1c75479",
+					"datavalue": {
+						"value": "028031210",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "Q41607$8b78b74f-4a48-df0e-9146-af0a947e9441",
+				"rank": "normal"
+			}
+		],
+		"P1343": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P1343",
+					"hash": "ecb04d74140f2ee856c06658b03ec90a21c2edf2",
+					"datavalue": {
+						"value": {
+							"entity-type": "item",
+							"numeric-id": 1970746,
+							"id": "Q1970746"
+						},
+						"type": "wikibase-entityid"
+					},
+					"datatype": "wikibase-item"
+				},
+				"type": "statement",
+				"qualifiers": {
+					"P805": [
+						{
+							"snaktype": "value",
+							"property": "P805",
+							"hash": "61a50a8fd4c9fe948c6a5847681048e275f1a2e6",
+							"datavalue": {
+								"value": {
+									"entity-type": "item",
+									"numeric-id": 30197726,
+									"id": "Q30197726"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-item"
+						}
+					]
+				},
+				"qualifiers-order": [
+					"P805"
+				],
+				"id": "Q41607$8e8f6c23-40a5-1563-4082-c19760411ea0",
+				"rank": "normal"
+			},
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P1343",
+					"hash": "d5011798f92464584d8ccfc5f19f18f3659668bb",
+					"datavalue": {
+						"value": {
+							"entity-type": "item",
+							"numeric-id": 106727050,
+							"id": "Q106727050"
+						},
+						"type": "wikibase-entityid"
+					},
+					"datatype": "wikibase-item"
+				},
+				"type": "statement",
+				"qualifiers": {
+					"P1810": [
+						{
+							"snaktype": "value",
+							"property": "P1810",
+							"hash": "6692b64227be4141a7d070277105e1db50494a34",
+							"datavalue": {
+								"value": "Umbrellas",
+								"type": "string"
+							},
+							"datatype": "string"
+						}
+					],
+					"P585": [
+						{
+							"snaktype": "value",
+							"property": "P585",
+							"hash": "ffb837135313cad3b2545c4b9ce5ee416deda3e2",
+							"datavalue": {
+								"value": {
+									"time": "+2021-05-07T00:00:00Z",
+									"timezone": 0,
+									"before": 0,
+									"after": 0,
+									"precision": 11,
+									"calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+								},
+								"type": "time"
+							},
+							"datatype": "time"
+						}
+					]
+				},
+				"qualifiers-order": [
+					"P1810",
+					"P585"
+				],
+				"id": "Q41607$51C984EE-E092-4774-BEE2-B3DF49A6239D",
+				"rank": "normal"
+			},
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P1343",
+					"hash": "1e87e0f7d2db06ab0ef5ccabd7c6275641f36553",
+					"datavalue": {
+						"value": {
+							"entity-type": "item",
+							"numeric-id": 867541,
+							"id": "Q867541"
+						},
+						"type": "wikibase-entityid"
+					},
+					"datatype": "wikibase-item"
+				},
+				"type": "statement",
+				"qualifiers": {
+					"P805": [
+						{
+							"snaktype": "value",
+							"property": "P805",
+							"hash": "54c8a51c90decfcbedeb8e4c0f98486a51708ef8",
+							"datavalue": {
+								"value": {
+									"entity-type": "item",
+									"numeric-id": 120359908,
+									"id": "Q120359908"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-item"
+						},
+						{
+							"snaktype": "value",
+							"property": "P805",
+							"hash": "4041cb2d05b92bfaa61348c84e34db99daf6929b",
+							"datavalue": {
+								"value": {
+									"entity-type": "item",
+									"numeric-id": 120367251,
+									"id": "Q120367251"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-item"
+						}
+					]
+				},
+				"qualifiers-order": [
+					"P805"
+				],
+				"id": "Q41607$7A647A06-49F2-4B5D-8FBD-82F3A43298DE",
+				"rank": "normal"
+			}
+		],
+		"P1256": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P1256",
+					"hash": "6aeda3f0a3605c213d445788663e6c3a8b8b2998",
+					"datavalue": {
+						"value": "41D2631",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "Q41607$B1FC445C-D368-485C-8D9D-4626BAB3742D",
+				"rank": "normal"
+			}
+		],
+		"P3219": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P3219",
+					"hash": "3d06aa0b6d43af94122974af23a5d1d0f61c83ef",
+					"datavalue": {
+						"value": "parapluie-histoire-de-la-mode",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "Q41607$BD22BC1E-F5E5-40B8-992C-2F7E100E31DC",
+				"rank": "normal"
+			}
+		],
+		"P1014": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P1014",
+					"hash": "a2af2811366f6f6fd1d1ac320bd56e1dd2b783e5",
+					"datavalue": {
+						"value": "300046227",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"qualifiers": {
+					"P1810": [
+						{
+							"snaktype": "value",
+							"property": "P1810",
+							"hash": "692eee1651e6ee852cf1c6c6a8efa4c451251d00",
+							"datavalue": {
+								"value": "umbrellas",
+								"type": "string"
+							},
+							"datatype": "string"
+						}
+					],
+					"P1480": [
+						{
+							"snaktype": "value",
+							"property": "P1480",
+							"hash": "f1272c770b115064a49eab325c0c2755cc76775a",
+							"datavalue": {
+								"value": {
+									"entity-type": "item",
+									"numeric-id": 50095342,
+									"id": "Q50095342"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-item"
+						}
+					],
+					"P4900": [
+						{
+							"snaktype": "value",
+							"property": "P4900",
+							"hash": "ebe355a9a6d75f61d978ecf9bec969baedec338f",
+							"datavalue": {
+								"value": {
+									"entity-type": "item",
+									"numeric-id": 10273457,
+									"id": "Q10273457"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-item"
+						}
+					]
+				},
+				"qualifiers-order": [
+					"P1810",
+					"P1480",
+					"P4900"
+				],
+				"id": "Q41607$6A7B2BA6-A591-44A8-98E5-95044B614B7B",
+				"rank": "normal"
+			}
+		],
+		"P3832": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P3832",
+					"hash": "81fb31e635e6020c5d562d8a59666626739f7961",
+					"datavalue": {
+						"value": "10149",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"qualifiers": {
+					"P1810": [
+						{
+							"snaktype": "value",
+							"property": "P1810",
+							"hash": "f8e9cc47c386392681da0c48539cd615f4c2e6aa",
+							"datavalue": {
+								"value": "umbrella",
+								"type": "string"
+							},
+							"datatype": "string"
+						}
+					],
+					"P4900": [
+						{
+							"snaktype": "value",
+							"property": "P4900",
+							"hash": "b77a715db6266d119ffc15e662c7b68ed52fd82b",
+							"datavalue": {
+								"value": {
+									"entity-type": "item",
+									"numeric-id": 1065579,
+									"id": "Q1065579"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-item"
+						}
+					],
+					"P1480": [
+						{
+							"snaktype": "value",
+							"property": "P1480",
+							"hash": "f1272c770b115064a49eab325c0c2755cc76775a",
+							"datavalue": {
+								"value": {
+									"entity-type": "item",
+									"numeric-id": 50095342,
+									"id": "Q50095342"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-item"
+						}
+					]
+				},
+				"qualifiers-order": [
+					"P1810",
+					"P4900",
+					"P1480"
+				],
+				"id": "Q41607$E2FFBEAA-80E2-450E-9D23-528F1D66DD76",
+				"rank": "normal"
+			}
+		],
+		"P910": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P910",
+					"hash": "97fba3408a891215408e7ea13322c0076f19d88f",
+					"datavalue": {
+						"value": {
+							"entity-type": "item",
+							"numeric-id": 25216469,
+							"id": "Q25216469"
+						},
+						"type": "wikibase-entityid"
+					},
+					"datatype": "wikibase-item"
+				},
+				"type": "statement",
+				"id": "Q41607$C6512AB8-3716-4E7B-AFA9-1B7F0D709A5C",
+				"rank": "normal"
+			}
+		],
+		"P244": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P244",
+					"hash": "a502dd9d5191264b924e08a094e4ede4f8a86a3a",
+					"datavalue": {
+						"value": "sh2003012083",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "Q41607$67F64DF5-D15F-45C0-89E5-AD6C882F898A",
+				"rank": "normal",
+				"references": [
+					{
+						"hash": "ac5d47e9fbcc281bc0d27a205ae02e22ad24ce31",
+						"snaks": {
+							"P854": [
+								{
+									"snaktype": "value",
+									"property": "P854",
+									"hash": "b560dc6b281a39d061e189d2eb299a426a06f1a2",
+									"datavalue": {
+										"value": "https://github.com/JohnMarkOckerbloom/ftl/blob/master/data/wikimap",
+										"type": "string"
+									},
+									"datatype": "url"
+								}
+							],
+							"P813": [
+								{
+									"snaktype": "value",
+									"property": "P813",
+									"hash": "0dcf4f64e93fdcc654e2c7534285881fe48b9f3d",
+									"datavalue": {
+										"value": {
+											"time": "+2019-04-03T00:00:00Z",
+											"timezone": 0,
+											"before": 0,
+											"after": 0,
+											"precision": 11,
+											"calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+										},
+										"type": "time"
+									},
+									"datatype": "time"
+								}
+							]
+						},
+						"snaks-order": [
+							"P854",
+							"P813"
+						]
+					}
+				]
+			}
+		],
+		"P1889": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P1889",
+					"hash": "ffdd03b42b0107fc74ceb6ef6738935c9936b14b",
+					"datavalue": {
+						"value": {
+							"entity-type": "item",
+							"numeric-id": 26766731,
+							"id": "Q26766731"
+						},
+						"type": "wikibase-entityid"
+					},
+					"datatype": "wikibase-item"
+				},
+				"type": "statement",
+				"id": "Q41607$EFFA03E9-E4BB-4299-997D-E7ADE3FE09B5",
+				"rank": "normal",
+				"references": [
+					{
+						"hash": "9e3bcc6ff7c9379cf44075f029afec61b2682fea",
+						"snaks": {
+							"P3452": [
+								{
+									"snaktype": "value",
+									"property": "P3452",
+									"hash": "fc156d4b3f8789e4625b384acce2614effb97170",
+									"datavalue": {
+										"value": {
+											"entity-type": "item",
+											"numeric-id": 26766731,
+											"id": "Q26766731"
+										},
+										"type": "wikibase-entityid"
+									},
+									"datatype": "wikibase-item"
+								}
+							]
+						},
+						"snaks-order": [
+							"P3452"
+						]
+					}
+				]
+			}
+		],
+		"P1296": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P1296",
+					"hash": "b2cbc226b254091c30847629f1ed49727537bb49",
+					"datavalue": {
+						"value": "0129614",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "Q41607$F457E7A0-7135-4555-86F2-8AA5D4A00960",
+				"rank": "normal"
+			}
+		],
+		"P8408": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P8408",
+					"hash": "f1bd7582bb9e041af09dac7a97ac673b12b5cb8b",
+					"datavalue": {
+						"value": "Umbrella",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "Q41607$FB23B45E-3FFB-4C57-9BD9-7151881DF178",
+				"rank": "normal",
+				"references": [
+					{
+						"hash": "9a681f9dd95c90224547c404e11295f4f7dcf54e",
+						"snaks": {
+							"P248": [
+								{
+									"snaktype": "value",
+									"property": "P248",
+									"hash": "9d5780dddffa8746637a9929a936ab6b0f601e24",
+									"datavalue": {
+										"value": {
+											"entity-type": "item",
+											"numeric-id": 64139102,
+											"id": "Q64139102"
+										},
+										"type": "wikibase-entityid"
+									},
+									"datatype": "wikibase-item"
+								}
+							],
+							"P813": [
+								{
+									"snaktype": "value",
+									"property": "P813",
+									"hash": "622a5a27fa5b25e7e7984974e9db494cf8460990",
+									"datavalue": {
+										"value": {
+											"time": "+2020-07-09T00:00:00Z",
+											"timezone": 0,
+											"before": 0,
+											"after": 0,
+											"precision": 11,
+											"calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+										},
+										"type": "time"
+									},
+									"datatype": "time"
+								}
+							]
+						},
+						"snaks-order": [
+							"P248",
+							"P813"
+						]
+					}
+				]
+			}
+		],
+		"P8519": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P8519",
+					"hash": "4c14fa31317886206b5d1055fdf6cedaa9c244a1",
+					"datavalue": {
+						"value": "63745",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "Q41607$8fe3182b-4f26-406f-b8fe-d3b0a4da83ea",
+				"rank": "normal"
+			}
+		],
+		"P7844": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P7844",
+					"hash": "c7349cef0f27cbb17acebd0206f4f4f96a2306eb",
+					"datavalue": {
+						"value": "T505-2497",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "Q41607$A42FD638-B32B-4C7F-91EC-81B902C25C1C",
+				"rank": "normal"
+			}
+		],
+		"P1245": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P1245",
+					"hash": "1e17e8478a2f6d5c4156d7aaeb224a7367b8a6a1",
+					"datavalue": {
+						"value": "344323",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "Q41607$03380648-44d7-27fe-65a6-c3cfc469a07d",
+				"rank": "normal"
+			}
+		],
+		"P508": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P508",
+					"hash": "b1422d9d92f74b507217a05186bffedf064569f5",
+					"datavalue": {
+						"value": "18150",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "Q41607$C70F6AA3-2E51-4881-816E-3D1E62FAB522",
+				"rank": "normal"
+			}
+		],
+		"P8514": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P8514",
+					"hash": "2fe6195e08fd49a056306d4a680e8a6406520ba8",
+					"datavalue": {
+						"value": "guarda-chuva",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "Q41607$C7F0AC72-AF0A-4B03-BFC2-A6BC1A9AADCB",
+				"rank": "normal"
+			}
+		],
+		"P268": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P268",
+					"hash": "4092068845882d3361a823d5b06943b8d92d4fa6",
+					"datavalue": {
+						"value": "11994860r",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"qualifiers": {
+					"P1810": [
+						{
+							"snaktype": "value",
+							"property": "P1810",
+							"hash": "e42546b5f3213ac45e7e970ae26639c061e794c4",
+							"datavalue": {
+								"value": "Parapluies",
+								"type": "string"
+							},
+							"datatype": "string"
+						}
+					]
+				},
+				"qualifiers-order": [
+					"P1810"
+				],
+				"id": "Q41607$13b645b7-dfce-4ccc-84ef-90b39290340d",
+				"rank": "normal",
+				"references": [
+					{
+						"hash": "146b57e71290bd8d58bb21b0d341440a5a5b1eb4",
+						"snaks": {
+							"P248": [
+								{
+									"snaktype": "value",
+									"property": "P248",
+									"hash": "3b090a7bae73c288393b2c8b9846cc7ed9a58f91",
+									"datavalue": {
+										"value": {
+											"entity-type": "item",
+											"numeric-id": 16583225,
+											"id": "Q16583225"
+										},
+										"type": "wikibase-entityid"
+									},
+									"datatype": "wikibase-item"
+								}
+							],
+							"P854": [
+								{
+									"snaktype": "value",
+									"property": "P854",
+									"hash": "7df4f3c9b0cbe1a3eeffc31c7865e0e41a0a3f87",
+									"datavalue": {
+										"value": "https://thes.bncf.firenze.sbn.it/termine.php?id=18150",
+										"type": "string"
+									},
+									"datatype": "url"
+								}
+							],
+							"P813": [
+								{
+									"snaktype": "value",
+									"property": "P813",
+									"hash": "09605b06f747dbbaf6e1418b14bc02970b818f18",
+									"datavalue": {
+										"value": {
+											"time": "+2021-06-14T00:00:00Z",
+											"timezone": 0,
+											"before": 0,
+											"after": 0,
+											"precision": 11,
+											"calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+										},
+										"type": "time"
+									},
+									"datatype": "time"
+								}
+							]
+						},
+						"snaks-order": [
+							"P248",
+							"P854",
+							"P813"
+						]
+					}
+				]
+			}
+		],
+		"P8814": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P8814",
+					"hash": "77ce2ca3efa3d865d5116f10446ee03b60a7dc66",
+					"datavalue": {
+						"value": "04514450-n",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "Q41607$dc2708ef-4036-21f4-1b98-c72aa4e4381e",
+				"rank": "normal"
+			}
+		],
+		"P2347": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P2347",
+					"hash": "8a73054f4f3b0fc1af3d164dafe961164d569686",
+					"datavalue": {
+						"value": "19171",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"qualifiers": {
+					"P1810": [
+						{
+							"snaktype": "value",
+							"property": "P1810",
+							"hash": "1524974e252d36258c3ef4fead81091b0275eaba",
+							"datavalue": {
+								"value": "sateenvarjot",
+								"type": "string"
+							},
+							"datatype": "string"
+						},
+						{
+							"snaktype": "value",
+							"property": "P1810",
+							"hash": "5c71b0f5cc4d70f41c6fbd8a0afbcbf6c7a242f9",
+							"datavalue": {
+								"value": "paraplyer",
+								"type": "string"
+							},
+							"datatype": "string"
+						},
+						{
+							"snaktype": "value",
+							"property": "P1810",
+							"hash": "692eee1651e6ee852cf1c6c6a8efa4c451251d00",
+							"datavalue": {
+								"value": "umbrellas",
+								"type": "string"
+							},
+							"datatype": "string"
+						}
+					]
+				},
+				"qualifiers-order": [
+					"P1810"
+				],
+				"id": "Q41607$01E26D53-3D7C-4CAB-BBA3-0D34104B7331",
+				"rank": "normal",
+				"references": [
+					{
+						"hash": "e567ca66a463b3a38d722c95fea83df88e2e7397",
+						"snaks": {
+							"P248": [
+								{
+									"snaktype": "value",
+									"property": "P248",
+									"hash": "7133f11674741f52cadaae6029068fad9cbb52e3",
+									"datavalue": {
+										"value": {
+											"entity-type": "item",
+											"numeric-id": 89345680,
+											"id": "Q89345680"
+										},
+										"type": "wikibase-entityid"
+									},
+									"datatype": "wikibase-item"
+								}
+							],
+							"P813": [
+								{
+									"snaktype": "value",
+									"property": "P813",
+									"hash": "5381f6a336d59879e729785fbf331e55f3e7e1c3",
+									"datavalue": {
+										"value": {
+											"time": "+2021-11-26T00:00:00Z",
+											"timezone": 0,
+											"before": 0,
+											"after": 0,
+											"precision": 11,
+											"calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+										},
+										"type": "time"
+									},
+									"datatype": "time"
+								}
+							]
+						},
+						"snaks-order": [
+							"P248",
+							"P813"
+						]
+					}
+				]
+			}
+		],
+		"P8313": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P8313",
+					"hash": "2cda9db6115a24195047c0972908696d4cd6418d",
+					"datavalue": {
+						"value": "paraply",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "Q41607$6DE30D27-43BC-4EFF-BDB2-A6E0E6114CFA",
+				"rank": "normal"
+			}
+		],
+		"P10431": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P10431",
+					"hash": "a4060b260c3774f7820dce621c66a02567663753",
+					"datavalue": {
+						"value": "UMBRELLA",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "Q41607$C7243DD8-0237-4A59-BB75-754054B7CB57",
+				"rank": "normal"
+			}
+		],
+		"P10674": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P10674",
+					"hash": "782095ea92fdc169fbd671f6f8ce0dfec9148963",
+					"datavalue": {
+						"value": "96745",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"qualifiers": {
+					"P1810": [
+						{
+							"snaktype": "value",
+							"property": "P1810",
+							"hash": "563078799df27bcaf5f03330e955cca77c0f9561",
+							"datavalue": {
+								"value": "Umbrella",
+								"type": "string"
+							},
+							"datatype": "string"
+						}
+					]
+				},
+				"qualifiers-order": [
+					"P1810"
+				],
+				"id": "Q41607$5EC4C804-60CC-48F8-BEC7-62B7C1BB0335",
+				"rank": "normal"
+			}
+		],
+		"P4640": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P4640",
+					"hash": "9680d1945087da2e10fd20334ba2c2fbfbe8f180",
+					"datavalue": {
+						"value": "Regenschirm Panorama.jpg",
+						"type": "string"
+					},
+					"datatype": "commonsMedia"
+				},
+				"type": "statement",
+				"id": "Q41607$EF1A2E4D-D380-47FF-8C12-131B8F464299",
+				"rank": "normal"
+			}
+		],
+		"P691": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P691",
+					"hash": "3f89efaf3905131dde5e9d42cd790d762772f151",
+					"datavalue": {
+						"value": "ph990787",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"qualifiers": {
+					"P1810": [
+						{
+							"snaktype": "value",
+							"property": "P1810",
+							"hash": "fb1953445cc8b42d196d5128406a9f8f1e836f6c",
+							"datavalue": {
+								"value": "de\u0161tn\u00edky",
+								"type": "string"
+							},
+							"datatype": "string"
+						}
+					]
+				},
+				"qualifiers-order": [
+					"P1810"
+				],
+				"id": "Q41607$7C7BBE82-A049-4FD0-90EC-924F3D400B54",
+				"rank": "normal"
+			}
+		],
+		"P8189": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P8189",
+					"hash": "45ce721e843d976a167f3de3caa241286e1c6155",
+					"datavalue": {
+						"value": "987007537415605171",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "Q41607$9BF4E6D2-F07B-47B0-97E6-500A48047790",
+				"rank": "normal",
+				"references": [
+					{
+						"hash": "ecb7a39cf436eb1fba419853af168ef9f2ba1dab",
+						"snaks": {
+							"P248": [
+								{
+									"snaktype": "value",
+									"property": "P248",
+									"hash": "a03bb6ffe37be9554492f4eea5bd18afcb57df19",
+									"datavalue": {
+										"value": {
+											"entity-type": "item",
+											"numeric-id": 106509962,
+											"id": "Q106509962"
+										},
+										"type": "wikibase-entityid"
+									},
+									"datatype": "wikibase-item"
+								}
+							]
+						},
+						"snaks-order": [
+							"P248"
+						]
+					}
+				]
+			}
+		],
+		"P227": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P227",
+					"hash": "a8a8990d4a5ada70d6f282c1f76bd854d17f8446",
+					"datavalue": {
+						"value": "4224719-6",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "Q41607$12a2d9dd-4fe0-517c-dab1-c865a6f49b21",
+				"rank": "normal"
+			}
+		],
+		"P2888": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P2888",
+					"hash": "5f12713ac79968a526a94005ff7cc25c42e90679",
+					"datavalue": {
+						"value": "http://purl.obolibrary.org/obo/ENVO_02000052",
+						"type": "string"
+					},
+					"datatype": "url"
+				},
+				"type": "statement",
+				"id": "Q41607$1AC137E9-2555-4F41-BA4C-ECE75FA6ED84",
+				"rank": "normal",
+				"references": [
+					{
+						"hash": "009f7b9fc9c2fe91097adb6a8943cf590e200267",
+						"snaks": {
+							"P248": [
+								{
+									"snaktype": "value",
+									"property": "P248",
+									"hash": "478f2780097346cfeab21c3f38f2fbb9c51cab7e",
+									"datavalue": {
+										"value": {
+											"entity-type": "item",
+											"numeric-id": 31110555,
+											"id": "Q31110555"
+										},
+										"type": "wikibase-entityid"
+									},
+									"datatype": "wikibase-item"
+								}
+							]
+						},
+						"snaks-order": [
+							"P248"
+						]
+					}
+				]
+			}
+		],
+		"P443": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P443",
+					"hash": "985c7bca6d4263e5371e5576f1ca042748e7f506",
+					"datavalue": {
+						"value": "LL-Q1571 (mar)-Vj18081991-\u091b\u0924\u094d\u0930\u0940.wav",
+						"type": "string"
+					},
+					"datatype": "commonsMedia"
+				},
+				"type": "statement",
+				"qualifiers": {
+					"P407": [
+						{
+							"snaktype": "value",
+							"property": "P407",
+							"hash": "dca794fcad2b543b44f7ede23ffe4cae5425e2c9",
+							"datavalue": {
+								"value": {
+									"entity-type": "item",
+									"numeric-id": 1571,
+									"id": "Q1571"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-item"
+						}
+					]
+				},
+				"qualifiers-order": [
+					"P407"
+				],
+				"id": "Q41607$ce1676a0-e699-452a-855f-972b0962f406",
+				"rank": "normal",
+				"references": [
+					{
+						"hash": "3bf81debb2446ceefaa4f96fa456b06a03339c3e",
+						"snaks": {
+							"P854": [
+								{
+									"snaktype": "value",
+									"property": "P854",
+									"hash": "548d4167282f7da5b290dc1d51146389d146f7ee",
+									"datavalue": {
+										"value": "https://lingualibre.org/wiki/Q829074",
+										"type": "string"
+									},
+									"datatype": "url"
+								}
+							]
+						},
+						"snaks-order": [
+							"P854"
+						]
+					}
+				]
+			},
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P443",
+					"hash": "ff2c74e321c17ed2a32f900f683ac6cc8344fa02",
+					"datavalue": {
+						"value": "De-Schirm.ogg",
+						"type": "string"
+					},
+					"datatype": "commonsMedia"
+				},
+				"type": "statement",
+				"qualifiers": {
+					"P407": [
+						{
+							"snaktype": "value",
+							"property": "P407",
+							"hash": "46bfd327b830f66f7061ea92d1be430c135fa91f",
+							"datavalue": {
+								"value": {
+									"entity-type": "item",
+									"numeric-id": 188,
+									"id": "Q188"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-item"
+						}
+					],
+					"P898": [
+						{
+							"snaktype": "value",
+							"property": "P898",
+							"hash": "51a80ad342461dff805ec82da7f170d25b6c84cb",
+							"datavalue": {
+								"value": "\u0283\u026a\u0281m",
+								"type": "string"
+							},
+							"datatype": "string"
+						}
+					]
+				},
+				"qualifiers-order": [
+					"P407",
+					"P898"
+				],
+				"id": "Q41607$b99f8196-4a87-d786-8d23-c1998d3a5462",
+				"rank": "normal"
+			}
+		],
+		"P4342": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P4342",
+					"hash": "ed53a14faba2561a76b6f8098812b8615c5499e5",
+					"datavalue": {
+						"value": "paraply",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "Q41607$5C8B6A79-DC5B-4006-B878-E1544CEB3FC9",
+				"rank": "normal"
+			}
+		],
+		"P9495": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P9495",
+					"hash": "c9667d4811c38d02a3569b73cc8077badd677358",
+					"datavalue": {
+						"value": "term/E8555C59-07B4-4D36-AD89-3AB74CC53906",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "Q41607$7D54C5E6-8A6A-4795-AB0C-FD9712850E12",
+				"rank": "normal"
+			}
+		],
+		"P1617": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P1617",
+					"hash": "8e75afbd0ae478e382f99ff9e08ce5b27af22cea",
+					"datavalue": {
+						"value": "6a240ac8-fd4f-4c9b-a4ca-c2495d9fdf0a",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "Q41607$3DDEDC56-F288-4AF3-A3E1-BB77EE3A705B",
+				"rank": "normal",
+				"references": [
+					{
+						"hash": "8582d8416671f1f2567247201bac753552435ca5",
+						"snaks": {
+							"P248": [
+								{
+									"snaktype": "value",
+									"property": "P248",
+									"hash": "ea55dc6ac5c3ab77c77d4ae7979e3276d0d4cd20",
+									"datavalue": {
+										"value": {
+											"entity-type": "item",
+											"numeric-id": 18336371,
+											"id": "Q18336371"
+										},
+										"type": "wikibase-entityid"
+									},
+									"datatype": "wikibase-item"
+								}
+							]
+						},
+						"snaks-order": [
+							"P248"
+						]
+					}
+				]
+			}
+		],
+		"P6293": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P6293",
+					"hash": "e8471b2d803f79ead1923546ca2e731ad189c38a",
+					"datavalue": {
+						"value": "Y104283",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"qualifiers": {
+					"P1810": [
+						{
+							"snaktype": "value",
+							"property": "P1810",
+							"hash": "1524974e252d36258c3ef4fead81091b0275eaba",
+							"datavalue": {
+								"value": "sateenvarjot",
+								"type": "string"
+							},
+							"datatype": "string"
+						}
+					]
+				},
+				"qualifiers-order": [
+					"P1810"
+				],
+				"id": "Q41607$ada1a8e2-4fe6-fbdf-0bfb-526e2056db78",
+				"rank": "normal",
+				"references": [
+					{
+						"hash": "15b10a61705c90ab5df1494e06d1d3ca4cdac6d2",
+						"snaks": {
+							"P248": [
+								{
+									"snaktype": "value",
+									"property": "P248",
+									"hash": "3267db5a3661148a1269a262677d0737c5a7fed2",
+									"datavalue": {
+										"value": {
+											"entity-type": "item",
+											"numeric-id": 5409964,
+											"id": "Q5409964"
+										},
+										"type": "wikibase-entityid"
+									},
+									"datatype": "wikibase-item"
+								}
+							],
+							"P813": [
+								{
+									"snaktype": "value",
+									"property": "P813",
+									"hash": "7a326fa1944c15a2a9ff2bd2193aa0a48ee02d10",
+									"datavalue": {
+										"value": {
+											"time": "+2023-06-28T00:00:00Z",
+											"timezone": 0,
+											"before": 0,
+											"after": 0,
+											"precision": 11,
+											"calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+										},
+										"type": "time"
+									},
+									"datatype": "time"
+								}
+							]
+						},
+						"snaks-order": [
+							"P248",
+							"P813"
+						]
+					}
+				]
+			}
+		],
+		"P8309": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P8309",
+					"hash": "e94ad61482226b6ccae233eeb5e12109c194c31c",
+					"datavalue": {
+						"value": "18-207500",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"qualifiers": {
+					"P1810": [
+						{
+							"snaktype": "value",
+							"property": "P1810",
+							"hash": "1524974e252d36258c3ef4fead81091b0275eaba",
+							"datavalue": {
+								"value": "sateenvarjot",
+								"type": "string"
+							},
+							"datatype": "string"
+						},
+						{
+							"snaktype": "value",
+							"property": "P1810",
+							"hash": "5c71b0f5cc4d70f41c6fbd8a0afbcbf6c7a242f9",
+							"datavalue": {
+								"value": "paraplyer",
+								"type": "string"
+							},
+							"datatype": "string"
+						}
+					]
+				},
+				"qualifiers-order": [
+					"P1810"
+				],
+				"id": "Q41607$f1777ce1-4d28-9a9e-d790-84c9a3718979",
+				"rank": "normal"
+			}
+		],
+		"P9937": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P9937",
+					"hash": "9c28050b2eab800b5727447d1e91a72cfe39d5b1",
+					"datavalue": {
+						"value": "15151",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"qualifiers": {
+					"P1810": [
+						{
+							"snaktype": "value",
+							"property": "P1810",
+							"hash": "30fd33a60f91d2f9322812bc5f151e9eebfbc2aa",
+							"datavalue": {
+								"value": "vihmavarjud",
+								"type": "string"
+							},
+							"datatype": "string"
+						}
+					],
+					"P407": [
+						{
+							"snaktype": "value",
+							"property": "P407",
+							"hash": "7913eca2548c2bd3b23179257baff3732e7a88d2",
+							"datavalue": {
+								"value": {
+									"entity-type": "item",
+									"numeric-id": 9072,
+									"id": "Q9072"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-item"
+						}
+					]
+				},
+				"qualifiers-order": [
+					"P1810",
+					"P407"
+				],
+				"id": "Q41607$218e6cb4-460f-8d59-da08-4c91187da56b",
+				"rank": "normal"
+			}
+		],
+		"P12086": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P12086",
+					"hash": "4736d3d96cd73e050b7626766e1eda11c5157421",
+					"datavalue": {
+						"value": "Paraplu",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "Q41607$0D9C2469-2538-447B-B280-EB5771B4BE9D",
+				"rank": "normal"
+			}
+		],
+		"P12385": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P12385",
+					"hash": "88caafbb720817900e34404f875e4768483b00ba",
+					"datavalue": {
+						"value": "paraigua",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "Q41607$3a18b0a7-2152-4beb-9bc8-07bd5f94d2f6",
+				"rank": "normal"
+			}
+		],
+		"P12596": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P12596",
+					"hash": "66335eedcf408cb4a9e74f85408f3cf15a93a79c",
+					"datavalue": {
+						"value": "116353",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "Q41607$78B43DED-B0D3-49D1-A6B6-07D627075E53",
+				"rank": "normal"
+			},
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P12596",
+					"hash": "884fc4fffcdfe5a728ab6bc85d2fdda90253f750",
+					"datavalue": {
+						"value": "11554",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "Q41607$46F2B147-9467-423D-907A-0CD54A6E6DEE",
+				"rank": "normal"
+			}
+		],
+		"P12800": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P12800",
+					"hash": "4491fe1fcb5c653f209fcf312873f9c50689d63d",
+					"datavalue": {
+						"value": "fr:Parapluie",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "Q41607$F34A42FF-170C-45AB-8DCD-1BEE717DFE0F",
+				"rank": "normal"
+			}
+		],
+		"P11473": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P11473",
+					"hash": "db505615cca5304b121bdda29203311ac3ae18dd",
+					"datavalue": {
+						"value": "3105",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"qualifiers": {
+					"P1810": [
+						{
+							"snaktype": "value",
+							"property": "P1810",
+							"hash": "ca3e5f792ce38e2dd541722c0b272564df37fa33",
+							"datavalue": {
+								"value": "UMBRELLA",
+								"type": "string"
+							},
+							"datatype": "string"
+						}
+					]
+				},
+				"qualifiers-order": [
+					"P1810"
+				],
+				"id": "Q41607$9072b09c-44f3-c931-a6e5-b310b6994a9a",
+				"rank": "normal"
+			}
+		]
+	},
+	"sitelinks": {
+		"afwiki": {
+			"site": "afwiki",
+			"title": "Sambreel",
+			"badges": [],
+			"url": "https://af.wikipedia.org/wiki/Sambreel"
+		},
+		"amiwiki": {
+			"site": "amiwiki",
+			"title": "Linay",
+			"badges": [],
+			"url": "https://ami.wikipedia.org/wiki/Linay"
+		},
+		"amwiki": {
+			"site": "amwiki",
+			"title": "\u1303\u1295\u1325\u120b",
+			"badges": [],
+			"url": "https://am.wikipedia.org/wiki/%E1%8C%83%E1%8A%95%E1%8C%A5%E1%88%8B"
+		},
+		"anwiki": {
+			"site": "anwiki",
+			"title": "Bateauguas",
+			"badges": [],
+			"url": "https://an.wikipedia.org/wiki/Bateauguas"
+		},
+		"arwiki": {
+			"site": "arwiki",
+			"title": "\u0645\u0638\u0644\u0629",
+			"badges": [],
+			"url": "https://ar.wikipedia.org/wiki/%D9%85%D8%B8%D9%84%D8%A9"
+		},
+		"aswiki": {
+			"site": "aswiki",
+			"title": "\u099b\u09be\u09a4\u09bf",
+			"badges": [],
+			"url": "https://as.wikipedia.org/wiki/%E0%A6%9B%E0%A6%BE%E0%A6%A4%E0%A6%BF"
+		},
+		"azwiki": {
+			"site": "azwiki",
+			"title": "\u00c7\u0259tir",
+			"badges": [],
+			"url": "https://az.wikipedia.org/wiki/%C3%87%C9%99tir"
+		},
+		"azwikiquote": {
+			"site": "azwikiquote",
+			"title": "\u00c7\u0259tir",
+			"badges": [],
+			"url": "https://az.wikiquote.org/wiki/%C3%87%C9%99tir"
+		},
+		"banwiki": {
+			"site": "banwiki",
+			"title": "Pajeng",
+			"badges": [],
+			"url": "https://ban.wikipedia.org/wiki/Pajeng"
+		},
+		"bclwiki": {
+			"site": "bclwiki",
+			"title": "Payong",
+			"badges": [],
+			"url": "https://bcl.wikipedia.org/wiki/Payong"
+		},
+		"be_x_oldwiki": {
+			"site": "be_x_oldwiki",
+			"title": "\u041f\u0430\u0440\u0430\u0441\u043e\u043d",
+			"badges": [],
+			"url": "https://be-tarask.wikipedia.org/wiki/%D0%9F%D0%B0%D1%80%D0%B0%D1%81%D0%BE%D0%BD"
+		},
+		"bewiki": {
+			"site": "bewiki",
+			"title": "\u041f\u0430\u0440\u0430\u0441\u043e\u043d",
+			"badges": [],
+			"url": "https://be.wikipedia.org/wiki/%D0%9F%D0%B0%D1%80%D0%B0%D1%81%D0%BE%D0%BD"
+		},
+		"bgwiki": {
+			"site": "bgwiki",
+			"title": "\u0427\u0430\u0434\u044a\u0440",
+			"badges": [],
+			"url": "https://bg.wikipedia.org/wiki/%D0%A7%D0%B0%D0%B4%D1%8A%D1%80"
+		},
+		"bnwiki": {
+			"site": "bnwiki",
+			"title": "\u099b\u09be\u09a4\u09be",
+			"badges": [],
+			"url": "https://bn.wikipedia.org/wiki/%E0%A6%9B%E0%A6%BE%E0%A6%A4%E0%A6%BE"
+		},
+		"bowiki": {
+			"site": "bowiki",
+			"title": "\u0f49\u0f72\u0f0b\u0f42\u0f51\u0f74\u0f42\u0f66\u0f0b",
+			"badges": [],
+			"url": "https://bo.wikipedia.org/wiki/%E0%BD%89%E0%BD%B2%E0%BC%8B%E0%BD%82%E0%BD%91%E0%BD%B4%E0%BD%82%E0%BD%A6%E0%BC%8B"
+		},
+		"brwiki": {
+			"site": "brwiki",
+			"title": "Disglavier",
+			"badges": [],
+			"url": "https://br.wikipedia.org/wiki/Disglavier"
+		},
+		"bswiki": {
+			"site": "bswiki",
+			"title": "Ki\u0161obran",
+			"badges": [],
+			"url": "https://bs.wikipedia.org/wiki/Ki%C5%A1obran"
+		},
+		"cawiki": {
+			"site": "cawiki",
+			"title": "Paraigua",
+			"badges": [],
+			"url": "https://ca.wikipedia.org/wiki/Paraigua"
+		},
+		"cawikiquote": {
+			"site": "cawikiquote",
+			"title": "Paraigua",
+			"badges": [],
+			"url": "https://ca.wikiquote.org/wiki/Paraigua"
+		},
+		"cdowiki": {
+			"site": "cdowiki",
+			"title": "S\u0101ng",
+			"badges": [],
+			"url": "https://cdo.wikipedia.org/wiki/S%C4%81ng"
+		},
+		"cebwiki": {
+			"site": "cebwiki",
+			"title": "Payong",
+			"badges": [],
+			"url": "https://ceb.wikipedia.org/wiki/Payong"
+		},
+		"chywiki": {
+			"site": "chywiki",
+			"title": "Hov\u00e9o'k\u00f4heo'",
+			"badges": [],
+			"url": "https://chy.wikipedia.org/wiki/Hov%C3%A9o%27k%C3%B4heo%27"
+		},
+		"ckbwiki": {
+			"site": "ckbwiki",
+			"title": "\u0686\u06d5\u062a\u0631",
+			"badges": [],
+			"url": "https://ckb.wikipedia.org/wiki/%DA%86%DB%95%D8%AA%D8%B1"
+		},
+		"cswiki": {
+			"site": "cswiki",
+			"title": "De\u0161tn\u00edk",
+			"badges": [],
+			"url": "https://cs.wikipedia.org/wiki/De%C5%A1tn%C3%ADk"
+		},
+		"cswikiquote": {
+			"site": "cswikiquote",
+			"title": "De\u0161tn\u00edk",
+			"badges": [],
+			"url": "https://cs.wikiquote.org/wiki/De%C5%A1tn%C3%ADk"
+		},
+		"cvwiki": {
+			"site": "cvwiki",
+			"title": "\u0421\u0443\u043d\u0447\u0103\u043a",
+			"badges": [],
+			"url": "https://cv.wikipedia.org/wiki/%D0%A1%D1%83%D0%BD%D1%87%C4%83%D0%BA"
+		},
+		"dawiki": {
+			"site": "dawiki",
+			"title": "Paraply",
+			"badges": [],
+			"url": "https://da.wikipedia.org/wiki/Paraply"
+		},
+		"dewiki": {
+			"site": "dewiki",
+			"title": "Regenschirm",
+			"badges": [],
+			"url": "https://de.wikipedia.org/wiki/Regenschirm"
+		},
+		"dewikiquote": {
+			"site": "dewikiquote",
+			"title": "Regenschirm",
+			"badges": [],
+			"url": "https://de.wikiquote.org/wiki/Regenschirm"
+		},
+		"elwiki": {
+			"site": "elwiki",
+			"title": "\u039f\u03bc\u03c0\u03c1\u03ad\u03bb\u03b1",
+			"badges": [],
+			"url": "https://el.wikipedia.org/wiki/%CE%9F%CE%BC%CF%80%CF%81%CE%AD%CE%BB%CE%B1"
+		},
+		"enwiki": {
+			"site": "enwiki",
+			"title": "Umbrella",
+			"badges": [],
+			"url": "https://en.wikipedia.org/wiki/Umbrella"
+		},
+		"enwikiquote": {
+			"site": "enwikiquote",
+			"title": "Umbrellas",
+			"badges": [],
+			"url": "https://en.wikiquote.org/wiki/Umbrellas"
+		},
+		"eowiki": {
+			"site": "eowiki",
+			"title": "Ombrelo",
+			"badges": [],
+			"url": "https://eo.wikipedia.org/wiki/Ombrelo"
+		},
+		"eswiki": {
+			"site": "eswiki",
+			"title": "Paraguas",
+			"badges": [],
+			"url": "https://es.wikipedia.org/wiki/Paraguas"
+		},
+		"eswikiquote": {
+			"site": "eswikiquote",
+			"title": "Paraguas",
+			"badges": [],
+			"url": "https://es.wikiquote.org/wiki/Paraguas"
+		},
+		"etwiki": {
+			"site": "etwiki",
+			"title": "Vihmavari",
+			"badges": [],
+			"url": "https://et.wikipedia.org/wiki/Vihmavari"
+		},
+		"etwikiquote": {
+			"site": "etwikiquote",
+			"title": "Vihmavari",
+			"badges": [],
+			"url": "https://et.wikiquote.org/wiki/Vihmavari"
+		},
+		"euwiki": {
+			"site": "euwiki",
+			"title": "Euritako",
+			"badges": [],
+			"url": "https://eu.wikipedia.org/wiki/Euritako"
+		},
+		"fawiki": {
+			"site": "fawiki",
+			"title": "\u0686\u062a\u0631",
+			"badges": [],
+			"url": "https://fa.wikipedia.org/wiki/%DA%86%D8%AA%D8%B1"
+		},
+		"fiwiki": {
+			"site": "fiwiki",
+			"title": "Sateenvarjo",
+			"badges": [],
+			"url": "https://fi.wikipedia.org/wiki/Sateenvarjo"
+		},
+		"fjwiki": {
+			"site": "fjwiki",
+			"title": "Iviu",
+			"badges": [],
+			"url": "https://fj.wikipedia.org/wiki/Iviu"
+		},
+		"frwiki": {
+			"site": "frwiki",
+			"title": "Parapluie",
+			"badges": [],
+			"url": "https://fr.wikipedia.org/wiki/Parapluie"
+		},
+		"glwiki": {
+			"site": "glwiki",
+			"title": "Paraugas",
+			"badges": [],
+			"url": "https://gl.wikipedia.org/wiki/Paraugas"
+		},
+		"gorwiki": {
+			"site": "gorwiki",
+			"title": "Toyungo",
+			"badges": [],
+			"url": "https://gor.wikipedia.org/wiki/Toyungo"
+		},
+		"hakwiki": {
+			"site": "hakwiki",
+			"title": "Ch\u00e2-\u00e9",
+			"badges": [],
+			"url": "https://hak.wikipedia.org/wiki/Ch%C3%A2-%C3%A9"
+		},
+		"hewiki": {
+			"site": "hewiki",
+			"title": "\u05de\u05d8\u05e8\u05d9\u05d9\u05d4",
+			"badges": [],
+			"url": "https://he.wikipedia.org/wiki/%D7%9E%D7%98%D7%A8%D7%99%D7%99%D7%94"
+		},
+		"hewikiquote": {
+			"site": "hewikiquote",
+			"title": "\u05de\u05d8\u05e8\u05d9\u05d9\u05d4",
+			"badges": [],
+			"url": "https://he.wikiquote.org/wiki/%D7%9E%D7%98%D7%A8%D7%99%D7%99%D7%94"
+		},
+		"hiwiki": {
+			"site": "hiwiki",
+			"title": "\u091b\u093e\u0924\u093e",
+			"badges": [],
+			"url": "https://hi.wikipedia.org/wiki/%E0%A4%9B%E0%A4%BE%E0%A4%A4%E0%A4%BE"
+		},
+		"hrwiki": {
+			"site": "hrwiki",
+			"title": "Ki\u0161obran",
+			"badges": [],
+			"url": "https://hr.wikipedia.org/wiki/Ki%C5%A1obran"
+		},
+		"htwiki": {
+			"site": "htwiki",
+			"title": "Parapli",
+			"badges": [],
+			"url": "https://ht.wikipedia.org/wiki/Parapli"
+		},
+		"huwiki": {
+			"site": "huwiki",
+			"title": "Erny\u0151",
+			"badges": [],
+			"url": "https://hu.wikipedia.org/wiki/Erny%C5%91"
+		},
+		"hywiki": {
+			"site": "hywiki",
+			"title": "\u0540\u0578\u057e\u0561\u0576\u0578\u0581 (\u057a\u0561\u0580\u0561\u0563\u0561)",
+			"badges": [],
+			"url": "https://hy.wikipedia.org/wiki/%D5%80%D5%B8%D5%BE%D5%A1%D5%B6%D5%B8%D6%81_(%D5%BA%D5%A1%D6%80%D5%A1%D5%A3%D5%A1)"
+		},
+		"hywwiki": {
+			"site": "hywwiki",
+			"title": "\u0540\u0578\u057e\u0561\u0576\u0578\u0581",
+			"badges": [],
+			"url": "https://hyw.wikipedia.org/wiki/%D5%80%D5%B8%D5%BE%D5%A1%D5%B6%D5%B8%D6%81"
+		},
+		"ibawiki": {
+			"site": "ibawiki",
+			"title": "Payung",
+			"badges": [],
+			"url": "https://iba.wikipedia.org/wiki/Payung"
+		},
+		"idwiki": {
+			"site": "idwiki",
+			"title": "Payung",
+			"badges": [],
+			"url": "https://id.wikipedia.org/wiki/Payung"
+		},
+		"iswiki": {
+			"site": "iswiki",
+			"title": "Regnhl\u00edf",
+			"badges": [],
+			"url": "https://is.wikipedia.org/wiki/Regnhl%C3%ADf"
+		},
+		"itwiki": {
+			"site": "itwiki",
+			"title": "Ombrello",
+			"badges": [],
+			"url": "https://it.wikipedia.org/wiki/Ombrello"
+		},
+		"itwikiquote": {
+			"site": "itwikiquote",
+			"title": "Ombrello",
+			"badges": [],
+			"url": "https://it.wikiquote.org/wiki/Ombrello"
+		},
+		"jawiki": {
+			"site": "jawiki",
+			"title": "\u5098",
+			"badges": [],
+			"url": "https://ja.wikipedia.org/wiki/%E5%82%98"
+		},
+		"jvwiki": {
+			"site": "jvwiki",
+			"title": "Payung",
+			"badges": [],
+			"url": "https://jv.wikipedia.org/wiki/Payung"
+		},
+		"kkwiki": {
+			"site": "kkwiki",
+			"title": "\u049a\u043e\u043b\u0448\u0430\u0442\u044b\u0440",
+			"badges": [],
+			"url": "https://kk.wikipedia.org/wiki/%D2%9A%D0%BE%D0%BB%D1%88%D0%B0%D1%82%D1%8B%D1%80"
+		},
+		"knwiki": {
+			"site": "knwiki",
+			"title": "\u0c95\u0cca\u0ca1\u0cc6",
+			"badges": [],
+			"url": "https://kn.wikipedia.org/wiki/%E0%B2%95%E0%B3%8A%E0%B2%A1%E0%B3%86"
+		},
+		"kowiki": {
+			"site": "kowiki",
+			"title": "\uc6b0\uc0b0\uacfc \uc591\uc0b0",
+			"badges": [],
+			"url": "https://ko.wikipedia.org/wiki/%EC%9A%B0%EC%82%B0%EA%B3%BC_%EC%96%91%EC%82%B0"
+		},
+		"kswiki": {
+			"site": "kswiki",
+			"title": "\u0686\u0654\u06be\u062a\u0655\u0631",
+			"badges": [],
+			"url": "https://ks.wikipedia.org/wiki/%DA%86%D9%94%DA%BE%D8%AA%D9%95%D8%B1"
+		},
+		"kuwiki": {
+			"site": "kuwiki",
+			"title": "S\u00eewan",
+			"badges": [],
+			"url": "https://ku.wikipedia.org/wiki/S%C3%AEwan"
+		},
+		"kywiki": {
+			"site": "kywiki",
+			"title": "\u041a\u043e\u043b \u0447\u0430\u0442\u044b\u0440",
+			"badges": [],
+			"url": "https://ky.wikipedia.org/wiki/%D0%9A%D0%BE%D0%BB_%D1%87%D0%B0%D1%82%D1%8B%D1%80"
+		},
+		"lawiki": {
+			"site": "lawiki",
+			"title": "Umbella",
+			"badges": [],
+			"url": "https://la.wikipedia.org/wiki/Umbella"
+		},
+		"lbwiki": {
+			"site": "lbwiki",
+			"title": "Prabbeli",
+			"badges": [],
+			"url": "https://lb.wikipedia.org/wiki/Prabbeli"
+		},
+		"ltwiki": {
+			"site": "ltwiki",
+			"title": "Sk\u0117tis",
+			"badges": [],
+			"url": "https://lt.wikipedia.org/wiki/Sk%C4%97tis"
+		},
+		"lvwiki": {
+			"site": "lvwiki",
+			"title": "Lietussargs",
+			"badges": [],
+			"url": "https://lv.wikipedia.org/wiki/Lietussargs"
+		},
+		"mkwiki": {
+			"site": "mkwiki",
+			"title": "\u0427\u0430\u0434\u043e\u0440",
+			"badges": [],
+			"url": "https://mk.wikipedia.org/wiki/%D0%A7%D0%B0%D0%B4%D0%BE%D1%80"
+		},
+		"mlwiki": {
+			"site": "mlwiki",
+			"title": "\u0d15\u0d41\u0d1f",
+			"badges": [],
+			"url": "https://ml.wikipedia.org/wiki/%E0%B4%95%E0%B5%81%E0%B4%9F"
+		},
+		"mrwiki": {
+			"site": "mrwiki",
+			"title": "\u091b\u0924\u094d\u0930\u0940",
+			"badges": [],
+			"url": "https://mr.wikipedia.org/wiki/%E0%A4%9B%E0%A4%A4%E0%A5%8D%E0%A4%B0%E0%A5%80"
+		},
+		"mswiki": {
+			"site": "mswiki",
+			"title": "Payung",
+			"badges": [],
+			"url": "https://ms.wikipedia.org/wiki/Payung"
+		},
+		"nds_nlwiki": {
+			"site": "nds_nlwiki",
+			"title": "Parreplu",
+			"badges": [],
+			"url": "https://nds-nl.wikipedia.org/wiki/Parreplu"
+		},
+		"newiki": {
+			"site": "newiki",
+			"title": "\u091b\u093e\u0924\u093e",
+			"badges": [],
+			"url": "https://ne.wikipedia.org/wiki/%E0%A4%9B%E0%A4%BE%E0%A4%A4%E0%A4%BE"
+		},
+		"nlwiki": {
+			"site": "nlwiki",
+			"title": "Paraplu",
+			"badges": [],
+			"url": "https://nl.wikipedia.org/wiki/Paraplu"
+		},
+		"nnwiki": {
+			"site": "nnwiki",
+			"title": "Paraply",
+			"badges": [],
+			"url": "https://nn.wikipedia.org/wiki/Paraply"
+		},
+		"nowiki": {
+			"site": "nowiki",
+			"title": "Paraply",
+			"badges": [],
+			"url": "https://no.wikipedia.org/wiki/Paraply"
+		},
+		"orwiki": {
+			"site": "orwiki",
+			"title": "\u0b1b\u0b24\u0b3e",
+			"badges": [],
+			"url": "https://or.wikipedia.org/wiki/%E0%AC%9B%E0%AC%A4%E0%AC%BE"
+		},
+		"papwiki": {
+			"site": "papwiki",
+			"title": "Parapl\u00fc",
+			"badges": [],
+			"url": "https://pap.wikipedia.org/wiki/Parapl%C3%BC"
+		},
+		"plwiki": {
+			"site": "plwiki",
+			"title": "Parasol",
+			"badges": [],
+			"url": "https://pl.wikipedia.org/wiki/Parasol"
+		},
+		"plwikiquote": {
+			"site": "plwikiquote",
+			"title": "Parasol",
+			"badges": [],
+			"url": "https://pl.wikiquote.org/wiki/Parasol"
+		},
+		"pnbwiki": {
+			"site": "pnbwiki",
+			"title": "\u0686\u06be\u062a\u0631\u06cc",
+			"badges": [],
+			"url": "https://pnb.wikipedia.org/wiki/%DA%86%DA%BE%D8%AA%D8%B1%DB%8C"
+		},
+		"ptwiki": {
+			"site": "ptwiki",
+			"title": "Guarda-chuva",
+			"badges": [],
+			"url": "https://pt.wikipedia.org/wiki/Guarda-chuva"
+		},
+		"rowiki": {
+			"site": "rowiki",
+			"title": "Umbrel\u0103",
+			"badges": [],
+			"url": "https://ro.wikipedia.org/wiki/Umbrel%C4%83"
+		},
+		"ruwiki": {
+			"site": "ruwiki",
+			"title": "\u0417\u043e\u043d\u0442",
+			"badges": [],
+			"url": "https://ru.wikipedia.org/wiki/%D0%97%D0%BE%D0%BD%D1%82"
+		},
+		"ruwikiquote": {
+			"site": "ruwikiquote",
+			"title": "\u0417\u043e\u043d\u0442",
+			"badges": [],
+			"url": "https://ru.wikiquote.org/wiki/%D0%97%D0%BE%D0%BD%D1%82"
+		},
+		"satwiki": {
+			"site": "satwiki",
+			"title": "\u1c6a\u1c5f\u1c5b\u1c5a\u1c62",
+			"badges": [],
+			"url": "https://sat.wikipedia.org/wiki/%E1%B1%AA%E1%B1%9F%E1%B1%9B%E1%B1%9A%E1%B1%A2"
+		},
+		"sawiki": {
+			"site": "sawiki",
+			"title": "\u091b\u0924\u094d\u0930\u092e\u094d",
+			"badges": [],
+			"url": "https://sa.wikipedia.org/wiki/%E0%A4%9B%E0%A4%A4%E0%A5%8D%E0%A4%B0%E0%A4%AE%E0%A5%8D"
+		},
+		"scnwiki": {
+			"site": "scnwiki",
+			"title": "Paracqua",
+			"badges": [],
+			"url": "https://scn.wikipedia.org/wiki/Paracqua"
+		},
+		"scowiki": {
+			"site": "scowiki",
+			"title": "Umberellae",
+			"badges": [],
+			"url": "https://sco.wikipedia.org/wiki/Umberellae"
+		},
+		"shwiki": {
+			"site": "shwiki",
+			"title": "Ki\u0161obran",
+			"badges": [],
+			"url": "https://sh.wikipedia.org/wiki/Ki%C5%A1obran"
+		},
+		"simplewiki": {
+			"site": "simplewiki",
+			"title": "Umbrella",
+			"badges": [],
+			"url": "https://simple.wikipedia.org/wiki/Umbrella"
+		},
+		"siwiki": {
+			"site": "siwiki",
+			"title": "\u0d9a\u0dd4\u0da9\u0dba",
+			"badges": [],
+			"url": "https://si.wikipedia.org/wiki/%E0%B6%9A%E0%B7%94%E0%B6%A9%E0%B6%BA"
+		},
+		"skwiki": {
+			"site": "skwiki",
+			"title": "D\u00e1\u017ednik",
+			"badges": [],
+			"url": "https://sk.wikipedia.org/wiki/D%C3%A1%C5%BEdnik"
+		},
+		"slwiki": {
+			"site": "slwiki",
+			"title": "De\u017enik",
+			"badges": [],
+			"url": "https://sl.wikipedia.org/wiki/De%C5%BEnik"
+		},
+		"sqwiki": {
+			"site": "sqwiki",
+			"title": "Ombrella",
+			"badges": [],
+			"url": "https://sq.wikipedia.org/wiki/Ombrella"
+		},
+		"srwiki": {
+			"site": "srwiki",
+			"title": "\u041a\u0438\u0448\u043e\u0431\u0440\u0430\u043d",
+			"badges": [],
+			"url": "https://sr.wikipedia.org/wiki/%D0%9A%D0%B8%D1%88%D0%BE%D0%B1%D1%80%D0%B0%D0%BD"
+		},
+		"suwiki": {
+			"site": "suwiki",
+			"title": "Payung",
+			"badges": [],
+			"url": "https://su.wikipedia.org/wiki/Payung"
+		},
+		"svwiki": {
+			"site": "svwiki",
+			"title": "Paraply",
+			"badges": [],
+			"url": "https://sv.wikipedia.org/wiki/Paraply"
+		},
+		"swwiki": {
+			"site": "swwiki",
+			"title": "Mwavuli",
+			"badges": [],
+			"url": "https://sw.wikipedia.org/wiki/Mwavuli"
+		},
+		"szlwiki": {
+			"site": "szlwiki",
+			"title": "Paryzol",
+			"badges": [],
+			"url": "https://szl.wikipedia.org/wiki/Paryzol"
+		},
+		"szywiki": {
+			"site": "szywiki",
+			"title": "cacebalen",
+			"badges": [],
+			"url": "https://szy.wikipedia.org/wiki/cacebalen"
+		},
+		"tawiki": {
+			"site": "tawiki",
+			"title": "\u0b95\u0bc1\u0b9f\u0bc8",
+			"badges": [],
+			"url": "https://ta.wikipedia.org/wiki/%E0%AE%95%E0%AF%81%E0%AE%9F%E0%AF%88"
+		},
+		"tcywiki": {
+			"site": "tcywiki",
+			"title": "\u0c95\u0cca\u0ca1\u0cc6",
+			"badges": [],
+			"url": "https://tcy.wikipedia.org/wiki/%E0%B2%95%E0%B3%8A%E0%B2%A1%E0%B3%86"
+		},
+		"tewiki": {
+			"site": "tewiki",
+			"title": "\u0c17\u0c4a\u0c21\u0c41\u0c17\u0c41",
+			"badges": [],
+			"url": "https://te.wikipedia.org/wiki/%E0%B0%97%E0%B1%8A%E0%B0%A1%E0%B1%81%E0%B0%97%E0%B1%81"
+		},
+		"tewikiquote": {
+			"site": "tewikiquote",
+			"title": "\u0c17\u0c4a\u0c21\u0c41\u0c17\u0c41",
+			"badges": [],
+			"url": "https://te.wikiquote.org/wiki/%E0%B0%97%E0%B1%8A%E0%B0%A1%E0%B1%81%E0%B0%97%E0%B1%81"
+		},
+		"thwiki": {
+			"site": "thwiki",
+			"title": "\u0e23\u0e48\u0e21",
+			"badges": [],
+			"url": "https://th.wikipedia.org/wiki/%E0%B8%A3%E0%B9%88%E0%B8%A1"
+		},
+		"tlwiki": {
+			"site": "tlwiki",
+			"title": "Payong",
+			"badges": [],
+			"url": "https://tl.wikipedia.org/wiki/Payong"
+		},
+		"towiki": {
+			"site": "towiki",
+			"title": "Fakamalu",
+			"badges": [],
+			"url": "https://to.wikipedia.org/wiki/Fakamalu"
+		},
+		"trwiki": {
+			"site": "trwiki",
+			"title": "\u015eemsiye",
+			"badges": [],
+			"url": "https://tr.wikipedia.org/wiki/%C5%9Eemsiye"
+		},
+		"ttwiki": {
+			"site": "ttwiki",
+			"title": "\u041a\u0443\u043b\u0447\u0430\u0442\u044b\u0440",
+			"badges": [],
+			"url": "https://tt.wikipedia.org/wiki/%D0%9A%D1%83%D0%BB%D1%87%D0%B0%D1%82%D1%8B%D1%80"
+		},
+		"ukwiki": {
+			"site": "ukwiki",
+			"title": "\u041f\u0430\u0440\u0430\u0441\u043e\u043b\u044c\u043a\u0430",
+			"badges": [],
+			"url": "https://uk.wikipedia.org/wiki/%D0%9F%D0%B0%D1%80%D0%B0%D1%81%D0%BE%D0%BB%D1%8C%D0%BA%D0%B0"
+		},
+		"urwiki": {
+			"site": "urwiki",
+			"title": "\u0686\u06be\u062a\u0631\u06cc (\u0622\u0644\u06c1 \u062a\u062d\u0641\u0638)",
+			"badges": [],
+			"url": "https://ur.wikipedia.org/wiki/%DA%86%DA%BE%D8%AA%D8%B1%DB%8C_(%D8%A2%D9%84%DB%81_%D8%AA%D8%AD%D9%81%D8%B8)"
+		},
+		"viwiki": {
+			"site": "viwiki",
+			"title": "\u00d4 (v\u1eadt d\u1ee5ng)",
+			"badges": [],
+			"url": "https://vi.wikipedia.org/wiki/%C3%94_(v%E1%BA%ADt_d%E1%BB%A5ng)"
+		},
+		"warwiki": {
+			"site": "warwiki",
+			"title": "Payong",
+			"badges": [],
+			"url": "https://war.wikipedia.org/wiki/Payong"
+		},
+		"wawiki": {
+			"site": "wawiki",
+			"title": "Paraplu",
+			"badges": [],
+			"url": "https://wa.wikipedia.org/wiki/Paraplu"
+		},
+		"wuuwiki": {
+			"site": "wuuwiki",
+			"title": "\u4f1e",
+			"badges": [],
+			"url": "https://wuu.wikipedia.org/wiki/%E4%BC%9E"
+		},
+		"yiwiki": {
+			"site": "yiwiki",
+			"title": "\u05e9\u05d9\u05e8\u05e2\u05dd",
+			"badges": [],
+			"url": "https://yi.wikipedia.org/wiki/%D7%A9%D7%99%D7%A8%D7%A2%D7%9D"
+		},
+		"zawiki": {
+			"site": "zawiki",
+			"title": "Liengj",
+			"badges": [],
+			"url": "https://za.wikipedia.org/wiki/Liengj"
+		},
+		"zh_classicalwiki": {
+			"site": "zh_classicalwiki",
+			"title": "\u7c26",
+			"badges": [],
+			"url": "https://zh-classical.wikipedia.org/wiki/%E7%B0%A6"
+		},
+		"zh_min_nanwiki": {
+			"site": "zh_min_nanwiki",
+			"title": "H\u014d\u0358-s\u00f2a\u207f",
+			"badges": [],
+			"url": "https://zh-min-nan.wikipedia.org/wiki/H%C5%8D%CD%98-s%C3%B2a%E2%81%BF"
+		},
+		"zh_yuewiki": {
+			"site": "zh_yuewiki",
+			"title": "\u906e",
+			"badges": [],
+			"url": "https://zh-yue.wikipedia.org/wiki/%E9%81%AE"
+		},
+		"zhwiki": {
+			"site": "zhwiki",
+			"title": "\u5098",
+			"badges": [],
+			"url": "https://zh.wikipedia.org/wiki/%E5%82%98"
+		}
+	}
+}

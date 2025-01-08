@@ -5,12 +5,13 @@ const fetch = require( '../lib/fetch.js' );
 const {
 	makeMappedResultEnvelope,
 	wrapInQuote,
+	isItemId,
 	isLexemeId,
 	isLexemeFormId,
 	isLexemeSenseId
 } = require( '../function-schemata/javascript/src/utils.js' );
 const normalize = require( '../function-schemata/javascript/src/normalize.js' );
-const { convertLexeme, convertLexemeForm, convertLexemeSense } = require( './transform.js' );
+const { convertItem, convertLexeme, convertLexemeForm, convertLexemeSense } = require( './transform.js' );
 
 class ReferenceResolver {
 
@@ -151,16 +152,16 @@ class ReferenceResolver {
 	}
 
 	/**
-	 * Gets the ZObject (instance of Z6005) corresponding to the lexeme with the given ID.
+	 * Gets the ZObject (instance of Z6001) corresponding to the item with the given ID.
 	 *
-	 * @param {string} LID to fetch.
+	 * @param {string} IID Wikidata entity identifier to fetch.
 	 * @return {Promise} Z22 (envelope), containing the desired ZObject or an error
 	 */
-	async dereferenceLexeme( LID ) {
+	async dereferenceItem( IID ) {
 		return await this.dereferenceWikidataEntity(
-			LID,
-			isLexemeId,
-			convertLexeme
+			IID,
+			isItemId,
+			convertItem
 		);
 	}
 
@@ -175,6 +176,20 @@ class ReferenceResolver {
 			LFID,
 			isLexemeFormId,
 			convertLexemeForm
+		);
+	}
+
+	/**
+	 * Gets the ZObject (instance of Z6005) corresponding to the lexeme with the given ID.
+	 *
+	 * @param {string} LID to fetch.
+	 * @return {Promise} Z22 (envelope), containing the desired ZObject or an error
+	 */
+	async dereferenceLexeme( LID ) {
+		return await this.dereferenceWikidataEntity(
+			LID,
+			isLexemeId,
+			convertLexeme
 		);
 	}
 

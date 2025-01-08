@@ -47,6 +47,13 @@ const expectedL3435_S1 = normalize( readJSON( testOutputsDir( 'L3435-S1_expected
 // Lexeme sense L3435-S1, with 'id' element missing
 const storedL3435_S1_no_id = readJSON( testWikidataDir( 'L3435-S1_no_id.json' ) );
 
+// Item Q41607, as retrieved from Wikidata
+const storedQ41607 = readJSON( testWikidataDir( 'Q41607.json' ) );
+// Item Q41607, as a ZObject. Normalize because dereferenceItem returns normal form.
+const expectedQ41607 = normalize( readJSON( testOutputsDir( 'Q41607_expected.json' ) ) ).Z22K1;
+// Item Q41607, with 'id' element missing
+const storedQ41607_no_id = readJSON( testWikidataDir( 'Q41607_no_id.json' ) );
+
 describe( 'db.js: ReferenceResolver test', () => {
 
 	const { wikiStub, wikidataStub, mockServiceWorker } = getServerWithMocks();
@@ -293,6 +300,51 @@ describe( 'db.js: ReferenceResolver test', () => {
 		setUpStubs();
 		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
 		const result = await resolver.dereferenceLexemeSense( 'L3435-S1' );
+		assert.deepEqual( result.Z22K1, makeVoid() );
+		// Z548 is invalid_json
+		const notFound = getMissingZ5( result.Z22K2, [ 'Z548' ] );
+		assert.strictEqual( notFound.size, 0 );
+	} );
+
+	it( 'retrieves Wikidata item when present', async () => {
+		const setUpStubs = () => {
+			wikidataStub.setEntityId( 'Q41607', storedQ41607 );
+		};
+		setUpStubs();
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
+		const result = await resolver.dereferenceItem( 'Q41607' );
+		assert.deepEqual( result.Z22K1, expectedQ41607 );
+	} );
+
+	it( 'Makes Z5 when Wikidata item ID is lexically invalid', async () => {
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
+		const result = await resolver.dereferenceItem( 'Q41607-31' );
+		assert.deepEqual( result.Z22K1, makeVoid() );
+		// Z549 is invalid_zreference
+		const notFound = getMissingZ5( result.Z22K2, [ 'Z549' ] );
+		assert.strictEqual( notFound.size, 0 );
+	} );
+
+	it( 'Makes Z5 when Wikidata item is not present', async () => {
+		const setUpStubs = () => {
+			wikidataStub.setEntityId( 'Q9999', null, true );
+		};
+		setUpStubs();
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
+		const result = await resolver.dereferenceItem( 'Q9999' );
+		assert.deepEqual( result.Z22K1, makeVoid() );
+		// Z504 is zid_not_found
+		const notFound = getMissingZ5( result.Z22K2, [ 'Z504' ] );
+		assert.strictEqual( notFound.size, 0 );
+	} );
+
+	it( 'Makes Z5 when Wikidata item is syntactically invalid', async () => {
+		const setUpStubs = () => {
+			wikidataStub.setEntityId( 'Q41607', storedQ41607_no_id );
+		};
+		setUpStubs();
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
+		const result = await resolver.dereferenceItem( 'Q41607' );
 		assert.deepEqual( result.Z22K1, makeVoid() );
 		// Z548 is invalid_json
 		const notFound = getMissingZ5( result.Z22K2, [ 'Z548' ] );

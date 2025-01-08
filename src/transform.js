@@ -4,6 +4,7 @@ const {
 	convertArrayToKnownTypedList,
 	wrapInZ6,
 	wrapInZ9,
+	isItemId,
 	isLexemeId,
 	isLexemeFormId,
 	isLexemeSenseId,
@@ -14,6 +15,12 @@ const { getLanguageMap } = require( './builtins.js' );
 const languageMap = getLanguageMap();
 
 // ZIDs for the Wikidata-based types and their keys
+const ITEM_TYPE = 'Z6001';
+const ITEM_IDENTITY = 'Z6001K1';
+const ITEM_LABELS = 'Z6001K2';
+const ITEM_DESCRIPTIONS = 'Z6001K3';
+const ITEM_ALIASES = 'Z6001K4';
+const ITEM_CLAIMS = 'Z6001K5';
 const STATEMENT_TYPE = 'Z6003';
 const STATEMENT_SUBJECT = 'Z6003K1';
 const STATEMENT_PREDICATE = 'Z6003K2';
@@ -51,8 +58,63 @@ const LEXEME_REF = 'Z6095';
 const LEXEME_SENSE_REF = 'Z6096';
 
 // TODO( T370072, T341628 ) Use these to support a more comprehensive retrieval & instantiation:
-// const ITEM_TYPE = 'Z6001';
 // const PROPERTY_TYPE = 'Z6002';
+
+/**
+ * Given the JSON returned from Wikidata for an item, construct the corresponding ZObject
+ * of type Wikidata item.
+ *
+ * The thrown errors, indicating an invalid input, are defensive programming;
+ * not expected to happen.
+ *
+ * See also:
+ *   https://www.mediawiki.org/wiki/Wikibase/DataModel
+ *   https://www.wikidata.org/wiki/Wikidata:Data_access
+ *   https://phabricator.wikimedia.org/T368654
+ *
+ * @param {Object} wikidataItem The JSON returned from Wikidata for an item
+ * @param {Function} logThis Logging function taking 2 arguments, level and message
+ * @return {Object} A ZObject of type Wikidata item, in normal form
+ * @throws {Error} If wikidataItem is invalid (shouldn't happen)
+ */
+function convertItem( wikidataItem, logThis = null ) {
+	const wikifunctionsItem = { Z1K1: wrapInZ9( ITEM_TYPE ) };
+
+	if ( !wikidataItem.id ) {
+		throw new Error( 'Item from Wikidata has no id' );
+	}
+	if ( !isItemId( wikidataItem.id ) ) {
+		throw new Error( `Item from Wikidata has an invalid id: <${ wikidataItem.id }>` );
+	}
+	const wikifunctionsItemRef = makeWDRef( ITEM_REF, wikidataItem.id );
+	wikifunctionsItem[ ITEM_IDENTITY ] = wikifunctionsItemRef;
+
+	// Not sure whether there is guaranteed to be at least one label; we provide
+	// an empty object if needed, to avoid having a missing property.
+	const wikidataLabels = wikidataItem.labels || {};
+	wikifunctionsItem[ ITEM_LABELS ] =
+		convertToMultilingualText( wikidataLabels, logThis );
+
+	// Not sure whether there is guaranteed to be at least one description; we provide
+	// an empty object if needed, to avoid having a missing property.
+	const wikidataDescriptions = wikidataItem.descriptions || {};
+	wikifunctionsItem[ ITEM_DESCRIPTIONS ] =
+		convertToMultilingualText( wikidataDescriptions, logThis );
+
+	// Not sure whether there is guaranteed to be at least one alias; we provide
+	// an empty object if needed, to avoid having a missing property.
+	const wikidataAliases = wikidataItem.aliases || {};
+	wikifunctionsItem[ ITEM_ALIASES ] =
+		convertToMultilingualStringset( wikidataAliases, logThis );
+
+	// Not sure whether there is guaranteed to be a claims property; we provide
+	// an empty object if needed, to avoid having a missing ITEM_CLAIMS.
+	const wikidataClaims = wikidataItem.claims || {};
+	wikifunctionsItem[ ITEM_CLAIMS ] = convertClaims( wikifunctionsItemRef, wikidataClaims );
+
+	// TODO( T382795 ): Add site links
+	return wikifunctionsItem;
+}
 
 /**
  * Given the JSON returned from Wikidata for a lexeme, construct the corresponding ZObject
@@ -314,7 +376,7 @@ function convertLexemeSense( wikidataLexemeSense, logThis = null ) {
  * a "language" key and a "value" key - and the values of those are strings. The top-level keys
  * duplicate the language keys.
  *
- * @param {Object} wikidataObject The JSON returned from Wikidata for a lexeme sense
+ * @param {Object} wikidataObject JSON returned from Wikidata
  * @param {Function} logThis Logging function taking 2 arguments, level and message
  * @return {Object} An instance of Z12 / Multilingual text, in normal form
  */
@@ -347,6 +409,53 @@ function convertToMonolingualText( languageCode, text, logThis = null ) {
 		Z1K1: wrapInZ9( 'Z11' ), // Monolingual text
 		Z11K1: wikifunctionsLanguage,
 		Z11K2: wrapInZ6( text )
+	};
+}
+
+/**
+ * Given the JSON returned from Wikidata for a group of aliases,
+ * construct the corresponding ZObject of type Z32 / Multilingual stringset.  The group of aliases
+ * is a JavaScript Object, and each top-level value is a list of Objects containing
+ * a "language" key and a "value" key - and the values of those are strings. Within each list, all
+ * the language keys are the same. Each top-level key duplicates the language keys in its list.
+ *
+ * @param {Object} wikidataObject JSON returned from Wikidata
+ * @param {Function} logThis Logging function taking 2 arguments, level and message
+ * @return {Object} An instance of Z32 / Multilingual stringset, in normal form
+ */
+function convertToMultilingualStringset( wikidataObject, logThis = null ) {
+	const monolingualStringsets = [];
+	for ( const key of Object.keys( wikidataObject ) ) {
+		const wikidataListOfPairs = wikidataObject[ key ];
+		monolingualStringsets.push(
+			convertToMonolingualStringset( key, wikidataListOfPairs, logThis )
+		);
+	}
+	return {
+		Z1K1: wrapInZ9( 'Z32' ), // Multilingual stringset
+		Z32K1: convertArrayToKnownTypedList( monolingualStringsets, wrapInZ9( 'Z31' ) )
+	};
+}
+
+function convertToMonolingualStringset( languageCode, wikidataListOfPairs, logThis = null ) {
+	let wikifunctionsLanguage;
+	if ( languageCode in languageMap ) {
+		wikifunctionsLanguage = wrapInZ9( languageMap[ languageCode ] );
+	} else {
+		wikifunctionsLanguage = makeZ60( languageCode );
+		if ( logThis ) {
+			const logMessage = `No persistent Z60 for <${ languageCode }>; making an inline Z60`;
+			logThis( 'info', logMessage );
+		}
+	}
+	const wikifunctionsStrings = [];
+	for ( const pair of wikidataListOfPairs ) {
+		wikifunctionsStrings.push( wrapInZ6( pair.value ) );
+	}
+	return {
+		Z1K1: wrapInZ9( 'Z31' ), // Monolingual stringset
+		Z31K1: wikifunctionsLanguage,
+		Z31K2: convertArrayToKnownTypedList( wikifunctionsStrings, wrapInZ9( 'Z6' ) )
 	};
 }
 
@@ -406,6 +515,7 @@ function makeWDRef( refTypeZID, wikidataID ) {
 }
 
 module.exports = {
+	convertItem,
 	convertLexeme,
 	convertLexemeForm,
 	convertLexemeSense
