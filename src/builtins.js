@@ -5,7 +5,6 @@ const {
 	createSchema,
 	createZObjectKey,
 	isTrue,
-	isZReference,
 	makeBoolean,
 	traverseZList,
 	responseEnvelopeContainsError,
@@ -24,6 +23,10 @@ const {
 	isEmptyZList,
 	isGlobalKey,
 	isString,
+	isZBoolean,
+	isZFunctionCall,
+	isZReference,
+	isZType,
 	kidFromGlobalKey,
 	makeMappedResultEnvelope,
 	setMetadataValue,
@@ -36,12 +39,6 @@ const {
 } = require( '../function-schemata/javascript/src/utils.js' );
 const { readJSON } = require( './fileUtils.js' );
 const ErrorFormatter = require( '../function-schemata/javascript/src/errorFormatter.js' );
-const {
-	validatesAsType,
-	validatesAsReference,
-	validatesAsFunctionCall,
-	validatesAsBoolean
-} = require( '../function-schemata/javascript/src/schema.js' );
 const { EmptyFrame } = require( './frame.js' );
 const { Implementation } = require( './implementation.js' );
 const { ZWrapper } = require( './ZWrapper.js' );
@@ -225,12 +222,12 @@ function BUILTIN_CONS_( ZObject, list ) {
 	let itemType = wrapInZ9( 'Z1' );
 
 	// if validates as type, type is expanded, itemType is at list.Z1K1.Z4K1.Z881K1
-	if ( validatesAsType( list.Z1K1.asJSON() ).isValid() && ( list.Z1K1.Z4K1.Z7K1.Z9K1 === 'Z881' ) ) {
+	if ( isZType( list.Z1K1 ) && ( list.Z1K1.Z4K1.Z7K1.Z9K1 === 'Z881' ) ) {
 		itemType = list.Z1K1.Z4K1.Z881K1;
 	}
 
 	// if validates as function call, type is not expanded, itemType is at list.Z1K1.Z881K1
-	if ( validatesAsFunctionCall( list.Z1K1.asJSON() ).isValid() && ( list.Z1K1.Z7K1.Z9K1 === 'Z881' ) ) {
+	if ( isZFunctionCall( list.Z1K1 ) && ( list.Z1K1.Z7K1.Z9K1 === 'Z881' ) ) {
 		itemType = list.Z1K1.Z881K1;
 	}
 
@@ -501,7 +498,7 @@ async function BUILTIN_FILTER_FUNCTION_( someFunction, someList, invariants ) {
 		if ( responseEnvelopeContainsError( result ) ) {
 			return result;
 		}
-		if ( !validatesAsBoolean( result.Z22K1.asJSON() ).isValid() ) {
+		if ( !isZBoolean( result.Z22K1 ) ) {
 			// Provided equality function did not return Boolean
 			const argument = wrapInKeyReference( 'Z872K1' );
 			const quotedValue = wrapInQuote( someFunction.asJSON() );
@@ -589,7 +586,7 @@ async function BUILTIN_EQUALS_LIST_( list1, list2, ZFunction, invariants ) {
 		);
 		if ( responseEnvelopeContainsError( headEqualityZ22 ) ) {
 			return headEqualityZ22;
-		} else if ( !validatesAsBoolean( headEqualityZ22.Z22K1.asJSON() ).isValid() ) {
+		} else if ( !isZBoolean( headEqualityZ22.Z22K1 ) ) {
 			// Provided equality function did not return Boolean
 			const argument = wrapInKeyReference( 'Z889K3' );
 			const quotedValue = wrapInQuote( ZFunction.asJSON() );
@@ -614,6 +611,7 @@ function BUILTIN_UNQUOTE_( ZQuote ) {
 
 function makeValidatorResultEnvelope( ZObject, errors ) {
 	if ( errors.length === 0 ) {
+		// TODO (T383573): Consider not calling asJSON here.
 		return makeMappedResultEnvelope( ZObject.asJSON(), null );
 	} else if ( errors.length === 1 ) {
 		return makeMappedResultEnvelope( null, errors[ 0 ] );
@@ -651,9 +649,11 @@ async function BUILTIN_SCHEMA_VALIDATOR_( quotedObject, quotedType, invariants )
 	// Ensure all internal type references are resolved.
 	// TODO (T297904): Also need to resolve generic types.
 	await resolveAllZ4Keys_( ZType, invariants );
+	// TODO (T381597): asJSON() will be unnecessary once JSON schema is gone.
 	const theSchema = createSchema( { Z1K1: ZType.asJSONEphemeral() } );
 
 	// TODO (T294289): Return validationStatus Z5s as Z22K2.
+	// TODO (T381597): asJSON() will be unnecessary once JSON schema is gone.
 	const theStatus = theSchema.validateStatus( ZObject.asJSON() );
 	let errors;
 	if ( theStatus.isValid() ) {
@@ -787,6 +787,8 @@ async function BUILTIN_FUNCTION_CALL_VALIDATOR_INTERNAL_( ZQuote, errors, invari
 			continue;
 		}
 		let type = ZObject[ key ].Z1K1.Z9K1 || ZObject[ key ].Z1K1;
+		// TODO (T383575): These calls to asJSON could be unneeded if we compared
+		// declaredtype to type with compareTypes.
 		if ( type instanceof ZWrapper ) {
 			type = type.asJSON();
 		}
@@ -795,10 +797,10 @@ async function BUILTIN_FUNCTION_CALL_VALIDATOR_INTERNAL_( ZQuote, errors, invari
 			declaredType = declaredType.asJSON();
 		}
 		// TODO (T296669): Fix type semantics below; do something when declaredType is a Z4.
-		if ( validatesAsType( declaredType ).isValid() ) {
+		if ( isZType( declaredType ) ) {
 			continue;
 		}
-		if ( validatesAsReference( declaredType ).isValid() ) {
+		if ( isZReference( declaredType ) ) {
 			declaredType = declaredType.Z9K1;
 		}
 
@@ -875,6 +877,7 @@ function BUILTIN_ERROR_TYPE_VALIDATOR_( ZQuote ) {
 
 function resolveListType( typeZ4 ) {
 	if ( typeZ4 instanceof ZWrapper ) {
+		// TODO (T383573): Consider not calling asJSON here.
 		typeZ4 = typeZ4.asJSON();
 	}
 	const itsMe = {

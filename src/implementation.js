@@ -2,9 +2,8 @@
 
 const { isGenericListType, makeWrappedResultEnvelope, responseEnvelopeContainsError, traverseZList } = require( './utils.js' );
 const { ZEnvelopeWrapper, ZWrapper } = require( './ZWrapper.js' );
-const { convertItemArrayToZList } = require( '../function-schemata/javascript/src/utils.js' );
+const { convertItemArrayToZList, isZReference } = require( '../function-schemata/javascript/src/utils.js' );
 const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error.js' );
-const { validatesAsReference } = require( '../function-schemata/javascript/src/schema.js' );
 
 /**
  * Error class for throwing a Z22/'Evaluation response' (envelope) that
@@ -239,8 +238,7 @@ async function resolveCodeConverterList( codeConverterList, converterKey, implem
 async function maybeResolveListElementType(
 	sourceZWrapper, destinationObject, destinationObjectKey,
 	codeConverterListKey, converterKey, implementation ) {
-	const typeKey = sourceZWrapper.asJSON();
-	if ( !isGenericListType( typeKey ) ) {
+	if ( !isGenericListType( sourceZWrapper ) ) {
 		return null;
 	}
 	const elementTypeEnvelope = await sourceZWrapper.Z4K2.K1.Z3K1.resolve(
@@ -250,13 +248,14 @@ async function maybeResolveListElementType(
 		return elementTypeEnvelope;
 	}
 	const elementType = elementTypeEnvelope.Z22K1;
-	// destinationObject[ destinationObjectKey ].Z4K2.K1.Z3K1 = elementType.asJSONEphemeral();
 	const codeConverterList = elementType[ codeConverterListKey ];
 	if ( codeConverterList === undefined ) {
 		// Type does not have type converters; return.
 		return null;
 	}
 	await resolveCodeConverterList( codeConverterList, converterKey, implementation );
+	// asJSONEphemeral is needed here because original code converters may have
+	// been supplied as e.g. Z9/References.
 	destinationObject[ destinationObjectKey ].Z4K2.K1.Z3K1[
 		codeConverterListKey
 	] = codeConverterList.asJSONEphemeral();
@@ -281,7 +280,6 @@ class Evaluated extends Implementation {
 		// of the Z7 which are Z9s/Z18s must be resolved before dispatching
 		// to the function evaluator.
 		const Z7 = {};
-		Z7.Z1K1 = zobject.Z1K1.asJSON();
 		await ( zobject.resolveEphemeral(
 			[ 'Z7K1', 'Z8K2' ], this.invariants, /* ignoreList= */ null,
 			/* resolveInternals= */ true, this.doValidate ) );
@@ -289,17 +287,14 @@ class Evaluated extends Implementation {
 			this.invariants, /* ignoreList= */ null,
 			/* resolveInternals= */ true, this.doValidate ) );
 		const Z7K1 = Z7K1Envelope.Z22K1;
-		Z7.Z7K1 = Z7K1.asJSONEphemeral();
-		// TODO: Eliminate this back-and-forth ZWrapper conversion if possible.
-		const Z8K4 = ZWrapper.create(
-			convertItemArrayToZList( [ this.getZ14().asJSONEphemeral() ] ),
-			this.getZ14().scope_,
-			this.getZ14().parent_ );
 
-		const implementation = this;
+		// Create a minimal Z7K1/Z8 to generate the executor request.
+		Z7.Z7K1 = {};
 
-		Z7.Z7K1.Z8K4 = Z8K4.asJSONEphemeral();
+		// Z8K5 needs to be resolved fully.
+		Z7.Z7K1.Z8K5 = Z7K1.Z8K5.asJSONEphemeral();
 
+		// Populate Z8K2/Return type.
 		// Return type may be a function call and must be resolved to allow for binary encoding.
 		const returnTypeEnvelope = await ( Z7K1.Z8K2.resolve(
 			this.invariants, /* ignoreList= */ null,
@@ -312,10 +307,14 @@ class Evaluated extends Implementation {
 			Z7[ argumentDict.name ] = argumentDict.argument.asJSON();
 		}
 
+		// Populate Z8K4/Implementation.
+		Z7.Z7K1.Z8K4 = convertItemArrayToZList( [] );
+
 		// Get the implementation, which may need to be dereferenced.
 		let firstImplementation = this.Z14_;
 
 		// Code implementation.
+		const implementation = this;
 		await ( firstImplementation.resolveEphemeral(
 			[ 'Z14K3' ], implementation.invariants,
 			/* ignoreList= */ null,
@@ -325,7 +324,6 @@ class Evaluated extends Implementation {
 		if ( responseEnvelopeContainsError( codeObjectEnvelope ) ) {
 			return codeObjectEnvelope;
 		}
-
 		Z7.Z7K1.Z8K4.K1 = firstImplementation.asJSONEphemeral();
 		firstImplementation = Z7.Z7K1.Z8K4.K1;
 		const codeObject = firstImplementation.Z14K3;
@@ -334,7 +332,7 @@ class Evaluated extends Implementation {
 		const referencedExplicitObj =
 			this.invariants.mappedProgrammingLangObj( codingLanguageObject );
 		const programmingLanguage =
-			validatesAsReference( codingLanguageObject ).isValid() ?
+			isZReference( codingLanguageObject ) ?
 				referenceObj : referencedExplicitObj;
 		const evaluator = this.invariants.evaluatorFor( programmingLanguage );
 		if ( evaluator === null ) {
@@ -346,7 +344,7 @@ class Evaluated extends Implementation {
 			const argumentType = argumentDict.argument.Z1K1;
 			if ( argumentType instanceof ZWrapper ) {
 				const typeResult = await argumentDict.argument.Z1K1.resolve(
-					implementation.invariants_
+					implementation.invariants
 				);
 				if ( responseEnvelopeContainsError( typeResult ) ) {
 					return typeResult;

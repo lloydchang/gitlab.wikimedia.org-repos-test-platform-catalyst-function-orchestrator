@@ -367,6 +367,7 @@ class ZWrapper extends ZWrapperBase {
 		if ( resolveInternals ) {
 			// Validate that the newly-mutated object validates in accordance with the
 			// original object's key declaration.
+			// TODO (T381597): asJSON() will be unnecessary once JSON schema is gone.
 			const theSchema = createSchema( this.asJSON() );
 			// We validate elsewhere that Z1K1 must be a type, so the schemata do not
 			// surface separate validators for Z1K1.
@@ -383,6 +384,7 @@ class ZWrapper extends ZWrapperBase {
 
 				let toValidate;
 				if ( newValue instanceof ZWrapper ) {
+					// TODO (T381597): asJSON() will be unnecessary once JSON schema is gone.
 					toValidate = newValue.asJSON();
 				} else {
 					toValidate = newValue;

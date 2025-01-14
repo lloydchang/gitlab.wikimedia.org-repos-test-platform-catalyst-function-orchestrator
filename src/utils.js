@@ -3,9 +3,7 @@
 const normalize = require( '../function-schemata/javascript/src/normalize.js' );
 const {
 	SchemaFactory,
-	validatesAsZObject,
-	validatesAsFunctionCall,
-	validatesAsReference
+	validatesAsZObject
 } = require( '../function-schemata/javascript/src/schema.js' );
 const {
 	createZObjectKey,
@@ -17,16 +15,16 @@ const {
 	makeMappedResultEnvelope,
 	isString,
 	isVoid,
+	isZFunctionCall,
 	isZMap,
 	isZReference,
+	isZString,
 	makeTrue,
 	getZMapValue
 } = require( '../function-schemata/javascript/src/utils.js' );
 const { EmptyFrame } = require( './frame.js' );
 
 const normalFactory = SchemaFactory.NORMAL();
-const Z6Validator = normalFactory.create( 'Z6_literal' );
-const Z9Validator = normalFactory.create( 'Z9_literal' );
 
 /**
  * Accesses the quoted internals of a Z99/Quote and attempts to normalize them.
@@ -62,18 +60,11 @@ function unquoteBrashly( someQuote ) {
  * @return {boolean} true if Z1 validates as either Z6 or Z7
  */
 function isRefOrString( Z1 ) {
-	const { ZWrapper } = require( './ZWrapper.js' );
-
-	if ( Z1 instanceof ZWrapper ) {
-		Z1 = Z1.asJSON();
-	}
-	return (
-		( Z6Validator.validate( Z1 ) ) ||
-		( Z9Validator.validate( Z1 ) )
-	);
+	return isZString( Z1 ) || isZReference( Z1 );
 }
 
 function createSchema( Z1 ) {
+	// TODO (T381597): asJSON() will be unnecessary once JSON schema is gone.
 	let Z1K1 = Z1.Z1K1;
 	const { ZWrapper } = require( './ZWrapper.js' );
 	if ( Z1K1 instanceof ZWrapper ) {
@@ -82,7 +73,7 @@ function createSchema( Z1 ) {
 	if ( isRefOrString( Z1 ) ) {
 		return normalFactory.create( Z1K1 );
 	}
-	if ( validatesAsReference( Z1K1 ).isValid() ) {
+	if ( isZReference( Z1K1 ) ) {
 		if ( isUserDefined( Z1K1.Z9K1 ) ) {
 			throw new Error( `Tried to create schema for unrecognized ZID ${ Z1K1.Z9K1 }` );
 		}
@@ -117,16 +108,14 @@ function isError( Z1 ) {
 function isGenericType( Z1 ) {
 	// TODO (T296658): Use the GENERIC schema.
 	try {
-		let Z1K1 = Z1.Z1K1;
 		const { ZWrapper } = require( './ZWrapper.js' );
 		let keys;
 		if ( Z1 instanceof ZWrapper ) {
-			Z1K1 = Z1.asJSONEphemeral().Z1K1;
 			keys = Z1.keys();
 		} else {
 			keys = Object.keys( Z1 );
 		}
-		if ( !validatesAsFunctionCall( Z1K1 ).isValid() ) {
+		if ( !isZFunctionCall( Z1.Z1K1 ) ) {
 			return false;
 		}
 		const localKeyRegex = /K[1-9]\d*$/;
@@ -200,6 +189,8 @@ function responseEnvelopeContainsError( envelope ) {
  * @return {boolean} true if Z22K1 is not Z24 / Void; false otherwise
  */
 function responseEnvelopeContainsValue( responseEnvelope ) {
+	// TODO (T381597): Use the findBadPath algorithm to implement isZObject;
+	// eliminate asJSON here.
 	const Z22K1 = responseEnvelope.Z22K1.asJSON();
 	return (
 		validatesAsZObject( Z22K1 ).isValid() &&

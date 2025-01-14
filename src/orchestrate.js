@@ -1,8 +1,7 @@
 'use strict';
 
 const normalize = require( '../function-schemata/javascript/src/normalize.js' );
-const { makeMappedResultEnvelope, setMetadataValues, wrapInZ9, wrapInQuote } = require( '../function-schemata/javascript/src/utils.js' );
-const { validatesAsFunctionCall } = require( '../function-schemata/javascript/src/schema.js' );
+const { isZFunctionCall, makeMappedResultEnvelope, setMetadataValues, wrapInZ9, wrapInQuote } = require( '../function-schemata/javascript/src/utils.js' );
 const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error.js' );
 const ErrorFormatter = require( '../function-schemata/javascript/src/errorFormatter.js' );
 const { execute } = require( './execute.js' );
@@ -22,13 +21,12 @@ const os = require( 'os' );
  * @return {Object} a Z22 as described above
  */
 function Z7OrError( zobject ) {
-	const status = validatesAsFunctionCall( zobject );
-	if ( status.isValid() ) {
+	if ( isZFunctionCall( zobject ) ) {
 		return makeMappedResultEnvelope( zobject, null );
 	}
 	return makeMappedResultEnvelope(
 		null,
-		makeErrorInNormalForm( error.object_type_mismatch, [ wrapInZ9( 'Z7' ), wrapInQuote( zobject ), status.getZ5() ] )
+		makeErrorInNormalForm( error.object_type_mismatch, [ wrapInZ9( 'Z7' ), wrapInQuote( zobject ) ] )
 	);
 }
 

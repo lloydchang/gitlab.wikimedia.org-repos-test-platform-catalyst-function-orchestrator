@@ -29,11 +29,15 @@ const {
 	getError,
 	isGlobalKey,
 	isString,
+	isZArgumentReference,
+	isZFunctionCall,
+	isZReference,
+	isZString,
+	isZType,
 	setMetadataValues,
 	wrapInQuote,
 	wrapInKeyReference
 } = require( '../function-schemata/javascript/src/utils.js' );
-const { validatesAsArgumentReference, validatesAsFunctionCall, validatesAsReference, validatesAsString, validatesAsType } = require( '../function-schemata/javascript/src/schema.js' );
 const { compareTypes } = require( '../function-schemata/javascript/src/compareTypes.js' );
 const ErrorFormatter = require( '../function-schemata/javascript/src/errorFormatter.js' );
 
@@ -59,13 +63,6 @@ async function validateAsType( Z1, invariants, typeZObject = null ) {
 	if ( isString( resolvedType ) ) {
 		resolvedType = wrapInZ9( resolvedType );
 	}
-	if ( typeZObject instanceof ZWrapper ) {
-		typeZObject = typeZObject.asJSON();
-	}
-	let resolvedTypeJSON = resolvedType;
-	if ( resolvedType instanceof ZWrapper ) {
-		resolvedTypeJSON = resolvedType.asJSON();
-	}
 
 	// Run type comparison if typeZObject is provided.
 	if ( typeZObject !== null ) {
@@ -86,7 +83,7 @@ async function validateAsType( Z1, invariants, typeZObject = null ) {
 		callTuples.push(
 			[
 				runTypeComparison,
-				[ resolvedTypeJSON, typeZObject ],
+				[ resolvedType, typeZObject ],
 				'runTypeComparison' ] );
 	}
 	const genericSchemaValidatorZID = 'Z831';
@@ -96,7 +93,7 @@ async function validateAsType( Z1, invariants, typeZObject = null ) {
 	// same function twice by comparing Z8K5 references.
 	//
 	// TODO (T327870): Also run the validator for typeZObject?
-	if ( validatesAsType( resolvedTypeJSON ).isValid() ) {
+	if ( isZType( resolvedType ) ) {
 		await ( resolvedType.resolveEphemeral( [ 'Z4K3' ], invariants ) );
 		const validatorZ8 = resolvedType.Z4K3;
 		if ( findFunctionIdentity( validatorZ8 ).Z9K1 !== genericSchemaValidatorZID ) {
@@ -206,8 +203,8 @@ async function eagerlyEvaluate(
 	zobject, invariants, ignoreList, resolveInternals, doValidate, keyList = null ) {
 	if (
 		!( zobject instanceof ZWrapper ) ||
-			validatesAsString( zobject ).isValid() ||
-			validatesAsReference( zobject ).isValid() ) {
+			isZString( zobject ) ||
+			isZReference( zobject ) ) {
 		return null;
 	}
 
@@ -231,22 +228,22 @@ async function eagerlyEvaluate(
 		'Z99K1'
 	] );
 
-	function doResolve( key, someObject, someObjectJSON ) {
+	function doResolve( key, someObject ) {
 		if (
-			validatesAsArgumentReference( someObjectJSON ).isValid() &&
+			isZArgumentReference( someObject ) &&
 			!( ignoreList.has( MutationType.ARGUMENT_REFERENCE ) ) ) {
-			if ( someObject.getScope().hasVariable( someObjectJSON.Z18K1.Z6K1 ) ) {
+			if ( someObject.getScope().hasVariable( someObject.Z18K1.Z6K1 ) ) {
 				return true;
 			}
 			return false;
 		}
 		if (
-			validatesAsReference( someObjectJSON ).isValid() &&
+			isZReference( someObject ) &&
 			!( ignoreList.has( MutationType.REFERENCE ) ) ) {
 			return true;
 		}
 		if (
-			validatesAsFunctionCall( someObjectJSON ).isValid() &&
+			isZFunctionCall( someObject ) &&
 			!( ignoreList.has( MutationType.FUNCTION_CALL ) ) ) {
 			return true;
 		}
@@ -259,6 +256,7 @@ async function eagerlyEvaluate(
 		typeIdentity = zobject.Z1K1;
 		identityKeys = new Set();
 	} else {
+		// TODO (T383574): This should use createZObjectKey.
 		typeIdentity = JSON.stringify( findTypeIdentity( zobject.Z1K1 ).asJSON() );
 		identityKeys = await getIdentityKeys( zobject, invariants );
 	}
@@ -284,11 +282,7 @@ async function eagerlyEvaluate(
 		}
 		const nextKeyList = new KeyList( key, keyList, typeIdentity );
 		const oldValue = zobject[ key ];
-		let oldValueJSON = oldValue;
-		if ( oldValueJSON instanceof ZWrapper ) {
-			oldValueJSON = oldValueJSON.asJSON();
-		}
-		if ( doResolve( key, oldValue, oldValueJSON ) ) {
+		if ( doResolve( key, oldValue ) ) {
 			const valueEnvelope = await ( oldValue.resolve(
 				invariants, ignoreList, resolveInternals, doValidate ) );
 			// It's okay for some Z18s not to have values assigned.
@@ -820,11 +814,7 @@ async function executeInternal(
 		// for Composition and Evaluated implementations.
 		// TODO( T321998 ): If an ID key is added to Z14, this can be removed
 		let ZID = null;
-		// We do not call validatesAsReference here. If we did, we would first
-		// need to call asJSON() on tail.K1. This is an expensive operation if Z14
-		// is not a reference. Because we are only interested in literal
-		// references here, it is safe just to check whether Z9K1 is undefined.
-		if ( tail.K1.Z9K1 !== undefined ) {
+		if ( isZReference( tail.K1 ) ) {
 			ZID = tail.K1.Z9K1;
 		}
 		const Z14Envelope = await tail.resolveEphemeral(
@@ -969,11 +959,7 @@ async function resolveDanglingReferences( zobject, invariants ) {
 	}
 	for ( const key of zobject.keys() ) {
 		const oldValue = zobject[ key ];
-		let oldValueJSON = oldValue;
-		if ( oldValueJSON instanceof ZWrapper ) {
-			oldValueJSON = oldValueJSON.asJSON();
-		}
-		if ( validatesAsArgumentReference( oldValueJSON ).isValid() ) {
+		if ( isZArgumentReference( oldValue ) ) {
 			const valueEnvelope = await ( oldValue.resolve(
 				invariants, /* ignoreList= */ new Set( [
 					MutationType.REFERENCE, MutationType.FUNCTION_CALL,
