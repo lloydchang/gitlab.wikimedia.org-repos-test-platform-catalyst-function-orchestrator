@@ -13,6 +13,11 @@ const {
 const normalize = require( '../function-schemata/javascript/src/normalize.js' );
 const { convertItem, convertLexeme, convertLexemeForm, convertLexemeSense } = require( './transform.js' );
 
+const ReferenceType = Object.freeze( {
+	WIKIDATA_OBJECT: Symbol( 'ReferenceType.WIKIDATA_OBJECT' ),
+	ZOBJECT: Symbol( 'ReferenceType.ZOBJECT' )
+} );
+
 class ReferenceResolver {
 
 	constructor(
@@ -27,10 +32,162 @@ class ReferenceResolver {
 		this.wikidataUri_ = wikidataUri;
 		this.wikifunctionsVirtualHost_ = wikifunctionsVirtualHost;
 		this.wikidataVirtualHost_ = wikidataVirtualHost;
-		this.referencePreCache = new Map();
-		this.referenceCache = new Map();
+		this.referencePreCaches = new Map();
+		this.referenceCaches = new Map();
+		for ( const referenceType of Object.values( ReferenceType ) ) {
+			this.referencePreCaches.set( referenceType, new Map() );
+			this.referenceCaches.set( referenceType, new Map() );
+		}
 		this.useWikidata_ = useWikidata;
 		this.logThis_ = logThis;
+	}
+
+	/**
+	 * Dereferences an iterable of IDs, consulting the local cache and pre-
+	 * cache in case any of the IDs has already been resolved
+	 * (or is in the process of being resolved).
+	 *
+	 * @param {Array} theIDs IDs to be resolved.
+	 * @param {symbol} referenceType ReferenceType, as defined above
+	 * @param {Function} fetchCallback Callback returning an Array of Promises
+	 *      to be called for IDs that cannot be resolved locally (e.g., by
+	 *      consulting the cache)
+	 * @return {Map} Map ID -> resolved object
+	 */
+	async dereferenceWithCaching( theIDs, referenceType, fetchCallback ) {
+		const unresolved = new Set( theIDs );
+		const toResolve = new Set();
+		const dereferenced = new Map();
+		const resolutionPromises = [];
+		const referencePreCache = this.referencePreCaches.get( referenceType );
+		const referenceCache = this.referenceCaches.get( referenceType );
+
+		for ( const theID of unresolved ) {
+			// Case 1: Object is already in the cache, so just return that.
+			const previouslyDereferenced = referenceCache.get( theID );
+			if ( previouslyDereferenced !== undefined ) {
+				dereferenced.set( theID, previouslyDereferenced );
+				continue;
+			}
+
+			if ( referenceType === ReferenceType.ZOBJECT ) {
+				// Importing here instead of at top-level to avoid circular reference.
+				const { resolveBuiltinReference } = require( './builtins.js' );
+				// Case 2: Object is a built-in, so the reference can be resolved
+				// directly within the orchestrator without performing a fetch.
+				const builtin = resolveBuiltinReference( theID );
+				if ( builtin !== null ) {
+					const builtinZ2 = makeMappedResultEnvelope( { Z2K1: { Z1K1: 'Z6', Z6K1: theID }, Z2K2: builtin } );
+					referenceCache.set( theID, builtinZ2 );
+					dereferenced.set( theID, builtinZ2 );
+					continue;
+				}
+			}
+
+			// Case 3: Object is already being dereferenced elsewhere.
+			// Wait for that to finish, then retrieve from the regular cache.
+			const preCachePromise = referencePreCache.get( theID );
+			if ( preCachePromise !== undefined ) {
+				const { promiseForID } = preCachePromise;
+				resolutionPromises.push( ( async () => {
+					await promiseForID;
+					dereferenced.set( theID, referenceCache.get( theID ) );
+				} )() );
+				continue;
+			}
+
+			// Case 4: This is the first time we've heard of this ZID.
+			// Mark it for resolution.
+			toResolve.add( theID );
+			let resolveForID;
+			const promiseForID = new Promise( ( resolve ) => {
+				resolveForID = resolve;
+			} );
+			referencePreCache.set( theID, {
+				resolveForID,
+				promiseForID
+			} );
+		}
+
+		if ( toResolve.size > 0 ) {
+			const newlyResolved = await Promise.all( fetchCallback( toResolve ) );
+			for ( const [ theID, dereferencedZObject ] of newlyResolved ) {
+				dereferenced.set( theID, dereferencedZObject );
+				referenceCache.set( theID, dereferencedZObject );
+				// Value for theID is now set in referenceCache,
+				// so we can resolve the corresponding pre-cache Promise.
+				const { resolveForID } = referencePreCache.get( theID );
+				resolveForID();
+			}
+		}
+
+		await Promise.all( resolutionPromises );
+		return dereferenced;
+	}
+
+	/**
+	 * Assembles the wikilambda_fetch request for unresolved ZIDs.
+	 * This function is intended to be passed as a callback to
+	 * dereferenceWithCaching.
+	 *
+	 * @param {Set} toResolve A Set of unresolved ZIDs.
+	 * @return {Array[Promise]} An Array of Promises, each of which will return
+	 *      the pair [ZID, dereferencedZObject]
+	 */
+	fetchZIDs( toResolve ) {
+		const resultPromises = [];
+		if ( this.wikiUri_ === null ) {
+			return resultPromises;
+		}
+		const url = new URL( this.wikiUri_ );
+		url.searchParams.append( 'action', 'wikilambda_fetch' );
+		url.searchParams.append( 'format', 'json' );
+		// (T362271) Manually set the ignored 'uselang' value to 'content',
+		// so requests cache
+		url.searchParams.append( 'uselang', 'content' );
+		const zIDsToFetch = [ ...toResolve ].join( '|' );
+		url.searchParams.append( 'zids', zIDsToFetch );
+
+		const fetchOptions = { method: 'GET' };
+		if ( this.wikifunctionsVirtualHost_ !== null ) {
+			fetchOptions.headers = { Host: this.wikifunctionsVirtualHost_ };
+		}
+
+		const fetchPromise = ( async () => {
+			if ( this.logThis_ ) {
+				const logMessage = `orchestrator start fetching ZIDs <${ zIDsToFetch }> from URI <${ url.toString() }> with host <${ this.wikifunctionsVirtualHost_ }> ...`;
+				this.logThis_( 'debug', logMessage );
+			}
+			const fetched = await fetch( url, fetchOptions );
+			if ( this.logThis_ ) {
+				const logMessage = `... orchestrator final fetching ZIDs <${ zIDsToFetch }>`;
+				this.logThis_( 'debug', logMessage );
+			}
+			const fetchedJSON = await fetched.json();
+			return fetchedJSON;
+		} )();
+
+		for ( const ZID of toResolve ) {
+			resultPromises.push( ( async () => {
+				const result = await fetchPromise;
+				const fetchResult = result[ ZID ];
+				let dereferencedZObject;
+				if ( fetchResult === undefined ) {
+					dereferencedZObject = makeMappedResultEnvelope(
+						null,
+						makeErrorInNormalForm(
+							error.zid_not_found,
+							[ ZID ]
+						)
+					);
+				} else {
+					const zobject = JSON.parse( fetchResult.wikilambda_fetch );
+					dereferencedZObject = normalize( zobject );
+				}
+				return [ ZID, dereferencedZObject ];
+			} )() );
+		}
+		return resultPromises;
 	}
 
 	/**
@@ -40,171 +197,64 @@ class ReferenceResolver {
 	 * @return {Object} An object mapping ZIDs to Z22s (envelopes)
 	 */
 	async dereferenceZObjects( ZIDs ) {
-		// Importing here instead of at top-level to avoid circular reference.
-		const { resolveBuiltinReference } = require( './builtins.js' );
-		const unresolved = new Set( ZIDs );
-		const toResolve = new Set();
-		const dereferenced = new Map();
-		const resolutionPromises = [];
+		return await this.dereferenceWithCaching(
+			ZIDs, ReferenceType.ZOBJECT, this.fetchZIDs.bind( this ) );
+	}
 
-		for ( const ZID of unresolved ) {
-			// Case 1: Object is already in the cache, so just return that.
-			const previouslyDereferenced = this.referenceCache.get( ZID );
-			if ( previouslyDereferenced !== undefined ) {
-				dereferenced.set( ZID, previouslyDereferenced );
-				continue;
-			}
-
-			// Case 2: Object is a built-in, so the reference can be resolved
-			// directly within the orchestrator without performing a fetch.
-			const builtin = resolveBuiltinReference( ZID );
-			if ( builtin !== null ) {
-				const builtinZ2 = makeMappedResultEnvelope( { Z2K1: { Z1K1: 'Z6', Z6K1: ZID }, Z2K2: builtin } );
-				this.referenceCache.set( ZID, builtinZ2 );
-				dereferenced.set( ZID, builtinZ2 );
-				continue;
-			}
-
-			// Case 3: Object is already being dereferenced elsewhere.
-			// Wait for that to finish, then retrieve from the regular cache.
-			const preCachePromise = this.referencePreCache.get( ZID );
-			if ( preCachePromise !== undefined ) {
-				const { promiseForZID } = preCachePromise;
-				resolutionPromises.push( ( async () => {
-					await promiseForZID;
-					dereferenced.set( ZID, this.referenceCache.get( ZID ) );
-				} )() );
-				continue;
-			}
-
-			// Case 4: This is the first time we've heard of this ZID.
-			// Mark it for resolution.
-			toResolve.add( ZID );
-			let resolveForZID;
-			const promiseForZID = new Promise( ( resolve ) => {
-				resolveForZID = resolve;
-			} );
-			this.referencePreCache.set( ZID, {
-				resolveForZID,
-				promiseForZID
-			} );
+	/**
+	 * Gets the JSON for a given Wikidata entity identifier, which must exist on Wikidata.
+	 * The JSON returned has the form { entities: { ID: { <entity> } } }
+	 *
+	 * If the ID doesn't exist in Wikidata, Wikidata returns a 404, so we throw a custom Error with
+	 * type "not-found". If it returns a 200 but isn't valid JSON, we throw one with "invalid-json".
+	 *
+	 * @param {string} ID A Wikidata entity identifier to fetch
+	 * @return {Promise} An object containing the JSON representation of the given entity
+	 * @throws {Error} If wikidataUri_ is null, or if fetch returns invalid JSON
+	 */
+	async retrieveWikidataEntity( ID ) {
+		if ( this.wikidataUri_ === null ) {
+			throw new Error( 'wikidataUri has no value' );
 		}
 
-		// If there are any ZIDs still to resolve, consult the wiki.
-		if ( ( this.wikiUri_ !== null ) && ( toResolve.size > 0 ) ) {
-			const url = new URL( this.wikiUri_ );
-			url.searchParams.append( 'action', 'wikilambda_fetch' );
-			url.searchParams.append( 'format', 'json' );
-			// (T362271) Manually set the ignored 'uselang' value to 'content', so requests cache
-			url.searchParams.append( 'uselang', 'content' );
-			const zIDsToFetch = [ ...unresolved ].join( '|' );
-			url.searchParams.append( 'zids', zIDsToFetch );
-
-			const fetchOptions = { method: 'GET' };
-			if ( this.wikifunctionsVirtualHost_ !== null ) {
-				fetchOptions.headers = { Host: this.wikifunctionsVirtualHost_ };
-			}
-
-			const fetchPromise = ( async () => {
-				if ( this.logThis_ ) {
-					const logMessage = `orchestrator start fetching ZIDs <${ zIDsToFetch }> from URI <${ url.toString() }> with host <${ this.wikifunctionsVirtualHost_ }> ...`;
-					this.logThis_( 'debug', logMessage );
-				}
-				const fetched = await fetch( url, fetchOptions );
-				if ( this.logThis_ ) {
-					const logMessage = `... orchestrator final fetching ZIDs <${ zIDsToFetch }>`;
-					this.logThis_( 'debug', logMessage );
-				}
-				const fetchedJSON = await fetched.json();
-				return fetchedJSON;
-			} )();
-			resolutionPromises.push( fetchPromise );
-
-			for ( const ZID of toResolve ) {
-				resolutionPromises.push( ( async () => {
-					const result = await fetchPromise;
-					const fetchResult = result[ ZID ];
-					let dereferencedZObject;
-					if ( fetchResult === undefined ) {
-						dereferencedZObject = makeMappedResultEnvelope(
-							null,
-							makeErrorInNormalForm(
-								error.zid_not_found,
-								[ ZID ]
-							)
-						);
-					} else {
-						const zobject = JSON.parse( fetchResult.wikilambda_fetch );
-						dereferencedZObject = normalize( zobject );
-					}
-					dereferenced.set( ZID, dereferencedZObject );
-					this.referenceCache.set( ZID, dereferencedZObject );
-					// Value for ZID is now set in this.referenceCache,
-					// so we can resolve the corresponding pre-cache Promise.
-					const { resolveForZID } = this.referencePreCache.get( ZID );
-					resolveForZID();
-				} )() );
-			}
+		const url = new URL( this.wikidataUri_ );
+		url.pathname = '/wiki/Special:EntityData/' + ID + '.json';
+		const fetchOptions = { method: 'GET' };
+		if ( this.wikidataVirtualHost_ !== null ) {
+			fetchOptions.headers = { Host: this.wikidataVirtualHost_ };
 		}
 
-		await Promise.all( resolutionPromises );
-		return dereferenced;
-	}
+		if ( this.logThis_ ) {
+			const logMessage = `orchestrator start fetching Wikidata entity <${ ID }> from URI <${ url.toString() }> with host <${ this.wikidataVirtualHost_ }> ...`;
+			this.logThis_( 'debug', logMessage );
+		}
+		const fetched = await fetch( url, fetchOptions );
+		if ( this.logThis_ ) {
+			const logMessage = `... orchestrator finish fetching Wikidata entity <${ ID }>`;
+			this.logThis_( 'debug', logMessage );
+		}
 
-	/**
-	 * Gets the ZObject (instance of Z6001) corresponding to the item with the given ID.
-	 *
-	 * @param {string} IID Wikidata entity identifier to fetch.
-	 * @return {Promise} Z22 (envelope), containing the desired ZObject or an error
-	 */
-	async dereferenceItem( IID ) {
-		return await this.dereferenceWikidataEntity(
-			IID,
-			isItemId,
-			convertItem
-		);
-	}
+		// If we got back a 404, return a proper error
+		if ( fetched.status === 404 ) {
+			const theError = new Error( `Fetched Wikidata entity <${ ID }> entity not found` );
+			// Note that this isn't a standard property, we're just mucking with the Error object
+			theError.type = 'not-found';
+			throw theError;
+		}
 
-	/**
-	 * Gets the ZObject (instance of Z6004) corresponding to the lexeme form with the given ID.
-	 *
-	 * @param {string} LFID Wikidata entity identifier to fetch.
-	 * @return {Promise} Z22 (envelope), containing the desired ZObject or an error
-	 */
-	async dereferenceLexemeForm( LFID ) {
-		return await this.dereferenceWikidataEntity(
-			LFID,
-			isLexemeFormId,
-			convertLexemeForm
-		);
-	}
+		const fetchedString = await fetched.text();
+		try {
+			return JSON.parse( fetchedString );
+		} catch ( e ) {
+			// If we didn't get JSON back over the wire, e.g. a network issue, return an error
+			const logMessage = `Fetched Wikidata entity for <${ ID }> isn't JSON; value: <${ fetchedString }>`;
+			this.logThis_( 'error', logMessage );
 
-	/**
-	 * Gets the ZObject (instance of Z6005) corresponding to the lexeme with the given ID.
-	 *
-	 * @param {string} LID to fetch.
-	 * @return {Promise} Z22 (envelope), containing the desired ZObject or an error
-	 */
-	async dereferenceLexeme( LID ) {
-		return await this.dereferenceWikidataEntity(
-			LID,
-			isLexemeId,
-			convertLexeme
-		);
-	}
-
-	/**
-	 * Gets the ZObject (instance of Z6006) corresponding to the lexeme sense with the given ID.
-	 *
-	 * @param {string} LSID Wikidata entity identifier to fetch.
-	 * @return {Promise} Z22 (envelope), containing the desired ZObject or an error
-	 */
-	async dereferenceLexemeSense( LSID ) {
-		return await this.dereferenceWikidataEntity(
-			LSID,
-			isLexemeSenseId,
-			convertLexemeSense
-		);
+			const theError = new Error( logMessage );
+			// Note that this isn't a standard property, we're just mucking with the Error object
+			theError.type = 'invalid-json';
+			throw theError;
+		}
 	}
 
 	/**
@@ -275,61 +325,78 @@ class ReferenceResolver {
 	}
 
 	/**
-	 * Gets the JSON for a given Wikidata entity identifier, which must exist on Wikidata.
-	 * The JSON returned has the form { entities: { ID: { <entity> } } }
+	 * Assembles the fetch request for unresolved Wikidata IDs.
+	 * This function is intended to be passed as a callback to
+	 * dereferenceWithCaching.
 	 *
-	 * If the ID doesn't exist in Wikidata, Wikidata returns a 404, so we throw a custom Error with
-	 * type "not-found". If it returns a 200 but isn't valid JSON, we throw one with "invalid-json".
-	 *
-	 * @param {string} ID A Wikidata entity identifier to fetch
-	 * @return {Promise} An object containing the JSON representation of the given entity
-	 * @throws {Error} If wikidataUri_ is null, or if fetch returns invalid JSON
+	 * @param {Function} isValidId string=>boolean function to check the ID's lexical correctness
+	 * @param {Function} convertToZObject Object=>Object fn to convert Wikidata JSON => ZObject
+	 * @param {Set} toResolve A Set of unresolved Wikidata IDs.
+	 * @return {Array[Promise]} An Array of Promises, each of which will return
+	 *      the pair [ID, dereferencedWikidataObject]
 	 */
-	async retrieveWikidataEntity( ID ) {
-		if ( this.wikidataUri_ === null ) {
-			throw new Error( 'wikidataUri has no value' );
+	fetchWikidataObjects( isValidId, convertToZObject, toResolve ) {
+		const resultPromises = [];
+		for ( const ID of toResolve ) {
+			resultPromises.push( ( async () => {
+				const wikidataObject = await this.dereferenceWikidataEntity(
+					ID, isValidId, convertToZObject );
+				return [ ID, wikidataObject ];
+			} )() );
 		}
-
-		const url = new URL( this.wikidataUri_ );
-		url.pathname = '/wiki/Special:EntityData/' + ID + '.json';
-		const fetchOptions = { method: 'GET' };
-		if ( this.wikidataVirtualHost_ !== null ) {
-			fetchOptions.headers = { Host: this.wikidataVirtualHost_ };
-		}
-
-		if ( this.logThis_ ) {
-			const logMessage = `orchestrator start fetching Wikidata entity <${ ID }> from URI <${ url.toString() }> with host <${ this.wikidataVirtualHost_ }> ...`;
-			this.logThis_( 'debug', logMessage );
-		}
-		const fetched = await fetch( url, fetchOptions );
-		if ( this.logThis_ ) {
-			const logMessage = `... orchestrator finish fetching Wikidata entity <${ ID }>`;
-			this.logThis_( 'debug', logMessage );
-		}
-
-		// If we got back a 404, return a proper error
-		if ( fetched.status === 404 ) {
-			const error = new Error( `Fetched Wikidata entity <${ ID }> entity not found` );
-			// Note that this isn't a standard property, we're just mucking with the Error object
-			error.type = 'not-found';
-			throw error;
-		}
-
-		const fetchedString = await fetched.text();
-
-		// If we didn't get JSON back over the wire, e.g. a network issue, return an error
-		if ( !fetchedString.startsWith( '{' ) ) {
-			const logMessage = `Fetched Wikidata entity for <${ ID }> isn't JSON; value: <${ fetchedString }>`;
-			this.logThis_( 'error', logMessage );
-
-			const error = new Error( logMessage );
-			// Note that this isn't a standard property, we're just mucking with the Error object
-			error.type = 'invalid-json';
-			throw error;
-		}
-
-		return JSON.parse( fetchedString );
+		return resultPromises;
 	}
+
+	async dereferenceSingleWikidataObject( ID, isValidId, convertToZObject ) {
+		const fetchWikidataObjects = this.fetchWikidataObjects.bind(
+			this, isValidId, convertToZObject );
+		const resultMap = await this.dereferenceWithCaching(
+			[ ID ], ReferenceType.WIKIDATA_OBJECT, fetchWikidataObjects );
+		return resultMap.get( ID );
+	}
+
+	/**
+	 * Gets the ZObject (instance of Z6001) corresponding to the item with the given ID.
+	 *
+	 * @param {string} IID Wikidata entity identifier to fetch.
+	 * @return {Promise} Z22 (envelope), containing the desired ZObject or an error
+	 */
+	async dereferenceItem( IID ) {
+		return await this.dereferenceSingleWikidataObject( IID, isItemId, convertItem );
+	}
+
+	/**
+	 * Gets the ZObject (instance of Z6004) corresponding to the lexeme form with the given ID.
+	 *
+	 * @param {string} LFID Wikidata entity identifier to fetch.
+	 * @return {Promise} Z22 (envelope), containing the desired ZObject or an error
+	 */
+	async dereferenceLexemeForm( LFID ) {
+		return await this.dereferenceSingleWikidataObject(
+			LFID, isLexemeFormId, convertLexemeForm );
+	}
+
+	/**
+	 * Gets the ZObject (instance of Z6005) corresponding to the lexeme with the given ID.
+	 *
+	 * @param {string} LID to fetch.
+	 * @return {Promise} Z22 (envelope), containing the desired ZObject or an error
+	 */
+	async dereferenceLexeme( LID ) {
+		return await this.dereferenceSingleWikidataObject( LID, isLexemeId, convertLexeme );
+	}
+
+	/**
+	 * Gets the ZObject (instance of Z6006) corresponding to the lexeme sense with the given ID.
+	 *
+	 * @param {string} LSID Wikidata entity identifier to fetch.
+	 * @return {Promise} Z22 (envelope), containing the desired ZObject or an error
+	 */
+	async dereferenceLexemeSense( LSID ) {
+		return await this.dereferenceSingleWikidataObject(
+			LSID, isLexemeSenseId, convertLexemeSense );
+	}
+
 }
 
 module.exports = { ReferenceResolver };
