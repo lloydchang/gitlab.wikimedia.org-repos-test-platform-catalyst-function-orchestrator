@@ -97,10 +97,9 @@ async function validateAsType( Z1, invariants, typeZObject = null ) {
 		await ( resolvedType.resolveEphemeral( [ 'Z4K3' ], invariants ) );
 		const validatorZ8 = resolvedType.Z4K3;
 		if ( findFunctionIdentity( validatorZ8 ).Z9K1 !== genericSchemaValidatorZID ) {
-			const { runTypeValidatorDynamic } = require( './validation.js' );
 			callTuples.push(
 				[
-					runTypeValidatorDynamic,
+					invariants.doValidateTypes,
 					[ Z1, resolvedType, invariants ],
 					'runTypeValidator' ] );
 		}
@@ -308,6 +307,8 @@ async function eagerlyEvaluate(
 				}
 			}
 		}
+		// Call eagerlyEvaluate directly here.
+		// doEagerlyEvaluate should only be a top-level call.
 		subResultPromises.push( eagerlyEvaluate(
 			zobject[ key ], invariants, ignoreList, resolveInternals, doValidate, nextKeyList ) );
 	}
@@ -354,7 +355,7 @@ class Frame extends BaseFrame {
 		// First evaluate the argument. Evaluation may be eager or shallow
 		// depending on the provided flag.
 		if ( doEagerlyEvaluate ) {
-			const eagerEvaluationEnvelope = await eagerlyEvaluate(
+			const eagerEvaluationEnvelope = await invariants.doEagerlyEvaluate(
 				argument, invariants, /* ignoreList= */ null,
 				resolveInternals, doValidate );
 			if ( eagerEvaluationEnvelope !== null ) {
@@ -508,7 +509,6 @@ async function resolveFunctionInternals( zobject, invariants, doValidate ) {
  * @return {Object|null} either a Z22 containing an error state or null
  */
 async function validateFunctionInternals( zobject, invariants ) {
-	const { runTypeValidatorDynamic } = require( './validation.js' );
 	async function runBuiltinTypeValidator( someObject ) {
 		const theTypeEnvelope = await someObject.Z1K1.resolve(
 			invariants,
@@ -519,7 +519,7 @@ async function validateFunctionInternals( zobject, invariants ) {
 		if ( responseEnvelopeContainsError( theTypeEnvelope ) ) {
 			return theTypeEnvelope;
 		}
-		return await runTypeValidatorDynamic(
+		return await invariants.doValidateTypes(
 			quoteZObject( someObject ), theTypeEnvelope.Z22K1, invariants );
 	}
 	const functionValidationResult = await runBuiltinTypeValidator( zobject.Z7K1 );
@@ -909,7 +909,7 @@ async function executeInternal(
 			[ 'Z22K1' ], invariants, /* ignoreList= */ null,
 			/* resolveInternals= */ true, doValidate ) );
 		if ( doEagerlyEvaluate ) {
-			const subResult = await eagerlyEvaluate(
+			const subResult = await invariants.doEagerlyEvaluate(
 				result.Z22K1, invariants, /* ignoreList= */ null,
 				resolveInternals, doValidate );
 			if ( subResult !== null ) {
@@ -986,6 +986,8 @@ async function resolveDanglingReferences( zobject, invariants ) {
 				}
 			}
 		}
+		// Call resolveDanglingReferences directly here.
+		// doResolveDanglingReferences should only be a top-level call.
 		await resolveDanglingReferences( zobject[ key ], invariants );
 	}
 }
@@ -1032,7 +1034,7 @@ execute = async function (
 		zobject, invariants, doValidate,
 		implementationSelector, resolveInternals, topLevel, doEagerlyEvaluate );
 	if ( topLevel ) {
-		await resolveDanglingReferences( result.Z22K1, invariants );
+		await invariants.doResolveDanglingReferences( result.Z22K1, invariants );
 		result = await validateReturnType( result, zobject, invariants );
 	}
 	if ( invariants !== null ) {
@@ -1056,4 +1058,6 @@ execute = async function (
 	return result;
 };
 
-module.exports = { execute, getArgumentStates };
+module.exports = {
+	eagerlyEvaluate, execute, getArgumentStates, resolveDanglingReferences
+};

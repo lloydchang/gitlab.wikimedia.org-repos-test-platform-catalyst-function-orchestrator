@@ -431,9 +431,11 @@ function getTestInvariants( invariantParameters ) {
 		evalUri,
 		requestId,
 		req,
-		implementationZID,
 		generateFunctionsMetrics,
-		rateLimiter
+		rateLimiter,
+		doValidateTypes,
+		doEagerlyEvaluate,
+		doResolveDanglingReferences
 	} = invariantParameters;
 	let { invariantZIDs } = invariantParameters;
 	// if !empty, dependency injection of Z61 ids from tests
@@ -471,16 +473,11 @@ function getTestInvariants( invariantParameters ) {
 	const invariantConstructorArgs = [
 		resolver, evaluators, orchestratorConfig, getRemainingTime, requestId, testLogger
 	];
-	if ( req !== undefined ) {
-		invariantConstructorArgs.push( req );
-	}
-	if ( implementationZID !== undefined ) {
-		invariantConstructorArgs.push( implementationZID );
-	}
-	// if rateLimiter is provided, bypass the Invariants constructor's default
-	if ( rateLimiter !== undefined ) {
-		invariantConstructorArgs.push( rateLimiter );
-	}
+	invariantConstructorArgs.push( req || null );
+	invariantConstructorArgs.push( rateLimiter || null );
+	invariantConstructorArgs.push( doValidateTypes || null );
+	invariantConstructorArgs.push( doEagerlyEvaluate || null );
+	invariantConstructorArgs.push( doResolveDanglingReferences || null );
 	return new Invariants( ...invariantConstructorArgs );
 }
 

@@ -11,7 +11,9 @@ const softwareLanguages = readJSON( dataDir( 'definitions/softwareLanguages.json
 class Invariants {
 	constructor(
 		resolver, evaluators, orchestratorConfig, getRemainingTime,
-		requestId, logger, req = null, rateLimiter = null ) {
+		requestId, logger, req = null, rateLimiter = null,
+		doValidateTypes = null, doEagerlyEvaluate = null,
+		doResolveDanglingReferences = null ) {
 		this.resolver_ = resolver;
 		this.languageToEvaluatorIndex_ = new Map();
 		this.orchestratorConfig_ = Object.freeze( orchestratorConfig );
@@ -66,6 +68,33 @@ class Invariants {
 		Object.defineProperty( this, 'rateLimiter', {
 			get: function () {
 				return this.rateLimiter_;
+			}
+		} );
+		if ( doValidateTypes === null ) {
+			const { runTypeValidatorDynamic } = require( './validation.js' );
+			doValidateTypes = runTypeValidatorDynamic;
+		}
+		Object.defineProperty( this, 'doValidateTypes', {
+			get: function () {
+				return doValidateTypes;
+			}
+		} );
+		if ( doEagerlyEvaluate === null ) {
+			const { eagerlyEvaluate } = require( './execute.js' );
+			doEagerlyEvaluate = eagerlyEvaluate;
+		}
+		Object.defineProperty( this, 'doEagerlyEvaluate', {
+			get: function () {
+				return doEagerlyEvaluate;
+			}
+		} );
+		if ( doResolveDanglingReferences === null ) {
+			const { resolveDanglingReferences } = require( './execute.js' );
+			doResolveDanglingReferences = resolveDanglingReferences;
+		}
+		Object.defineProperty( this, 'doResolveDanglingReferences', {
+			get: function () {
+				return doResolveDanglingReferences;
 			}
 		} );
 	}
