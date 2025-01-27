@@ -258,7 +258,7 @@ class ReferenceResolver {
 	}
 
 	/**
-	 * Retrieves JSON for the given Wikidata identifier ID, which must exist on Wikidata,
+	 * Fetches JSON for the given Wikidata identifier ID, which must exist on Wikidata,
 	 * and constructs the corresponding ZObject.
 	 *
 	 * @param {string} ID Wikidata entity identifier to fetch.
@@ -266,7 +266,7 @@ class ReferenceResolver {
 	 * @param {Function} convertToZObject Object=>Object fn to convert Wikidata JSON => ZObject
 	 * @return {Promise} Z22 (envelope), containing the desired ZObject or an error
 	 */
-	async dereferenceWikidataEntity( ID, isValidId, convertToZObject ) {
+	async fetchWikidataEntity( ID, isValidId, convertToZObject ) {
 		if ( this.useWikidata_ === false ) {
 			return makeMappedResultEnvelope(
 				null,
@@ -292,7 +292,7 @@ class ReferenceResolver {
 			result = result.entities[ ID ];
 		} catch ( err ) {
 			if ( this.logThis_ ) {
-				const logMessage = `Caught error in dereferenceWikidataEntity:\n  ${ err }`;
+				const logMessage = `Caught error in fetchWikidataEntity:\n  ${ err }`;
 				this.logThis_( 'error', logMessage );
 			}
 			let zerror;
@@ -313,7 +313,7 @@ class ReferenceResolver {
 			return makeMappedResultEnvelope( zobject, null );
 		} catch ( err ) {
 			if ( this.logThis_ ) {
-				const logMessage = `Caught JSON error in dereferenceWikidataEntity:\n  ${ err }`;
+				const logMessage = `Caught JSON error in fetchWikidataEntity:\n  ${ err }`;
 				this.logThis_( 'error', logMessage );
 			}
 			return makeMappedResultEnvelope(
@@ -335,11 +335,11 @@ class ReferenceResolver {
 	 * @return {Array[Promise]} An Array of Promises, each of which will return
 	 *      the pair [ID, dereferencedWikidataObject]
 	 */
-	fetchWikidataObjects( isValidId, convertToZObject, toResolve ) {
+	fetchWikidataEntities( isValidId, convertToZObject, toResolve ) {
 		const resultPromises = [];
 		for ( const ID of toResolve ) {
 			resultPromises.push( ( async () => {
-				const wikidataObject = await this.dereferenceWikidataEntity(
+				const wikidataObject = await this.fetchWikidataEntity(
 					ID, isValidId, convertToZObject );
 				return [ ID, wikidataObject ];
 			} )() );
@@ -348,10 +348,10 @@ class ReferenceResolver {
 	}
 
 	async dereferenceSingleWikidataObject( ID, isValidId, convertToZObject ) {
-		const fetchWikidataObjects = this.fetchWikidataObjects.bind(
+		const fetchWikidataEntities = this.fetchWikidataEntities.bind(
 			this, isValidId, convertToZObject );
 		const resultMap = await this.dereferenceWithCaching(
-			[ ID ], ReferenceType.WIKIDATA_OBJECT, fetchWikidataObjects );
+			[ ID ], ReferenceType.WIKIDATA_OBJECT, fetchWikidataEntities );
 		return resultMap.get( ID );
 	}
 
