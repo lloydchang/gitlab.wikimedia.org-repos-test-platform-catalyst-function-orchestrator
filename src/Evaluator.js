@@ -86,7 +86,7 @@ class Evaluator {
 			this.invariants_.requestId,
 			true );
 
-		this.invariants_.logger.log( 'debug',
+		this.invariants_.logger.log( 'info',
 			{ message: 'calling Evaluator in orchestrator...', requestId: this.invariants_.requestId }
 		);
 
@@ -98,7 +98,7 @@ class Evaluator {
 			}
 		);
 
-		this.invariants_.logger.log( 'debug',
+		this.invariants_.logger.log( 'info',
 			{ message: '...finished calling Evaluator in orchestrator', requestId: this.invariants_.requestId }
 		);
 
@@ -138,7 +138,7 @@ class Evaluator {
 				theMessage = theMessage.replace( /^call\s*/, '' );
 				const Z7 = JSON.parse( theMessage );
 				if ( this.invariants_.getRemainingTime() > 0 ) {
-					this.invariants_.logger.log( 'debug',
+					this.invariants_.logger.log( 'info',
 						{ message: 'calling orchestrator...', requestId: this.invariants_.requestId }
 					);
 
@@ -146,7 +146,7 @@ class Evaluator {
 						Z7, this.invariants_, /* implementationSelector= */ null,
 						/* returnNormal= */ true ) ).Z22K1;
 
-					this.invariants_.logger.log( 'debug',
+					this.invariants_.logger.log( 'info',
 						{ message: '...finished calling orchestrator', requestId: this.invariants_.requestId }
 					);
 
