@@ -248,7 +248,9 @@ class ReferenceResolver {
 		} catch ( e ) {
 			// If we didn't get JSON back over the wire, e.g. a network issue, return an error
 			const logMessage = `Fetched Wikidata entity for <${ ID }> isn't JSON; value: <${ fetchedString }>`;
-			this.logThis_( 'error', logMessage );
+			if ( this.logThis_ ) {
+				this.logThis_( 'error', logMessage );
+			}
 
 			const theError = new Error( logMessage );
 			// Note that this isn't a standard property, we're just mucking with the Error object
