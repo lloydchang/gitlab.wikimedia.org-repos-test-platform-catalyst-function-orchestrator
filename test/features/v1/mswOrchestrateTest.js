@@ -1283,6 +1283,68 @@ describe( 'orchestrate', () => {
 	);
 
 	attemptOrchestration(
+		/* testName= */ 'Function call to Z6803/Same wikidata statement, equal ZObjects case 1, item value',
+		/* functionCall= */ readJSON( testInputsDir( 'Z6803_equal_1.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_same.json' )
+	);
+
+	attemptOrchestration(
+		/* testName= */ 'Function call to Z6803/Same wikidata statement, equal ZObjects case 1, keys jumbled',
+		/* functionCall= */ readJSON( testInputsDir( 'Z6803_equal_1_keys_jumbled.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_same.json' )
+	);
+
+	attemptOrchestration(
+		/* testName= */ 'Function call to Z6803/Same wikidata statement, equal ZObjects case 2, string value',
+		/* functionCall= */ readJSON( testInputsDir( 'Z6803_equal_2.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_same.json' )
+	);
+
+	attemptOrchestration(
+		/* testName= */ 'Function call to Z6803/Same wikidata statement, equal ZObjects case 3, Z11 value',
+		/* functionCall= */ readJSON( testInputsDir( 'Z6803_equal_3.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_same.json' )
+	);
+
+	attemptOrchestration(
+		/* testName= */ 'Function call to Z6803/Same wikidata statement, different subjects',
+		/* functionCall= */ readJSON( testInputsDir( 'Z6803_different_subjects.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_different.json' )
+	);
+
+	attemptOrchestration(
+		/* testName= */ 'Function call to Z6803/Same wikidata statement, different predicates',
+		/* functionCall= */ readJSON( testInputsDir( 'Z6803_different_predicates.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_different.json' )
+	);
+
+	attemptOrchestration(
+		/* testName= */ 'Function call to Z6803/Same wikidata statement, different values',
+		/* functionCall= */ readJSON( testInputsDir( 'Z6803_different_values.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_different.json' )
+	);
+
+	attemptOrchestration(
+		/* testName= */ 'Function call to Z6803/Same wikidata statement, different ranks',
+		/* functionCall= */ readJSON( testInputsDir( 'Z6803_different_ranks.json' ) ),
+		/* expectedResultFile= */ testOutputsDir( 'expected_different.json' )
+	);
+
+	attemptOrchestration(
+		/* testName= */ 'Function call to Z6803/Same wikidata statement, where first argument is of the wrong type',
+		/* functionCall= */ readJSON( testInputsDir( 'Z6803_first_arg_wrong_type.json' ) ),
+		/* expectedResultFile= */ null,
+		/* expectedErrorFile= */ testOutputsDir( 'Z6803_first_arg_wrong_type_expected.json' )
+	);
+
+	attemptOrchestration(
+		/* testName= */ 'Function call to Z6803/Same wikidata statement, where second argument is of the wrong type',
+		/* functionCall= */ readJSON( testInputsDir( 'Z6803_second_arg_wrong_type.json' ) ),
+		/* expectedResultFile= */ null,
+		/* expectedErrorFile= */ testOutputsDir( 'Z6803_second_arg_wrong_type_expected.json' )
+	);
+
+	attemptOrchestration(
 		/* testName= */ 'Function call to Z6804/Same wikidata lexeme form, with equal ZObjects',
 		/* functionCall= */ readJSON( testInputsDir( 'Z6804_equal.json' ) ),
 		/* expectedResultFile= */ testOutputsDir( 'expected_same.json' )

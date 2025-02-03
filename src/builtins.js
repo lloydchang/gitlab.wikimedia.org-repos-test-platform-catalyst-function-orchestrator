@@ -16,6 +16,7 @@ const {
 	builtInTypes,
 	convertArrayToKnownTypedList,
 	convertZListToItemArray,
+	deepEqual,
 	findFunctionIdentity,
 	findTypeIdentity,
 	getHead,
@@ -368,6 +369,16 @@ function BUILTIN_EQUALS_WIKIDATA_ITEM_( firstItem, secondItem ) {
 function BUILTIN_EQUALS_WIKIDATA_PROPERTY_( firstItem, secondItem ) {
 	return makeMappedResultEnvelope(
 		makeBoolean( ( firstItem.Z6002K1.Z6092K1.Z6K1 === secondItem.Z6002K1.Z6092K1.Z6K1 ) ),
+		null
+	);
+}
+
+function BUILTIN_EQUALS_WIKIDATA_STATEMENT_( first, second ) {
+	// Wikidata statements are small and simple - no container types – so deepEqual is suitable, and
+	// allows for evolution in the content of statements (as constructed by convertStatement in
+	// convert.js).
+	return makeMappedResultEnvelope(
+		makeBoolean( deepEqual( first.asJSON(), second.asJSON() ) ),
 		null
 	);
 }
@@ -1021,6 +1032,7 @@ builtinFunctions.set( 'Z6925', BUILTIN_FETCH_WIKIDATA_LEXEME_ );
 builtinFunctions.set( 'Z6926', BUILTIN_FETCH_WIKIDATA_LEXEME_SENSE_ );
 builtinFunctions.set( 'Z6901', BUILTIN_EQUALS_WIKIDATA_ITEM_ );
 builtinFunctions.set( 'Z6902', BUILTIN_EQUALS_WIKIDATA_PROPERTY_ );
+builtinFunctions.set( 'Z6903', BUILTIN_EQUALS_WIKIDATA_STATEMENT_ );
 builtinFunctions.set( 'Z6904', BUILTIN_EQUALS_WIKIDATA_LEXEME_FORM );
 builtinFunctions.set( 'Z6905', BUILTIN_EQUALS_WIKIDATA_LEXEME );
 builtinFunctions.set( 'Z6906', BUILTIN_EQUALS_WIKIDATA_LEXEME_SENSE );
@@ -1136,7 +1148,7 @@ const implementationZIDs = [
 	 */
 	'Z986', 'Z988', 'Z989', 'Z999', 'Z931',
 	// Wikidata-related implementations
-	'Z6901', 'Z6902', 'Z6904', 'Z6905', 'Z6906',
+	'Z6901', 'Z6902', 'Z6903', 'Z6904', 'Z6905', 'Z6906',
 	'Z6921', 'Z6924', 'Z6925', 'Z6926'
 ];
 
@@ -1146,7 +1158,7 @@ const functionZIDs = [
 	'Z813', 'Z820', 'Z821', 'Z822', 'Z823', 'Z828', 'Z844', 'Z860', 'Z866', 'Z868',
 	'Z872', 'Z873', 'Z876',
 	'Z881', 'Z882', 'Z883', 'Z886', 'Z888', 'Z889', 'Z899', 'Z831',
-	'Z6801', 'Z6802', 'Z6804', 'Z6805', 'Z6806',
+	'Z6801', 'Z6802', 'Z6803', 'Z6804', 'Z6805', 'Z6806',
 	'Z6821', 'Z6824', 'Z6825', 'Z6826'
 ];
 
