@@ -58,6 +58,8 @@ class ZWrapper extends ZWrapperBase {
 		this.keys_ = new Set();
 		this.scope_ = null;
 		this.parent_ = null;
+		this.isValidated_ = false;
+		this.isFullyResolved_ = false;
 	}
 
 	/**
@@ -68,17 +70,23 @@ class ZWrapper extends ZWrapperBase {
 	 * @param {string|Object|ZWrapper} zobjectJSON The JSON representation of the ZObject)
 	 * @param {BaseFrame} scope The ZObject with whose scope this wrapped object exists
 	 * @param {ZWrapper|null} parentPointer pointer pointing to current ZWrapper to parent scope
+	 * @param {boolean} isValidated whether the resulting object is pre-validated
+	 * @param {boolean} isFullyResolved whether the resulting object is fully validated
 	 * @return {ZWrapper|string} new creation of ZWrapper
 	 */
-	static create( zobjectJSON, scope = null, parentPointer = null ) {
+	static create(
+		zobjectJSON, scope = null, parentPointer = null, isValidated = false,
+		isFullyResolved = false
+	) {
 		if ( !scope && !parentPointer ) {
 			throw new Error( 'Missing scope argument' );
 		}
 
-		return ZWrapper.createInternal_( zobjectJSON, scope, parentPointer );
+		return ZWrapper.createInternal_(
+			zobjectJSON, scope, parentPointer, isValidated, isFullyResolved );
 	}
 
-	static createInternal_( zobjectJSON, scope, parentPointer ) {
+	static createInternal_( zobjectJSON, scope, parentPointer, isValidated, isFullyResolved ) {
 		if ( isString( zobjectJSON ) || zobjectJSON instanceof ZWrapper ) {
 			return zobjectJSON;
 		}
@@ -89,8 +97,10 @@ class ZWrapper extends ZWrapperBase {
 			result = new ZWrapper();
 		}
 		result.setScope( scope );
+		result.setIsValidated( isValidated );
+		result.setIsFullyResolved( isFullyResolved );
 		result.parent_ = parentPointer; // will use parent in case scope does not exist
-		result.populateKeys_( zobjectJSON );
+		result.populateKeys_( zobjectJSON, isValidated, isFullyResolved );
 		return result;
 	}
 
@@ -112,12 +122,58 @@ class ZWrapper extends ZWrapperBase {
 		this.scope_ = scope;
 	}
 
+	isValidated() {
+		return this.isValidated_;
+	}
+
+	setIsValidated( isValidated ) {
+		this.isValidated_ = isValidated;
+	}
+
+	/**
+	 * If a ZObject loses "pre-validated" status, then all parent objects
+	 * must also lose that status.
+	 */
+	invalidate() {
+		if ( !this.isValidated_ ) {
+			return;
+		}
+		this.isValidated_ = false;
+		if ( this.parent_ !== null ) {
+			this.parent_.invalidate();
+		}
+	}
+
+	isFullyResolved() {
+		return this.isFullyResolved_;
+	}
+
+	setIsFullyResolved( isFullyResolved ) {
+		this.isFullyResolved_ = isFullyResolved;
+	}
+
+	/**
+	 * If a ZObject loses "fully resolved" status, then all parent objects
+	 * must also lose that status.
+	 */
+	unresolve() {
+		if ( !this.isFullyResolved_ ) {
+			return;
+		}
+		this.isFullyResolved_ = false;
+		if ( this.parent_ !== null ) {
+			this.parent_.unresolve();
+		}
+	}
+
 	/**
 	 * Create the keys for a ZObject and throw an error if faulty input
 	 *
 	 * @param {JSON} zobjectJSON JSON-ified ZObject
+	 * @param {boolean} isValidated whether the resulting object is pre-validated
+	 * @param {boolean} isFullyResolved whether the resulting object is fully validated
 	 */
-	populateKeys_( zobjectJSON ) {
+	populateKeys_( zobjectJSON, isValidated, isFullyResolved ) {
 		let keys;
 		try {
 			keys = Object.keys( zobjectJSON );
@@ -135,7 +191,7 @@ class ZWrapper extends ZWrapperBase {
 			// Do not create ZWrappers for Z99/Quotes.
 			// TODO (T341522): Validate zobjectJSON against the Z99 validator.
 			if ( key !== 'Z99K1' ) {
-				value = ZWrapper.createInternal_( value, null, this );
+				value = ZWrapper.createInternal_( value, null, this, isValidated, isFullyResolved );
 			}
 			this.original_.set( key, value );
 		}
@@ -172,6 +228,8 @@ class ZWrapper extends ZWrapperBase {
 		const result = new ZWrapper();
 		result.scope_ = this.scope_;
 		result.parent_ = parentPointer || this.parent_;
+		result.isValidated_ = this.isValidated_;
+		result.isFullyResolved_ = this.isFullyResolved_;
 		for ( const mapName of [ 'original_', 'resolved_', 'resolvedEphemeral_' ] ) {
 			const thisMap = this[ mapName ];
 			const copyMap = result[ mapName ];
@@ -205,6 +263,21 @@ class ZWrapper extends ZWrapperBase {
 		return this.original_.get( key );
 	}
 
+	runInvalidateAndUnresolveHeuristics( key, value ) {
+		if ( !( value instanceof ZWrapper ) ) {
+			return;
+		}
+		// TODO (T385476): More heuristics to skip invalidation/unresolution.
+		if ( key === 'Z1K1' ) {
+			return;
+		}
+		this.invalidate();
+		if ( value.isFullyResolved() ) {
+			return;
+		}
+		this.unresolve();
+	}
+
 	/**
 	 * Set the resolved object for the given key.
 	 *
@@ -215,6 +288,7 @@ class ZWrapper extends ZWrapperBase {
 	 */
 	setName( key, value ) {
 		this.resolved_.set( key, value );
+		this.runInvalidateAndUnresolveHeuristics( key, value );
 	}
 
 	/**
@@ -227,6 +301,7 @@ class ZWrapper extends ZWrapperBase {
 	 */
 	setNameEphemeral( key, value ) {
 		this.resolvedEphemeral_.set( key, value );
+		this.runInvalidateAndUnresolveHeuristics( key, value );
 	}
 
 	/**
@@ -284,7 +359,9 @@ class ZWrapper extends ZWrapperBase {
 						if ( responseEnvelopeContainsError( Z22 ) ) {
 							return Z22;
 						}
-						nextObject = ZWrapper.create( Z22.Z22K1.Z2K2, this.scope_, this.parent_ );
+						nextObject = ZWrapper.create(
+							Z22.Z22K1.Z2K2, this.scope_, this.parent_, this.isValidated_,
+							this.isFullyResolved_ );
 						continue;
 					}
 				}
@@ -750,12 +827,12 @@ class ZEnvelopeWrapper extends ZWrapper {
 		} );
 	}
 
-	populateKeys_( zobjectJSON ) {
+	populateKeys_( zobjectJSON, isValidated, isFullyResolved ) {
 		const intermediateObject = {
 			Z1K1: zobjectJSON.Z1K1,
 			Z22K1: zobjectJSON.Z22K1
 		};
-		super.populateKeys_( intermediateObject );
+		super.populateKeys_( intermediateObject, isValidated, isFullyResolved );
 		const envelopeMetadata = zobjectJSON.Z22K2;
 		if ( envelopeMetadata === undefined || isVoid( envelopeMetadata ) ) {
 			return;

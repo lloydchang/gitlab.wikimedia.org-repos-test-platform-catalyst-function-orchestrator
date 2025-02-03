@@ -43,6 +43,27 @@ const ErrorFormatter = require( '../function-schemata/javascript/src/errorFormat
 
 let execute = null;
 
+const GENERIC_SCHEMA_VALIDATOR_ZID_ = 'Z831';
+
+async function maybeAddValidationFunction( Z1, resolvedType, invariants, callTuples ) {
+	if ( Z1.isValidated() ) {
+		return;
+	}
+	if ( !isZType( resolvedType ) ) {
+		return;
+	}
+	await ( resolvedType.resolveEphemeral( [ 'Z4K3' ], invariants ) );
+	const validatorZ8 = resolvedType.Z4K3;
+	if ( findFunctionIdentity( validatorZ8 ).Z9K1 === GENERIC_SCHEMA_VALIDATOR_ZID_ ) {
+		return;
+	}
+	callTuples.push(
+		[
+			invariants.doValidateTypes,
+			[ Z1, resolvedType, invariants ],
+			'runTypeValidator' ] );
+}
+
 async function validateAsType( Z1, invariants, typeZObject = null ) {
 	const wrapInZ9 = ( ZID ) => ZWrapper.create(
 		{
@@ -86,24 +107,13 @@ async function validateAsType( Z1, invariants, typeZObject = null ) {
 				[ resolvedType, typeZObject ],
 				'runTypeComparison' ] );
 	}
-	const genericSchemaValidatorZID = 'Z831';
 
 	// TODO (T301532): Find a more reliable way to signal that no additional
 	// validation needs to be run. Here we just make sure that we won't run the
 	// same function twice by comparing Z8K5 references.
 	//
 	// TODO (T327870): Also run the validator for typeZObject?
-	if ( isZType( resolvedType ) ) {
-		await ( resolvedType.resolveEphemeral( [ 'Z4K3' ], invariants ) );
-		const validatorZ8 = resolvedType.Z4K3;
-		if ( findFunctionIdentity( validatorZ8 ).Z9K1 !== genericSchemaValidatorZID ) {
-			callTuples.push(
-				[
-					invariants.doValidateTypes,
-					[ Z1, resolvedType, invariants ],
-					'runTypeValidator' ] );
-		}
-	}
+	await maybeAddValidationFunction( Z1, resolvedType, invariants, callTuples );
 
 	const Z22 = makeWrappedResultEnvelope( Z1, null );
 	return await returnOnFirstError( Z22, callTuples, /* callback= */null, /* addZ22= */false );
@@ -196,6 +206,26 @@ async function getIdentityKeys( zobject, invariants ) {
 		}
 	);
 	return identityKeys;
+}
+
+async function maybeEagerlyEvaluate(
+	zobject, invariants, ignoreList, resolveInternals, doValidate, keyList = null ) {
+	if ( !( zobject instanceof ZWrapper ) ) {
+		return null;
+	}
+	if ( zobject.isFullyResolved() ) {
+		return null;
+	}
+	if ( isZString( zobject ) || isZReference( zobject ) ) {
+		zobject.setIsFullyResolved( true );
+		return null;
+	}
+	const result = await invariants.doEagerlyEvaluate(
+		zobject, invariants, ignoreList, resolveInternals, doValidate, keyList );
+	if ( result === null ) {
+		zobject.setIsFullyResolved( true );
+	}
+	return result;
 }
 
 async function eagerlyEvaluate(
@@ -307,9 +337,7 @@ async function eagerlyEvaluate(
 				}
 			}
 		}
-		// Call eagerlyEvaluate directly here.
-		// doEagerlyEvaluate should only be a top-level call.
-		subResultPromises.push( eagerlyEvaluate(
+		subResultPromises.push( maybeEagerlyEvaluate(
 			zobject[ key ], invariants, ignoreList, resolveInternals, doValidate, nextKeyList ) );
 	}
 
@@ -319,6 +347,7 @@ async function eagerlyEvaluate(
 		}
 	}
 
+	// zobject.setIsFullyResolved( true );
 	return null;
 }
 
@@ -355,7 +384,7 @@ class Frame extends BaseFrame {
 		// First evaluate the argument. Evaluation may be eager or shallow
 		// depending on the provided flag.
 		if ( doEagerlyEvaluate ) {
-			const eagerEvaluationEnvelope = await invariants.doEagerlyEvaluate(
+			const eagerEvaluationEnvelope = await maybeEagerlyEvaluate(
 				argument, invariants, /* ignoreList= */ null,
 				resolveInternals, doValidate );
 			if ( eagerEvaluationEnvelope !== null ) {
@@ -909,7 +938,7 @@ async function executeInternal(
 			[ 'Z22K1' ], invariants, /* ignoreList= */ null,
 			/* resolveInternals= */ true, doValidate ) );
 		if ( doEagerlyEvaluate ) {
-			const subResult = await invariants.doEagerlyEvaluate(
+			const subResult = await maybeEagerlyEvaluate(
 				result.Z22K1, invariants, /* ignoreList= */ null,
 				resolveInternals, doValidate );
 			if ( subResult !== null ) {
@@ -946,6 +975,16 @@ async function executeInternal(
 	return result;
 }
 
+async function maybeResolveDanglingReferences( zobject, invariants ) {
+	if ( !( zobject instanceof ZWrapper ) ) {
+		return;
+	}
+	if ( zobject.isFullyResolved() ) {
+		return null;
+	}
+	await invariants.doResolveDanglingReferences( zobject, invariants );
+}
+
 /**
  * Helper recursive function that 'resolves' any remaining unresolved nested zobjects
  *
@@ -954,9 +993,6 @@ async function executeInternal(
  * @return {ZWrapper} zobject instance of ZWrapper, key (i.e. Z22) of evaluated ZObject
  */
 async function resolveDanglingReferences( zobject, invariants ) {
-	if ( !( zobject instanceof ZWrapper ) ) {
-		return;
-	}
 	for ( const key of zobject.keys() ) {
 		const oldValue = zobject[ key ];
 		if ( isZArgumentReference( oldValue ) ) {
@@ -986,9 +1022,7 @@ async function resolveDanglingReferences( zobject, invariants ) {
 				}
 			}
 		}
-		// Call resolveDanglingReferences directly here.
-		// doResolveDanglingReferences should only be a top-level call.
-		await resolveDanglingReferences( zobject[ key ], invariants );
+		await maybeResolveDanglingReferences( zobject[ key ], invariants );
 	}
 }
 
@@ -1034,7 +1068,7 @@ execute = async function (
 		zobject, invariants, doValidate,
 		implementationSelector, resolveInternals, topLevel, doEagerlyEvaluate );
 	if ( topLevel ) {
-		await invariants.doResolveDanglingReferences( result.Z22K1, invariants );
+		await maybeResolveDanglingReferences( result.Z22K1, invariants );
 		result = await validateReturnType( result, zobject, invariants );
 	}
 	if ( invariants !== null ) {

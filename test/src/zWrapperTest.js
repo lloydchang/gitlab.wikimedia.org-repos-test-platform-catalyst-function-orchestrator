@@ -5,6 +5,17 @@ const { ZWrapper } = require( '../../src/ZWrapper.js' );
 const { BaseFrame, EmptyFrame } = require( '../../src/frame.js' );
 const { getError } = require( '../../function-schemata/javascript/src/utils.js' );
 
+const NESTED_OBJECT_ = {
+	Z1K1: {
+		Z1K1: 'Z9',
+		Z9K1: 'Z10000'
+	},
+	Z10000K1: {
+		Z1K1: 'Z6',
+		Z6K1: '!'
+	}
+};
+
 describe( 'ZWrapper test', () => {
 
 	it( 'ZWrapper class string construction', () => {
@@ -38,6 +49,135 @@ describe( 'ZWrapper test', () => {
 		assert.throws( () => {
 			ZWrapper.create( aReference, null, undefined );
 		} );
+	} );
+
+	it( 'ZWrapper class construction respects isValidated and isFullyResolved', () => {
+		const validAndResolvedWrapper = ZWrapper.create(
+			NESTED_OBJECT_,
+			/* scope= */ new EmptyFrame(),
+			/* parentPointer= */ null,
+			/* isValidated= */ true,
+			/* isFullyResolved= */ true );
+		assert.deepEqual( validAndResolvedWrapper.isValidated(), true );
+		assert.deepEqual( validAndResolvedWrapper.isFullyResolved(), true );
+		assert.deepEqual( validAndResolvedWrapper.Z1K1.isValidated(), true );
+		assert.deepEqual( validAndResolvedWrapper.Z1K1.isFullyResolved(), true );
+		assert.deepEqual( validAndResolvedWrapper.Z10000K1.isValidated(), true );
+		assert.deepEqual( validAndResolvedWrapper.Z10000K1.isFullyResolved(), true );
+
+		// isValidated and isFullyResolved default to false,
+		// so this object should be invalid and unresolved.
+		const therapyWrapper = ZWrapper.create(
+			NESTED_OBJECT_,
+			/* scope= */ new EmptyFrame(),
+			/* parentPointer= */ null );
+		assert.deepEqual( therapyWrapper.isValidated(), false );
+		assert.deepEqual( therapyWrapper.isFullyResolved(), false );
+		assert.deepEqual( therapyWrapper.Z1K1.isValidated(), false );
+		assert.deepEqual( therapyWrapper.Z1K1.isFullyResolved(), false );
+		assert.deepEqual( therapyWrapper.Z10000K1.isValidated(), false );
+		assert.deepEqual( therapyWrapper.Z10000K1.isFullyResolved(), false );
+	} );
+
+	it( 'ZWrapper.invalidate() propagates up', () => {
+		const theWrapper = ZWrapper.create(
+			NESTED_OBJECT_,
+			/* scope= */ new EmptyFrame(),
+			/* parentPointer= */ null,
+			/* isValidated= */ true,
+			/* isFullyResolved= */ true );
+		assert.deepEqual( theWrapper.isValidated(), true );
+		assert.deepEqual( theWrapper.isFullyResolved(), true );
+		assert.deepEqual( theWrapper.Z1K1.isValidated(), true );
+		assert.deepEqual( theWrapper.Z1K1.isFullyResolved(), true );
+		assert.deepEqual( theWrapper.Z10000K1.isValidated(), true );
+		assert.deepEqual( theWrapper.Z10000K1.isFullyResolved(), true );
+
+		// Now invalidate a child object.
+		theWrapper.Z1K1.invalidate();
+		assert.deepEqual( theWrapper.isValidated(), false );
+		assert.deepEqual( theWrapper.isFullyResolved(), true );
+		assert.deepEqual( theWrapper.Z1K1.isValidated(), false );
+		assert.deepEqual( theWrapper.Z1K1.isFullyResolved(), true );
+		// The other child should not be affected ...
+		assert.deepEqual( theWrapper.Z10000K1.isValidated(), true );
+		assert.deepEqual( theWrapper.Z10000K1.isFullyResolved(), true );
+		// ... until explicitly invalidated.
+		theWrapper.Z10000K1.invalidate();
+		assert.deepEqual( theWrapper.Z10000K1.isValidated(), false );
+	} );
+
+	it( 'ZWrapper.unresolve() propagates up', () => {
+		const theWrapper = ZWrapper.create(
+			NESTED_OBJECT_,
+			/* scope= */ new EmptyFrame(),
+			/* parentPointer= */ null,
+			/* isValidated= */ true,
+			/* isFullyResolved= */ true );
+		assert.deepEqual( theWrapper.isValidated(), true );
+		assert.deepEqual( theWrapper.isFullyResolved(), true );
+		assert.deepEqual( theWrapper.Z1K1.isValidated(), true );
+		assert.deepEqual( theWrapper.Z1K1.isFullyResolved(), true );
+		assert.deepEqual( theWrapper.Z10000K1.isValidated(), true );
+		assert.deepEqual( theWrapper.Z10000K1.isFullyResolved(), true );
+
+		// Now unresolve a child object.
+		theWrapper.Z10000K1.unresolve();
+		assert.deepEqual( theWrapper.isValidated(), true );
+		assert.deepEqual( theWrapper.isFullyResolved(), false );
+		assert.deepEqual( theWrapper.Z10000K1.isValidated(), true );
+		assert.deepEqual( theWrapper.Z10000K1.isFullyResolved(), false );
+		// The other child should not be affected ...
+		assert.deepEqual( theWrapper.Z1K1.isValidated(), true );
+		assert.deepEqual( theWrapper.Z1K1.isFullyResolved(), true );
+		// ... until explicitly unresolved.
+		theWrapper.Z1K1.unresolve();
+		assert.deepEqual( theWrapper.Z1K1.isFullyResolved(), false );
+	} );
+
+	it( 'invalidation and unresolution heuristics', () => {
+		const theWrapper = ZWrapper.create(
+			NESTED_OBJECT_,
+			/* scope= */ new EmptyFrame(),
+			/* parentPointer= */ null,
+			/* isValidated= */ true,
+			/* isFullyResolved= */ true );
+		const badWrapper = ZWrapper.create(
+			NESTED_OBJECT_,
+			/* scope= */ new EmptyFrame(),
+			/* parentPointer= */ null,
+			/* isValidated= */ false,
+			/* isFullyResolved= */ false );
+		const goodWrapper = ZWrapper.create(
+			NESTED_OBJECT_,
+			/* scope= */ new EmptyFrame(),
+			/* parentPointer= */ null,
+			/* isValidated= */ true,
+			/* isFullyResolved= */ true );
+
+		assert.deepEqual( theWrapper.isValidated(), true );
+		assert.deepEqual( theWrapper.isFullyResolved(), true );
+
+		// Original wrapper will be neither invalidated nor unresolved if
+		// Z1K1 is set.
+		theWrapper.setName( 'Z1K1', badWrapper );
+		assert.deepEqual( theWrapper.isValidated(), true );
+		assert.deepEqual( theWrapper.isFullyResolved(), true );
+
+		// Original wrapper will be invalidated if another key is set.
+		// Original wrapper will not be unresolved if the new value
+		// is fully resolved.
+		theWrapper.setName( 'Z10000K1', goodWrapper );
+		assert.deepEqual( theWrapper.isValidated(), false );
+		assert.deepEqual( goodWrapper.isFullyResolved(), true );
+		assert.deepEqual( theWrapper.isFullyResolved(), true );
+
+		// Original wrapper will be unresolved if the new value
+		// is not fully resolved.
+		theWrapper.setName( 'Z10000K1', badWrapper );
+		assert.deepEqual( theWrapper.isValidated(), false );
+		assert.deepEqual( badWrapper.isFullyResolved(), false );
+		assert.deepEqual( theWrapper.isFullyResolved(), false );
 	} );
 
 	it( 'ZWrapper class construction with degenerate input', () => {

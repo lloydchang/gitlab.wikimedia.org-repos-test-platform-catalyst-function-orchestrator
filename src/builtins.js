@@ -339,24 +339,40 @@ async function BUILTIN_FETCH_PERSISTENT_ZOBJECT_( quotedZ9, invariants ) {
 	return envelope;
 }
 
+function makeZWrapperForTrustedObject( ZObject ) {
+	return ZWrapper.create(
+		ZObject,
+		// Scope and parent information aren't needed because this object
+		// is fully trusted, so no resolution can take place.
+		/* scope= */ new EmptyFrame(),
+		/* parentPointer= */ null,
+		// Trusted objects spring into being fully validated and fully resolved.
+		/* isValidated= */ true,
+		/* isFullyResolved= */ true );
+}
+
 async function BUILTIN_FETCH_WIKIDATA_ITEM_( Z6091, invariants ) {
 	const IID = Z6091.Z6091K1.Z6K1;
-	return await invariants.resolver.dereferenceItem( IID );
+	const resolvedItem = await invariants.resolver.dereferenceItem( IID );
+	return makeZWrapperForTrustedObject( resolvedItem );
 }
 
 async function BUILTIN_FETCH_WIKIDATA_LEXEME_FORM_( Z6094, invariants ) {
 	const LFID = Z6094.Z6094K1.Z6K1;
-	return await invariants.resolver.dereferenceLexemeForm( LFID );
+	const resolvedForm = await invariants.resolver.dereferenceLexemeForm( LFID );
+	return makeZWrapperForTrustedObject( resolvedForm );
 }
 
 async function BUILTIN_FETCH_WIKIDATA_LEXEME_( Z6095, invariants ) {
 	const LID = Z6095.Z6095K1.Z6K1;
-	return await invariants.resolver.dereferenceLexeme( LID );
+	const resolvedLexeme = await invariants.resolver.dereferenceLexeme( LID );
+	return makeZWrapperForTrustedObject( resolvedLexeme );
 }
 
 async function BUILTIN_FETCH_WIKIDATA_LEXEME_SENSE_( Z6096, invariants ) {
 	const LSID = Z6096.Z6096K1.Z6K1;
-	return await invariants.resolver.dereferenceLexemeSense( LSID );
+	const resolvedSense = await invariants.resolver.dereferenceLexemeSense( LSID );
+	return makeZWrapperForTrustedObject( resolvedSense );
 }
 
 function BUILTIN_EQUALS_WIKIDATA_ITEM_( firstItem, secondItem ) {

@@ -99,7 +99,7 @@ describe( 'function call count test', () => {
 		assert.deepEqual( isZ24( envelope.Z22K1 ), false );
 		assert.deepEqual( validateCounter.callCount, 1 );
 		assert.deepEqual( eagerCounter.callCount, 2 );
-		assert.deepEqual( resolveCounter.callCount, 1 );
+		assert.deepEqual( resolveCounter.callCount, 0 );
 	} );
 
 	it( 'count calls when echoing a retrieved LID', async () => {
@@ -143,8 +143,8 @@ describe( 'function call count test', () => {
 		const envelope = await orchestrate( functionCall, invariants );
 		assert.deepEqual( isZ24( envelope.Z22K1 ), false );
 		assert.deepEqual( validateCounter.callCount, 3 );
-		assert.deepEqual( eagerCounter.callCount, 5 );
-		assert.deepEqual( resolveCounter.callCount, 1 );
+		assert.deepEqual( eagerCounter.callCount, 4 );
+		assert.deepEqual( resolveCounter.callCount, 0 );
 	} );
 
 	it( 'count calls when running a simple Echo', async () => {
@@ -160,8 +160,8 @@ describe( 'function call count test', () => {
 		const envelope = await orchestrate( functionCall, invariants );
 		assert.deepEqual( isZ24( envelope.Z22K1 ), false );
 		assert.deepEqual( validateCounter.callCount, 1 );
-		assert.deepEqual( eagerCounter.callCount, 2 );
-		assert.deepEqual( resolveCounter.callCount, 1 );
+		assert.deepEqual( eagerCounter.callCount, 1 );
+		assert.deepEqual( resolveCounter.callCount, 0 );
 	} );
 
 	it( 'count calls when Echoing a community-defined type', async () => {
@@ -187,7 +187,7 @@ describe( 'function call count test', () => {
 		assert.deepEqual( isZ24( envelope.Z22K1 ), false );
 		assert.deepEqual( validateCounter.callCount, 1 );
 		assert.deepEqual( eagerCounter.callCount, 2 );
-		assert.deepEqual( resolveCounter.callCount, 1 );
+		assert.deepEqual( resolveCounter.callCount, 0 );
 	} );
 
 } );
