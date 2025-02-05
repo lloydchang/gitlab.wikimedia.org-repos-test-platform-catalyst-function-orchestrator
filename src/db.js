@@ -156,12 +156,12 @@ class ReferenceResolver {
 		const fetchPromise = ( async () => {
 			if ( this.logThis_ ) {
 				const logMessage = `orchestrator start fetching ZIDs <${ zIDsToFetch }> from URI <${ url.toString() }> with host <${ this.wikifunctionsVirtualHost_ }> ...`;
-				this.logThis_( 'debug', logMessage );
+				this.logThis_( 'info', logMessage );
 			}
 			const fetched = await fetch( url, fetchOptions );
 			if ( this.logThis_ ) {
 				const logMessage = `... orchestrator final fetching ZIDs <${ zIDsToFetch }>`;
-				this.logThis_( 'debug', logMessage );
+				this.logThis_( 'info', logMessage );
 			}
 			const fetchedJSON = await fetched.json();
 			return fetchedJSON;
@@ -226,12 +226,12 @@ class ReferenceResolver {
 
 		if ( this.logThis_ ) {
 			const logMessage = `orchestrator start fetching Wikidata entity <${ ID }> from URI <${ url.toString() }> with host <${ this.wikidataVirtualHost_ }> ...`;
-			this.logThis_( 'debug', logMessage );
+			this.logThis_( 'info', logMessage );
 		}
 		const fetched = await fetch( url, fetchOptions );
 		if ( this.logThis_ ) {
 			const logMessage = `... orchestrator finish fetching Wikidata entity <${ ID }>`;
-			this.logThis_( 'debug', logMessage );
+			this.logThis_( 'info', logMessage );
 		}
 
 		// If we got back a 404, return a proper error

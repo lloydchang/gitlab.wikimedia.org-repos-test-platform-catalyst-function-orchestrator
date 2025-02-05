@@ -132,13 +132,13 @@ router.post( '/', async ( req, res ) => {
 
 	try {
 		// Orchestrate!
-		invariants.logger.log( 'debug', { message: 'calling orchestrator...', requestId: invariants.requestId } );
+		invariants.logger.log( 'info', { message: 'calling orchestrator...', requestId: invariants.requestId } );
 		const response = await orchestrate( req.body.zobject, invariants );
 
 		clearTimeout( timer );
 		await propagateResult( requestId, res, response, invariants );
 
-		invariants.logger.log( 'debug', { message: '...finished calling orchestrator', requestId: invariants.requestId } );
+		invariants.logger.log( 'info', { message: '...finished calling orchestrator', requestId: invariants.requestId } );
 	} catch ( error ) {
 		invariants.logger.log( 'error', { message: error, requestId: invariants.requestId } );
 		await propagateResult(
