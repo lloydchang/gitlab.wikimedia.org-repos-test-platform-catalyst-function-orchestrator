@@ -8,8 +8,9 @@ const { execute } = require( './execute.js' );
 const { isError, makeWrappedResultEnvelope, safeJsonStringify, returnOnFirstError } = require( './utils.js' );
 const { Invariants } = require( './Invariants.js' );
 const { ZWrapper } = require( './ZWrapper.js' );
-const sUtil = require( '../lib/util' );
 const ImplementationSelector = require( './implementationSelector.js' );
+
+const sUtil = require( '../lib/util' );
 const { cpuUsage, memoryUsage } = require( 'node:process' );
 const os = require( 'os' );
 

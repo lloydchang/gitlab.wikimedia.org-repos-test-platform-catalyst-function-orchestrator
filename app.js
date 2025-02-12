@@ -234,6 +234,11 @@ async function loadRoutes( app, dir ) {
  */
 function createServer( app ) {
 
+	if ( orchestratorConfig.generateFunctionsMetrics ) {
+		// set this up when app starts to capture buffer usage
+		sUtil.logBufferAllocation( app.logger );
+	}
+
 	// return a promise which creates an HTTP server,
 	// attaches the app to it, and starts accepting
 	// incoming client requests
