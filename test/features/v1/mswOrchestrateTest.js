@@ -10,7 +10,7 @@ const {
 	setZMapValue
 } = require( '../../../function-schemata/javascript/src/utils.js' );
 const assert = require( '../../utils/assert.js' );
-const { readJSON } = require( '../../../src/fileUtils.js' );
+const { readJSON } = require( '../../../src/utils.js' );
 const normalize = require( '../../../function-schemata/javascript/src/normalize.js' );
 const { testInputsDir, testOutputsDir, testObjectsDir, testWikidataDir, schemataDefinitionsDir } = require( '../../utils/testFileUtils.js' );
 const { makeErrorInNormalForm, error } = require( '../../../function-schemata/javascript/src/error.js' );

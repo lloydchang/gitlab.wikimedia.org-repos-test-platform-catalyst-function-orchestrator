@@ -1,5 +1,12 @@
 'use strict';
 
+/*!
+ * Wikifunctions orchestrator route manager for inbound language availability requests.
+ *
+ * @copyright 2020– Abstract Wikipedia team; see LICENSE
+ * @license MIT
+ */
+
 const sUtil = require( '../lib/util' );
 const { getEvaluatorAndOrchestratorConfigsForEnvironment } = require( '../src/utils.js' );
 

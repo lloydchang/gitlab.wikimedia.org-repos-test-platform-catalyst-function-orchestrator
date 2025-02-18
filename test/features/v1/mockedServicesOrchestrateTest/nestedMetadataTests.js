@@ -5,7 +5,7 @@ const canonicalize = require( '../../../../function-schemata/javascript/src/cano
 const { getServerWithMocks, getTestInvariants, EVAL_URI, WIKI_URI, WIKIDATA_URI } = require( '../../../utils/mockUtils.js' );
 const { getZMapValue, makeTrue } = require( '../../../../function-schemata/javascript/src/utils.js' );
 const { orchestrate } = require( '../../../../src/orchestrate.js' );
-const { readJSON } = require( '../../../../src/fileUtils.js' );
+const { readJSON } = require( '../../../../src/utils.js' );
 const { testInputsDir, testObjectsDir, testOutputsDir } = require( '../../../utils/testFileUtils.js' );
 const { writeJSON } = require( '../../../utils/testFileUtils.js' );
 

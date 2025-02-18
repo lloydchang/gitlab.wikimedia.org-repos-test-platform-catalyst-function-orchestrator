@@ -1,5 +1,12 @@
 'use strict';
 
+/*!
+ * Wikifunctions orchestrator code to fetch ZObjects and Wikidata entities from MediaWiki instances.
+ *
+ * @copyright 2020– Abstract Wikipedia team; see LICENSE
+ * @license MIT
+ */
+
 const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error.js' );
 const fetch = require( '../lib/fetch.js' );
 const {

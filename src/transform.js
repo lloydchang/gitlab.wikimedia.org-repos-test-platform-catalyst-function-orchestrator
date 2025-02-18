@@ -1,5 +1,12 @@
 'use strict';
 
+/*!
+ * Wikifunctions orchestrator code to convert raw Wikidata entities into ZObjects.
+ *
+ * @copyright 2020– Abstract Wikipedia team; see LICENSE
+ * @license MIT
+ */
+
 const {
 	convertArrayToKnownTypedList,
 	wrapInZ6,

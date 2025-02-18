@@ -1,5 +1,12 @@
 'use strict';
 
+/*!
+ * Wikifunctions orchestrator class to handle calls out to the evaluator service instances.
+ *
+ * @copyright 2020– Abstract Wikipedia team; see LICENSE
+ * @license MIT
+ */
+
 const fetch = require( '../lib/fetch.js' );
 const { convertWrappedZObjectToVersionedBinary } = require( '../function-schemata/javascript/src/binaryFormatter.js' );
 const WebSocket = require( 'ws' );

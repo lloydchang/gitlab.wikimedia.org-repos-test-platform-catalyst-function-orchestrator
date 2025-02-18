@@ -1,5 +1,12 @@
 'use strict';
 
+/*!
+ * Wikifunctions orchestrator class to model Implementation instances.
+ *
+ * @copyright 2020– Abstract Wikipedia team; see LICENSE
+ * @license MIT
+ */
+
 const { isGenericListType, makeWrappedResultEnvelope, responseEnvelopeContainsError, traverseZList } = require( './utils.js' );
 const { ZEnvelopeWrapper, ZWrapper } = require( './ZWrapper.js' );
 const { convertItemArrayToZList, isZReference } = require( '../function-schemata/javascript/src/utils.js' );

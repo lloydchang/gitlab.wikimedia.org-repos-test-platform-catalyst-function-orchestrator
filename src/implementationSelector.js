@@ -1,5 +1,12 @@
 'use strict';
 
+/*!
+ * Wikifunctions orchestrator code to select which Implementation of a Function to run.
+ *
+ * @copyright 2020– Abstract Wikipedia team; see LICENSE
+ * @license MIT
+ */
+
 /**
  * Implementation of Knuth's Algorithm P for random shuffling. We don't want to
  * reorder implementations in-place (for now), so this function returns indices

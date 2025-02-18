@@ -1,5 +1,14 @@
 'use strict';
 
+/*!
+ * Wikifunctions orchestrator root route manager.
+ *
+ * These are low-value, but k8s uses this route to determine if we're up.
+ *
+ * @copyright 2020– Abstract Wikipedia team; see LICENSE
+ * @license MIT
+ */
+
 const sUtil = require( '../lib/util' );
 
 /**

@@ -3,7 +3,7 @@
 const {
 	makeMappedResultEnvelope
 } = require( '../../../../function-schemata/javascript/src/utils.js' );
-const { readJSON } = require( '../../../../src/fileUtils.js' );
+const { readJSON } = require( '../../../../src/utils.js' );
 const { testInputsDir, testOutputsDir, testObjectsDir } = require( '../../../utils/testFileUtils.js' );
 const { getServerWithMocks } = require( '../../../utils/mockUtils.js' );
 const { attemptOrchestration } = require( '../mswTestRunner.js' );

@@ -1,7 +1,15 @@
 'use strict';
 
+/*!
+ * Wikifunctions orchestrator code for 'built-in' implementations of pre-defined functions.
+ *
+ * @copyright 2020– Abstract Wikipedia team; see LICENSE
+ * @license MIT
+ */
+
 const normalize = require( '../function-schemata/javascript/src/normalize.js' );
 const {
+	readJSON,
 	createSchema,
 	createZObjectKey,
 	isTrue,
@@ -38,7 +46,6 @@ const {
 	makeTrue,
 	makeFalse
 } = require( '../function-schemata/javascript/src/utils.js' );
-const { readJSON } = require( './fileUtils.js' );
 const ErrorFormatter = require( '../function-schemata/javascript/src/errorFormatter.js' );
 const { EmptyFrame } = require( './frame.js' );
 const { Implementation } = require( './implementation.js' );

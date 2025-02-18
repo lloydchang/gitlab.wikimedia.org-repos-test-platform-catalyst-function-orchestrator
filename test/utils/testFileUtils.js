@@ -3,7 +3,7 @@
 const fs = require( 'fs' );
 const path = require( 'path' );
 
-const { readJSON } = require( '../../src/fileUtils.js' );
+const { readJSON } = require( '../../src/utils.js' );
 
 /**
  * @param {string} directory The file directory that contains many ZObject json files.

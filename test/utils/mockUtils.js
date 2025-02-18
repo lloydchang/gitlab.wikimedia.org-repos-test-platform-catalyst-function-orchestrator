@@ -6,11 +6,11 @@
 'use strict';
 
 const fs = require( 'fs' );
-const { readJSON } = require( '../../src/fileUtils.js' );
+const { readJSON } = require( '../../src/utils.js' );
 const { Evaluator } = require( '../../src/Evaluator.js' );
 const { EvaluatorError } = require( '../../src/implementation.js' );
 const { Invariants } = require( '../../src/Invariants.js' );
-const { ReferenceResolver } = require( '../../src/db.js' );
+const { ReferenceResolver } = require( '../../src/fetchObject.js' );
 const path = require( 'path' );
 const normalize = require( '../../function-schemata/javascript/src/normalize.js' );
 const { getWrappedZObjectFromVersionedBinary } = require( '../../function-schemata/javascript/src/binaryFormatter.js' );

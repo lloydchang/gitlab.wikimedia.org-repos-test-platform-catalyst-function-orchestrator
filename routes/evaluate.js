@@ -1,10 +1,17 @@
 'use strict';
 
+/*!
+ * Wikifunctions orchestrator route manager for inbound evaluation requests.
+ *
+ * @copyright 2020– Abstract Wikipedia team; see LICENSE
+ * @license MIT
+ */
+
 const sUtil = require( '../lib/util' );
 const canonicalize = require( '../function-schemata/javascript/src/canonicalize.js' );
 const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error.js' );
 const { wrapInZ6 } = require( '../function-schemata/javascript/src/utils.js' );
-const { ReferenceResolver } = require( '../src/db.js' );
+const { ReferenceResolver } = require( '../src/fetchObject.js' );
 const { Evaluator } = require( '../src/Evaluator.js' );
 const { Invariants } = require( '../src/Invariants.js' );
 const { orchestrate } = require( '../src/orchestrate.js' );

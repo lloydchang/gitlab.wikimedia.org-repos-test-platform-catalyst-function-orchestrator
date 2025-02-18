@@ -2,9 +2,8 @@
 
 const assert = require( '../../../utils/assert.js' );
 
-const { isZ24 } = require( '../../../../src/utils.js' );
+const { isZ24, readJSON } = require( '../../../../src/utils.js' );
 const { orchestrate } = require( '../../../../src/orchestrate.js' );
-const { readJSON } = require( '../../../../src/fileUtils.js' );
 
 const { getServerWithMocks, getTestInvariants, WIKI_URI, WIKIDATA_URI } = require( '../../../utils/mockUtils.js' );
 const { testObjectsDir, testWikidataDir } = require( '../../../utils/testFileUtils.js' );

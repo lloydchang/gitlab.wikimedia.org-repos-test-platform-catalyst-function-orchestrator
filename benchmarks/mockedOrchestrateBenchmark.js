@@ -25,7 +25,7 @@ const assert = require( '../test/utils/assert.js' );
 const { getServerWithMocks, getTestInvariants, EVAL_URI, WIKI_URI, WIKIDATA_URI } = require( '../test/utils/mockUtils.js' );
 const { testInputsDir, testOutputsDir } = require( '../test/utils/testFileUtils.js' );
 const { orchestrate } = require( '../src/orchestrate.js' );
-const { readJSON } = require( '../src/fileUtils.js' );
+const { readJSON } = require( '../src/utils.js' );
 const canonicalize = require( '../function-schemata/javascript/src/canonicalize.js' );
 const { makeMappedResultEnvelope } = require( '../function-schemata/javascript/src/utils.js' );
 

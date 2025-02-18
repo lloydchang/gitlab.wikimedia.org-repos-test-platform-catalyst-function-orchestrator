@@ -1,5 +1,12 @@
 'use strict';
 
+/*!
+ * Wikifunctions orchestrator code to commission evaluation of function calls.
+ *
+ * @copyright 2020– Abstract Wikipedia team; see LICENSE
+ * @license MIT
+ */
+
 const { ArgumentState } = require( './argumentState.js' );
 const { Invariants } = require( './Invariants.js' );
 const ImplementationSelector = require( './implementationSelector.js' );

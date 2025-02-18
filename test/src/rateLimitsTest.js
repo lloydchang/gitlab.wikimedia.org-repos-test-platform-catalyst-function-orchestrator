@@ -4,7 +4,7 @@ const { makeMappedResultEnvelope } = require( '../../function-schemata/javascrip
 const assert = require( '../utils/assert.js' );
 const { testInputsDir, testOutputsDir } = require( '../utils/testFileUtils.js' );
 const { RateLimitCache } = require( '../../src/rateLimits.js' );
-const { readJSON } = require( '../../src/fileUtils.js' );
+const { readJSON } = require( '../../src/utils.js' );
 const { getServerWithMocks } = require( '../utils/mockUtils.js' );
 const { attemptOrchestration } = require( '../features/v1/mswTestRunner.js' );
 

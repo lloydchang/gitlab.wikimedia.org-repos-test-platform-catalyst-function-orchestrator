@@ -1,8 +1,15 @@
 'use strict';
 
+/*!
+ * Wikifunctions orchestrator class to handle items that do not vary during execution.
+ *
+ * @copyright 2020– Abstract Wikipedia team; see LICENSE
+ * @license MIT
+ */
+
 const { dataDir } = require( '../function-schemata/javascript/src/fileUtils.js' );
 const { rateLimits } = require( './rateLimits.js' );
-const { readJSON } = require( './fileUtils.js' );
+const { readJSON } = require( './utils.js' );
 const softwareLanguages = readJSON( dataDir( 'definitions/softwareLanguages.json' ) );
 
 /**

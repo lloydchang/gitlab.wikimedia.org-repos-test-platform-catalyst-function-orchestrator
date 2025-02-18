@@ -1,5 +1,12 @@
 'use strict';
 
+/*!
+ * Wikifunctions orchestrator route manager for inbound test-data requests.
+ *
+ * @copyright 2020– Abstract Wikipedia team; see LICENSE
+ * @license MIT
+ */
+
 const fs = require( 'fs' );
 const sUtil = require( '../lib/util' );
 const { deepCopy } = require( '../function-schemata/javascript/src/utils.js' );

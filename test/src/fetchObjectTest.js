@@ -3,9 +3,9 @@
 const assert = require( '../utils/assert.js' );
 const { getServerWithMocks, WIKI_URI, WIKIDATA_URI } = require( '../utils/mockUtils.js' );
 
-const { ReferenceResolver } = require( '../../src/db.js' );
+const { ReferenceResolver } = require( '../../src/fetchObject.js' );
 const { makeVoid, getError } = require( '../../function-schemata/javascript/src/utils.js' );
-const { readJSON } = require( '../../src/fileUtils' );
+const { readJSON } = require( '../../src/utils.js' );
 const { testWikidataDir, testOutputsDir } = require( '../utils/testFileUtils' );
 const { getMissingZ5 } = require( '../../function-schemata/javascript/test/testUtils' );
 const normalize = require( '../../function-schemata/javascript/src/normalize.js' );
@@ -54,7 +54,7 @@ const expectedQ41607 = normalize( readJSON( testOutputsDir( 'Q41607_expected.jso
 // Item Q41607, with 'id' element missing
 const storedQ41607_no_id = readJSON( testWikidataDir( 'Q41607_no_id.json' ) );
 
-describe( 'db.js: ReferenceResolver test', () => {
+describe( 'fetchObject.js: ReferenceResolver test', () => {
 
 	const { wikiStub, wikidataStub, mockServiceWorker } = getServerWithMocks();
 

@@ -1,6 +1,6 @@
 'use strict';
 
-const { readJSON } = require( '../../../../src/fileUtils.js' );
+const { readJSON } = require( '../../../../src/utils.js' );
 const { testInputsDir, testOutputsDir } = require( '../../../utils/testFileUtils.js' );
 const { attemptOrchestration } = require( '../mswTestRunner.js' );
 const { getServerWithMocks } = require( '../../../utils/mockUtils.js' );

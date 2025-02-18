@@ -1,5 +1,14 @@
 'use strict';
 
+/*!
+ * Wikifunctions orchestrator utility code.
+ *
+ * @copyright 2020– Abstract Wikipedia team; see LICENSE
+ * @license MIT
+ */
+
+const fs = require( 'fs' );
+
 const normalize = require( '../function-schemata/javascript/src/normalize.js' );
 const {
 	SchemaFactory,
@@ -452,6 +461,11 @@ function safeJsonStringify( ZObject ) {
 	return JSON.stringify( ZObject );
 }
 
+function readJSON( fileName ) {
+	// eslint-disable-next-line security/detect-non-literal-fs-filename
+	return JSON.parse( fs.readFileSync( fileName, { encoding: 'utf8' } ) );
+}
+
 module.exports = {
 	responseEnvelopeContainsError,
 	responseEnvelopeContainsValue,
@@ -472,5 +486,6 @@ module.exports = {
 	traverseZList,
 	unquoteBrashly,
 	unquoteVeryCarefully,
-	safeJsonStringify
+	safeJsonStringify,
+	readJSON
 };

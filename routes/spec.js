@@ -1,5 +1,12 @@
 'use strict';
 
+/*!
+ * Wikifunctions orchestrator route manager for inbound spec requests.
+ *
+ * @copyright 2020– Abstract Wikipedia team; see LICENSE
+ * @license MIT
+ */
+
 const fs = require( 'fs' );
 const sUtil = require( '../lib/util' );
 const yaml = require( 'js-yaml' );
