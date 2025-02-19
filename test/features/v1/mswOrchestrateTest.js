@@ -19,7 +19,8 @@ const { attemptOrchestration } = require( './mswTestRunner.js' );
 const { orchestrate } = require( '../../../src/orchestrate.js' );
 
 describe( 'orchestrate', () => {
-	const { wikiStub, wikidataStub, evaluatorStub, mockServiceWorker } = getServerWithMocks();
+	const { wikiStub, wikidataStub, wikidataQueryStub,
+		evaluatorStub, mockServiceWorker } = getServerWithMocks();
 
 	before( () => {
 		mockServiceWorker.listen();
@@ -1212,6 +1213,74 @@ describe( 'orchestrate', () => {
 			/* functionCall= */ call,
 			/* expectedResultFile= */ null,
 			/* expectedErrorFile= */ testOutputsDir( 'missing_lexemesense_error_expected.json' ),
+			/* setUpStubs= */ setUpStubs
+		);
+	}
+
+	{
+		// Pretend there are no lexemes related to Q41607 by P5137
+		const queryResponse = { query: { search: [] } };
+		const setUpStubs = () => {
+			wikidataQueryStub.setQueryResponse( 'P5137', 'Q41607', queryResponse );
+		};
+		const call = {
+			Z1K1: 'Z7',
+			Z7K1: 'Z6830',
+			Z6830K1: { Z1K1: 'Z6091', Z6091K1: 'Q41607' },
+			Z6830K2: { Z1K1: 'Z6092', Z6092K1: 'P5137' },
+			Z6830K3: { Z1K1: 'Z60', Z60K1: 'en', Z60K2: { Z1K1: 'Z12', Z12K1: [ 'Z11' ] } }
+		};
+		attemptOrchestration(
+			/* testName= */ 'Z6830 finds no lexemes related to a given item',
+			/* functionCall= */ call,
+			/* expectedResultFile= */ testOutputsDir( 'Z6830_no_lexemes_expected.json' ),
+			/* expectedErrorFile= */ null,
+			/* setUpStubs= */ setUpStubs
+		);
+	}
+
+	{
+		// Pretend these 3 lexemes (1 in English) are related to Q41607 by P5137
+		const queryResponse =
+			{ query: { search: [ { ns: 146, title: 'Lexeme:L3435' }, { ns: 146, title: 'Lexeme:L3828' },
+				{ ns: 146, title: 'Lexeme:L31815' } ] } };
+		const setUpStubs = () => {
+			wikidataQueryStub.setQueryResponse( 'P5137', 'Q41607', queryResponse );
+		};
+		const call = {
+			Z1K1: 'Z7',
+			Z7K1: 'Z6830',
+			Z6830K1: { Z1K1: 'Z6091', Z6091K1: 'Q41607' },
+			Z6830K2: { Z1K1: 'Z6092', Z6092K1: 'P5137' },
+			Z6830K3: { Z1K1: 'Z60', Z60K1: 'en', Z60K2: { Z1K1: 'Z12', Z12K1: [ 'Z11' ] } }
+		};
+		attemptOrchestration(
+			/* testName= */ 'Z6830 finds a lexeme related to a given item',
+			/* functionCall= */ call,
+			/* expectedResultFile= */ testOutputsDir( 'Z6830_one_lexeme_expected.json' ),
+			/* expectedErrorFile= */ null,
+			/* setUpStubs= */ setUpStubs
+		);
+	}
+
+	{
+		// Set haswbstatement to return a 404
+		const queryResponse = { query: { search: [] } };
+		const setUpStubs = () => {
+			wikidataQueryStub.setQueryResponse( 'P5137', 'Q41607', queryResponse, true );
+		};
+		const call = {
+			Z1K1: 'Z7',
+			Z7K1: 'Z6830',
+			Z6830K1: { Z1K1: 'Z6091', Z6091K1: 'Q41607' },
+			Z6830K2: { Z1K1: 'Z6092', Z6092K1: 'P5137' },
+			Z6830K3: { Z1K1: 'Z60', Z60K1: 'en', Z60K2: { Z1K1: 'Z12', Z12K1: [ 'Z11' ] } }
+		};
+		attemptOrchestration(
+			/* testName= */ 'Z6830 returns Z500 when there is a 404 from haswbstatement',
+			/* functionCall= */ call,
+			/* expectedResultFile= */ null,
+			/* expectedErrorFile= */ testOutputsDir( 'Z6830_Z500_expected.json' ),
 			/* setUpStubs= */ setUpStubs
 		);
 	}
@@ -2706,9 +2775,9 @@ describe( 'orchestrate', () => {
 			assert.deepEqual( pairType[ key ], resultType[ key ] );
 		}
 		assert.deepEqual( expectedOutput, envelope.Z22K1.K1 );
-		// TODO( T323402 ): Check the content of Z22K2/metadata
+		// TODO (T323402): Check the content of Z22K2/metadata
 		assert.isTrue( isZMap( envelope.Z22K2 ) );
-		// TODO( T323402 ): Check the content of K2/metadata
+		// TODO (T323402): Check the content of K2/metadata
 		assert.isTrue( isZMap( envelope.Z22K1.K2 ) );
 		assert.deepEqual( makeVoid(), getError( envelope ) );
 		assert.strictEqual( undefined, getZMapValue( envelope.Z22K1.K2, 'errors' ) );

@@ -140,10 +140,12 @@ class WikidataStub {
 	 * @param {string} entityId The Entity ID you want to set up a fake for.
 	 * @param {*} value The JSON definition for this ID.
 	 * @param {boolean} error
+	 * @param {boolean} missing
 	 * @param {boolean} ephemeral
 	 * @param {number} delay how long to emulate delay in retrieving from MW
 	 */
-	setEntityId( entityId, value = null, error = false, ephemeral = true, delay = null ) {
+	setEntityId( entityId, value = null, error = false, missing = false,
+		ephemeral = true, delay = null ) {
 		let theMap;
 		if ( ephemeral ) {
 			theMap = this.ephemeral_;
@@ -152,7 +154,8 @@ class WikidataStub {
 		}
 		const valueToSet = {
 			value: value,
-			error: error
+			error: error,
+			missing: missing
 		};
 		if ( delay ) {
 			valueToSet.delay = delay;
@@ -181,9 +184,96 @@ class WikidataStub {
 				throw new Error( `No mocked entity available for ${ entityId }` );
 			}
 			const jsonObj = readJSON( filePath );
-			this.setEntityId( entityId, jsonObj, false, false );
+			this.setEntityId( entityId, jsonObj, false, false, false );
 		}
 		return this.wiki_.get( entityId );
+	}
+
+}
+
+/**
+ * A simple stub for Wikidata's Query API that holds fake search responses (as JSON objects).
+ * When fake entities are not passed into setEntityId, they are retrieved from files in
+ * this.responseDir_.
+ *
+ * N.B.: Currently, this only mocks responses for action=query searches with
+ * srsearch=haswbstatement:PropertyId=EntityId.
+ *
+ * See also:
+ *   https://phabricator.wikimedia.org/T378097 (includes a couple example searches in a comment)
+ *   https://www.mediawiki.org/wiki/Help:Extension:WikibaseCirrusSearch
+ *
+ * How to use: set up with your expected values in the tests/benchmarks/responseDir_, and have
+ * mock REST handlers "query" from it.
+ */
+class WikidataQueryStub {
+
+	constructor() {
+		this.wiki_ = new Map();
+		this.responseDir_ = 'test/features/v1/test_data/wikidata/';
+		this.reset();
+	}
+
+	reset() {
+		this.ephemeral_ = new Map();
+	}
+
+	/**
+	 * Set up a fake search response for a (PropertyId, EntityId) pair.
+	 *
+	 * @param {string} propertyId The Property ID you want to set up a fake for.
+	 * @param {string} entityId The Entity ID you want to set up a fake for.
+	 * @param {*} value The search response (JSON) for these IDs.
+	 * @param {boolean} error
+	 * @param {boolean} ephemeral
+	 * @param {number} delay how long to emulate delay in retrieving from MW
+	 */
+	setQueryResponse( propertyId, entityId,
+		value = null, error = false, ephemeral = true, delay = null ) {
+		let theMap;
+		if ( ephemeral ) {
+			theMap = this.ephemeral_;
+		} else {
+			theMap = this.wiki_;
+		}
+		const valueToSet = {
+			value: value,
+			error: error
+		};
+		if ( delay ) {
+			valueToSet.delay = delay;
+		}
+		const key = propertyId + '_' + entityId;
+		theMap.set( key, valueToSet );
+	}
+
+	hasQueryResponse( propertyId, entityId ) {
+		const key = propertyId + '_' + entityId;
+		return this.wiki_.has( key ) || this.ephemeral_.has( key );
+	}
+
+	/**
+	 * Gets the fake JSON object for a certain propertyId and himentityId.
+	 *
+	 * @param {string} propertyId
+	 * @param {string} entityId
+	 * @return {*} A fake JSON representation of the entityId.
+	 */
+	getQueryResponse( propertyId, entityId ) {
+		const key = propertyId + '_' + entityId;
+		if ( this.ephemeral_.has( key ) ) {
+			return this.ephemeral_.get( key );
+		}
+		if ( !( this.wiki_.has( key ) ) ) {
+			const filePath = path.join( this.responseDir_, 'query_response_' + key + '.json' );
+			// eslint-disable-next-line security/detect-non-literal-fs-filename
+			if ( !fs.existsSync( filePath ) ) {
+				throw new Error( `No mocked query response available for ${ propertyId } + ${ entityId }` );
+			}
+			const jsonObj = readJSON( filePath );
+			this.setQueryResponse( propertyId, entityId, jsonObj, false, false );
+		}
+		return this.wiki_.get( key );
 	}
 
 }
@@ -348,7 +438,7 @@ function notFoundText( entityId ) {
  * @return {*} A REST mock handler. Needed for server setup.
  */
 function mockWikidata( wikidataUri, wikidataStub ) {
-	return http.get( wikidataUri + '*', async ( { request } ) => {
+	return http.get( wikidataUri + '/wiki/Special:EntityData/*', async ( { request } ) => {
 		// Get the entity Id from the request.
 		const url = new URL( request.url );
 		const entityId = url.pathname.match( /^\/wiki\/Special:EntityData\/(.*).json$/ )[ 1 ];
@@ -361,6 +451,62 @@ function mockWikidata( wikidataUri, wikidataStub ) {
 		const entityMap = {};
 		entityMap[ entityId ] = retrievedObject.value;
 		return HttpResponse.json( { entities: entityMap }, { status: 200 } );
+	} );
+}
+
+/**
+ * Sets up the mocking for GET requests to the Wikidata action URI so that it will
+ * return preset results saved in a stub.
+ *
+ * @param {string} wikidataUri The Wikidata URI used in an orchestrator.
+ * @param {WikidataQueryStub} wikidataQueryStub Contains JSON blurbs of haswbstatement results.
+ * @param {WikidataStub} wikidataStub Contains JSON definitions of Wikidata entities.
+ * @return {*} A REST mock handler. Needed for server setup.
+ */
+function mockWikidataActionAPI( wikidataUri, wikidataQueryStub, wikidataStub ) {
+	return http.get( wikidataUri + '/w/api.php', async ( { request } ) => {
+		const url = new URL( request.url );
+		if ( url.searchParams.get( 'action' ) === 'query' ) {
+			// Get propertyId and entityId from the request.
+			const srsearch = url.searchParams.get( 'srsearch' );
+			const propertyId = srsearch.match( /^haswbstatement:(P[0-9]+)=(Q[0-9]+)$/ )[ 1 ];
+			const entityId = srsearch.match( /^haswbstatement:(P[0-9]+)=(Q[0-9]+)$/ )[ 2 ];
+			const retrievedObject = wikidataQueryStub.getQueryResponse( propertyId, entityId );
+			if ( retrievedObject.error ) {
+				return HttpResponse.text( '<html><head></head><body>File not found.\n' +
+					'</body></html>', { status: 404 } );
+			}
+			return HttpResponse.json( retrievedObject.value, { status: 200 } );
+		} else if ( url.searchParams.get( 'action' ) === 'wbgetentities' ) {
+			// Gets all the IDs from the request.
+			const ids = url.searchParams.get( 'ids' );
+			// Compose a map of ID to JSON definition.
+			const entityMap = {};
+			const delays = [];
+
+			for ( const ID of ids.split( '|' ) ) {
+				const retrievedObject = wikidataStub.getEntityId( ID );
+				if ( retrievedObject.error ) {
+					// This comes back (with additional nested content) when any ID is invalid
+					return HttpResponse.json( { error: { code: 'no-such-entity', info: `Could not find an entity with the ID "${ ID }"` } }, { status: 200 } );
+				}
+				if ( retrievedObject.delay ) {
+					delays.push(
+						new Promise( ( resolve ) => {
+							setTimeout( resolve, retrievedObject.delay );
+						} ) );
+				}
+				if ( retrievedObject.missing ) {
+					entityMap[ ID ] = { id: ID, missing: '' };
+				} else {
+					entityMap[ ID ] = retrievedObject.value;
+				}
+			}
+			if ( delays.length > 0 ) {
+				await Promise.all( delays );
+			}
+			return HttpResponse.json( { entities: entityMap }, { status: 200 } );
+		}
 	} );
 }
 
@@ -484,26 +630,30 @@ function getTestInvariants( invariantParameters ) {
 function getServerWithMocks() {
 	const wikiStub = new MediaWikiStub();
 	const wikidataStub = new WikidataStub();
+	const wikidataQueryStub = new WikidataQueryStub();
 	const evaluatorStub = new EvaluatorStub();
 	const mockServiceWorker = setupServer(
 		mockMediaWiki( WIKI_URI, wikiStub ),
 		mockWikidata( WIKIDATA_URI, wikidataStub ),
+		mockWikidataActionAPI( WIKIDATA_URI, wikidataQueryStub, wikidataStub ),
 		mockEvaluator( EVAL_URI, evaluatorStub ),
 		mockLocalhost()
 	);
-	return { wikiStub, wikidataStub, evaluatorStub, mockServiceWorker };
+	return { wikiStub, wikidataStub, wikidataQueryStub, evaluatorStub, mockServiceWorker };
 }
 
 module.exports = {
 	MediaWikiStub,
 	EvaluatorStub,
 	WikidataStub,
+	WikidataQueryStub,
 	getServerWithMocks,
 	getTestInvariants,
 	mockMediaWiki,
 	mockEvaluator,
 	mockLocalhost,
 	mockWikidata,
+	mockWikidataActionAPI,
 	EVAL_URI,
 	WIKI_URI,
 	WIKIDATA_URI

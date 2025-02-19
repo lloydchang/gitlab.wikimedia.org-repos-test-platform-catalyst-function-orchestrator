@@ -6,7 +6,7 @@ const { getServerWithMocks, WIKI_URI, WIKIDATA_URI } = require( '../utils/mockUt
 const { ReferenceResolver } = require( '../../src/fetchObject.js' );
 const { makeVoid, getError } = require( '../../function-schemata/javascript/src/utils.js' );
 const { readJSON } = require( '../../src/utils.js' );
-const { testWikidataDir, testOutputsDir } = require( '../utils/testFileUtils' );
+const { testWikidataDir, testOutputsDir, schemataDefinitionsDir } = require( '../utils/testFileUtils' );
 const { getMissingZ5 } = require( '../../function-schemata/javascript/test/testUtils' );
 const normalize = require( '../../function-schemata/javascript/src/normalize.js' );
 
@@ -56,7 +56,8 @@ const storedQ41607_no_id = readJSON( testWikidataDir( 'Q41607_no_id.json' ) );
 
 describe( 'fetchObject.js: ReferenceResolver test', () => {
 
-	const { wikiStub, wikidataStub, mockServiceWorker } = getServerWithMocks();
+	const { wikiStub, wikidataStub, wikidataQueryStub,
+		mockServiceWorker } = getServerWithMocks();
 
 	before( () => {
 		mockServiceWorker.listen();
@@ -65,6 +66,7 @@ describe( 'fetchObject.js: ReferenceResolver test', () => {
 	afterEach( () => {
 		wikiStub.reset();
 		wikidataStub.reset();
+		wikidataQueryStub.reset();
 		mockServiceWorker.resetHandlers();
 	} );
 
@@ -349,5 +351,155 @@ describe( 'fetchObject.js: ReferenceResolver test', () => {
 		// Z548 is invalid_json
 		const notFound = getMissingZ5( result.Z22K2, [ 'Z548' ] );
 		assert.strictEqual( notFound.size, 0 );
+	} );
+
+	it( 'dereferenceWikidataEntities handles an empty-list input', async () => {
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
+		const resultMap = await resolver.dereferenceWikidataEntities( [] );
+		assert.deepEqual( resultMap, new Map() );
+	} );
+
+	it( 'dereferenceWikidataEntities retrieves a single wbgetentities result', async () => {
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
+		const resultMap = await resolver.dereferenceWikidataEntities( [ 'L3435' ] );
+		assert.deepEqual( resultMap.get( 'L3435' ).Z22K1, expectedL3435 );
+	} );
+
+	it( 'dereferenceWikidataEntities retrieves multiple wbgetentities results mixed with Z504s', async () => {
+		// Indicate that these are missing
+		const setUpStubs = () => {
+			wikidataStub.setEntityId( 'L1', null, false, true );
+			wikidataStub.setEntityId( 'Q41607', null, false, true );
+		};
+		setUpStubs();
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
+		const resultMap = await resolver.dereferenceWikidataEntities( [ 'L3435', 'L1', 'L3435-F1', 'L3435-S1', 'Q41607' ] );
+		assert.deepEqual( resultMap.get( 'L3435' ).Z22K1, expectedL3435 );
+		assert.deepEqual( resultMap.get( 'L3435-F1' ).Z22K1, expectedL3435_F1 );
+		assert.deepEqual( resultMap.get( 'L3435-S1' ).Z22K1, expectedL3435_S1 );
+		let result = resultMap.get( 'L1' );
+		assert.deepEqual( result.Z22K1, makeVoid() );
+		// Z504 is zid_not_found
+		let notFound = getMissingZ5( result.Z22K2, [ 'Z504' ] );
+		assert.strictEqual( notFound.size, 0 );
+		result = resultMap.get( 'Q41607' );
+		assert.deepEqual( result.Z22K1, makeVoid() );
+		notFound = getMissingZ5( result.Z22K2, [ 'Z504' ] );
+		assert.strictEqual( notFound.size, 0 );
+	} );
+
+	it( 'dereferenceWikidataEntities returns an error for an invalid ID (G14)', async () => {
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
+		const resultZ22 = await resolver.dereferenceWikidataEntities( [ 'L3435', 'L1', 'G14', 'L3435-S1', 'Q41607' ] );
+		assert.deepEqual( resultZ22.Z22K1, makeVoid() );
+		const notFound = getMissingZ5( resultZ22.Z22K2, [ 'Z549' ] );
+		assert.strictEqual( notFound.size, 0 );
+	} );
+
+	it( 'dereferenceWikidataEntities handles a top-level error from wbgetentities', async () => {
+		// Indicate that this returns a top-level error
+		const setUpStubs = () => {
+			wikidataStub.setEntityId( 'L34355555555', null, true, false );
+		};
+		setUpStubs();
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
+		const resultZ22 = await resolver.dereferenceWikidataEntities( [ 'L3435', 'L1', 'L34355555555', 'L3435-S1', 'Q41607' ] );
+		assert.deepEqual( resultZ22.Z22K1, makeVoid() );
+		const notFound = getMissingZ5( resultZ22.Z22K2, [ 'Z500' ] );
+		assert.strictEqual( notFound.size, 0 );
+	} );
+
+	it( 'findLexemesForItem returns empty list when there are no results from haswbstatement', async () => {
+		// Set the response for findEntitiesByStatements
+		const queryResponse = { query: { search: [] } };
+		const setUpStubs = () => {
+			wikidataQueryStub.setQueryResponse( 'P5137', 'Q41607', queryResponse );
+		};
+		setUpStubs();
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
+		const language = normalize( readJSON( schemataDefinitionsDir( 'Z1002.json' ) ).Z2K2 ).Z22K1;
+		const result = await resolver.findLexemesForItem( 'Q41607', 'P5137', language );
+		const expected = normalize( [ 'Z6095' ] ).Z22K1;
+		assert.deepEqual( result.Z22K1, expected );
+	} );
+
+	it( 'findLexemesForItem returns a result in English', async () => {
+		// Set the response for findEntitiesByStatements
+		const queryResponse =
+			// Pretend that these 3 lexemes are related to Q41607 by P5137/'item for this lexeme'
+			{ query: { search: [ { ns: 146, title: 'Lexeme:L3435' }, { ns: 146, title: 'Lexeme:L3828' },
+				{ ns: 146, title: 'Lexeme:L31815' } ] } };
+		const setUpStubs = () => {
+			wikidataQueryStub.setQueryResponse( 'P5137', 'Q41607', queryResponse );
+		};
+		setUpStubs();
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
+		const language = normalize( readJSON( schemataDefinitionsDir( 'Z1002.json' ) ).Z2K2 ).Z22K1;
+		const result = await resolver.findLexemesForItem( 'Q41607', 'P5137', language );
+		const expected = normalize( [ 'Z6095', { Z1K1: 'Z6095', Z6095K1: 'L3435' } ] ).Z22K1;
+		assert.deepEqual( result.Z22K1, expected );
+	} );
+
+	it( 'findLexemesForItem returns a result in Finnish', async () => {
+		// Set the response for findEntitiesByStatements
+		const queryResponse =
+			// Pretend these 3 lexemes are related to Q41607 by P5137/'item for this lexeme'
+			{ query: { search: [ { ns: 146, title: 'Lexeme:L3435' }, { ns: 146, title: 'Lexeme:L3828' },
+				{ ns: 146, title: 'Lexeme:L31815' } ] } };
+		const setUpStubs = () => {
+			wikidataQueryStub.setQueryResponse( 'P5137', 'Q41607', queryResponse );
+		};
+		setUpStubs();
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
+		const language = normalize( readJSON( schemataDefinitionsDir( 'Z1051.json' ) ).Z2K2 ).Z22K1;
+		const result = await resolver.findLexemesForItem( 'Q41607', 'P5137', language );
+		const expected = normalize( [ 'Z6095', { Z1K1: 'Z6095', Z6095K1: 'L31815' } ] ).Z22K1;
+		assert.deepEqual( result.Z22K1, expected );
+	} );
+
+	it( 'findLexemesForItem returns Z5 when there is a 404 from haswbstatement', async () => {
+		// Set the response for findEntitiesByStatements
+		const queryResponse = { query: { search: [] } };
+		const setUpStubs = () => {
+			wikidataQueryStub.setQueryResponse( 'P5137', 'Q41607', queryResponse, true );
+		};
+		setUpStubs();
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
+		const language = normalize( readJSON( schemataDefinitionsDir( 'Z1002.json' ) ).Z2K2 ).Z22K1;
+		const result = await resolver.findLexemesForItem( 'Q41607', 'P5137', language );
+		assert.deepEqual( result.Z22K1, makeVoid() );
+		const notFound = getMissingZ5( result.Z22K2, [ 'Z500' ] );
+		assert.strictEqual( notFound.size, 0 );
+	} );
+
+	it( 'findLexemesForItem returns multiple results in Spanish from a large collection', async () => {
+		// This tests that retrieveWikidataEntities correctly retrieves 50 at a time
+		// TODO (T271776): When we use the inlanguage parameter in findEntitiesByStatements,
+		//   repurpose this test to call dereferenceWikidataEntities instead of findLexemesForItem
+		// Set the response for findEntitiesByStatements
+		const searchResults = [];
+		const n = 108;
+		for ( let i = 1; i <= n; i++ ) {
+			searchResults.push( { ns: 146, title: 'Lexeme:L' + i.toString() } );
+		}
+		wikidataQueryStub.setQueryResponse( 'P5137', 'Q41607', { query: { search: searchResults } } );
+		const expected = [ 'Z6095' ];
+		// Set n fake lexemes (as JSON from Wikidata), the response for retrieveWikidataEntities
+		for ( let i = 1; i <= n; i++ ) {
+			// Deep copy an English lexeme & give it a new identity
+			const lexemeTemplate = JSON.parse( JSON.stringify( storedL3435 ) );
+			const LID = 'L' + i.toString();
+			lexemeTemplate.id = LID;
+			wikidataStub.setEntityId( LID, lexemeTemplate );
+			if ( i % 5 === 0 ) {
+				// Make every 5th lexeme a Spanish one; put a Z6095 for it on expected
+				lexemeTemplate.lemmas = { es: { language: 'es', value: 'paraguas' } };
+				expected.push( { Z1K1: 'Z6095', Z6095K1: LID } );
+			}
+		}
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
+		const language = normalize( readJSON( schemataDefinitionsDir( 'Z1003.json' ) ).Z2K2 ).Z22K1;
+		const result = await resolver.findLexemesForItem( 'Q41607', 'P5137', language );
+		assert.deepEqual( result.Z22K1, normalize( expected ).Z22K1 );
 	} );
 } );

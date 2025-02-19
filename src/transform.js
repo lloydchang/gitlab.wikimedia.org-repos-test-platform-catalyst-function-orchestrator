@@ -88,10 +88,10 @@ function convertItem( wikidataItem, logThis = null ) {
 	const wikifunctionsItem = { Z1K1: wrapInZ9( ITEM_TYPE ) };
 
 	if ( !wikidataItem.id ) {
-		throw new Error( 'Item from Wikidata has no id' );
+		throwInvalidJsonError( 'Item from Wikidata has no id' );
 	}
 	if ( !isItemId( wikidataItem.id ) ) {
-		throw new Error( `Item from Wikidata has an invalid id: <${ wikidataItem.id }>` );
+		throwInvalidJsonError( `Item from Wikidata has an invalid id: <${ wikidataItem.id }>` );
 	}
 	const wikifunctionsItemRef = makeWDRef( ITEM_REF, wikidataItem.id );
 	wikifunctionsItem[ ITEM_IDENTITY ] = wikifunctionsItemRef;
@@ -119,7 +119,7 @@ function convertItem( wikidataItem, logThis = null ) {
 	const wikidataClaims = wikidataItem.claims || {};
 	wikifunctionsItem[ ITEM_CLAIMS ] = convertClaims( wikifunctionsItemRef, wikidataClaims );
 
-	// TODO( T382795 ): Add site links
+	// TODO (T382795): Add site links
 	return wikifunctionsItem;
 }
 
@@ -149,16 +149,16 @@ function convertLexeme( wikidataLexeme, logThis = null ) {
 	const wikifunctionsLexeme = { Z1K1: wrapInZ9( LEXEME_TYPE ) };
 
 	if ( !wikidataLexeme.id ) {
-		throw new Error( 'Lexeme from Wikidata has no id' );
+		throwInvalidJsonError( 'Lexeme from Wikidata has no id' );
 	}
 	if ( !isLexemeId( wikidataLexeme.id ) ) {
-		throw new Error( `Lexeme from Wikidata has an invalid id: <${ wikidataLexeme.id }>` );
+		throwInvalidJsonError( `Lexeme from Wikidata has an invalid id: <${ wikidataLexeme.id }>` );
 	}
 	const wikifunctionsLexemeRef = makeWDRef( LEXEME_REF, wikidataLexeme.id );
 	wikifunctionsLexeme[ LEXEME_IDENTITY ] = wikifunctionsLexemeRef;
 
 	if ( !wikidataLexeme.lemmas || Object.keys( wikidataLexeme.lemmas ).length === 0 ) {
-		throw new Error( `Lexeme <${ wikidataLexeme.id }> has no lemmas` );
+		throwInvalidJsonError( `Lexeme <${ wikidataLexeme.id }> has no lemmas` );
 	}
 	wikifunctionsLexeme[ LEXEME_LEMMAS ] =
 		convertToMultilingualText( wikidataLexeme.lemmas, logThis );
@@ -167,7 +167,7 @@ function convertLexeme( wikidataLexeme, logThis = null ) {
 	wikifunctionsLexeme[ LEXEME_LANGUAGE ] = getLexemeLanguage( wikidataLexeme );
 
 	if ( !wikidataLexeme.lexicalCategory ) {
-		throw new Error( `Lexeme <${ wikidataLexeme.id }> has no lexicalCategory` );
+		throwInvalidJsonError( `Lexeme <${ wikidataLexeme.id }> has no lexicalCategory` );
 	}
 	wikifunctionsLexeme[ LEXEME_LEXICAL_CATEGORY ] =
 		makeWDRef( ITEM_REF, wikidataLexeme.lexicalCategory );
@@ -305,10 +305,10 @@ function convertLexemeForm( wikidataLexemeForm, logThis = null ) {
 	const wikifunctionsLexemeForm = { Z1K1: wrapInZ9( LEXEME_FORM_TYPE ) };
 
 	if ( !wikidataLexemeForm.id ) {
-		throw new Error( 'Lexeme form from Wikidata has no id' );
+		throwInvalidJsonError( 'Lexeme form from Wikidata has no id' );
 	}
 	if ( !isLexemeFormId( wikidataLexemeForm.id ) ) {
-		throw new Error( `Lexeme form from Wikidata has an invalid id: <${ wikidataLexemeForm.id }>` );
+		throwInvalidJsonError( `Lexeme form from Wikidata has an invalid id: <${ wikidataLexemeForm.id }>` );
 	}
 	const wikifunctionsLexemeFormRef = makeWDRef( LEXEME_FORM_REF, wikidataLexemeForm.id );
 	wikifunctionsLexemeForm[ LEXEME_FORM_IDENTITY ] = wikifunctionsLexemeFormRef;
@@ -353,10 +353,10 @@ function convertLexemeSense( wikidataLexemeSense, logThis = null ) {
 	const wikifunctionsLexemeSense = { Z1K1: wrapInZ9( LEXEME_SENSE_TYPE ) };
 
 	if ( !wikidataLexemeSense.id ) {
-		throw new Error( 'Lexeme sense from Wikidata has no id' );
+		throwInvalidJsonError( 'Lexeme sense from Wikidata has no id' );
 	}
 	if ( !isLexemeSenseId( wikidataLexemeSense.id ) ) {
-		throw new Error( `Lexeme sense from Wikidata has an invalid id: <${ wikidataLexemeSense.id }>` );
+		throwInvalidJsonError( `Lexeme sense from Wikidata has an invalid id: <${ wikidataLexemeSense.id }>` );
 	}
 	const wikifunctionsLexemeSenseRef = makeWDRef( LEXEME_SENSE_REF, wikidataLexemeSense.id );
 	wikifunctionsLexemeSense[ LEXEME_SENSE_IDENTITY ] = wikifunctionsLexemeSenseRef;
@@ -479,7 +479,7 @@ function convertToMonolingualStringset( languageCode, wikidataListOfPairs, logTh
  * non-persistent Z60.
  *
  * See also: https://www.wikidata.org/wiki/Wikidata:Lexicographical_data/Documentation/Lexeme_languages
- * TODO( T373598 ): consider whether any other possible approaches might be better.
+ * TODO (T373598): consider whether any other possible approaches might be better.
  *
  * @param {Object} wikidataLexeme The JSON returned from Wikidata for a lexeme
  * @param {Function} logThis Logging function taking 2 arguments, level and message
@@ -521,9 +521,35 @@ function makeWDRef( refTypeZID, wikidataID ) {
 	return ref;
 }
 
+function throwInvalidJsonError( message ) {
+	const theError = new Error( message );
+	// Note that this isn't a standard property, we're just mucking with the Error object
+	theError.type = 'invalid-json';
+	throw theError;
+}
+
+function conversionFunctionForWikidataID( ID ) {
+	if ( isItemId( ID ) ) {
+		return convertItem;
+	}
+	if ( isLexemeFormId( ID ) ) {
+		return convertLexemeForm;
+	}
+	if ( isLexemeId( ID ) ) {
+		return convertLexeme;
+	}
+	if ( isLexemeSenseId( ID ) ) {
+		return convertLexemeSense;
+	}
+	return null;
+}
+
 module.exports = {
 	convertItem,
 	convertLexeme,
 	convertLexemeForm,
-	convertLexemeSense
+	convertLexemeSense,
+	makeWDRef,
+	LEXEME_REF,
+	conversionFunctionForWikidataID
 };

@@ -1,0 +1,469 @@
+{
+	"pageid": 57567573,
+	"ns": 146,
+	"title": "Lexeme:L31815",
+	"lastrevid": 2218956145,
+	"modified": "2024-08-02T13:30:42Z",
+	"type": "lexeme",
+	"id": "L31815",
+	"lemmas": {
+		"fi": {
+			"language": "fi",
+			"value": "ovi"
+		}
+	},
+	"lexicalCategory": "Q1084",
+	"language": "Q1412",
+	"claims": {
+		"P9773": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P9773",
+					"hash": "aefa21f153cedcb59caefcc355768d18ed1e2384",
+					"datavalue": {
+						"value": "ovi",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L31815$449FCF96-CCBC-4FC8-A8F6-62D3FE3EDEE9",
+				"rank": "normal"
+			}
+		],
+		"P5911": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P5911",
+					"hash": "1308ee5a4576db36b47d1aa346ca55a5beaaee38",
+					"datavalue": {
+						"value": {
+							"entity-type": "item",
+							"numeric-id": 122209142,
+							"id": "Q122209142"
+						},
+						"type": "wikibase-entityid"
+					},
+					"datatype": "wikibase-item"
+				},
+				"type": "statement",
+				"id": "L31815$20e60405-4750-0124-650b-f5f9cdac7058",
+				"rank": "normal"
+			}
+		],
+		"P11836": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P11836",
+					"hash": "03af629427f87bb20f77c9b3bd64aa4b3301d6da",
+					"datavalue": {
+						"value": "07bc1df8c6cc6e78c6d0b970db74b5b4",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L31815$f62b52ea-4880-49ca-e1e7-4ed98cc9e74a",
+				"rank": "normal"
+			}
+		],
+		"P5903": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P5903",
+					"hash": "9f9f0ecf0cc1d0fadbd04c44b15ba6668783fdb9",
+					"datavalue": {
+						"value": "121524",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L31815$D17C4C68-760C-45C2-B3A0-C24508ECAE25",
+				"rank": "normal"
+			}
+		],
+		"P12681": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P12681",
+					"hash": "92736bf50aa5822996b9e4aeb4f8e907acea2b2f",
+					"datavalue": {
+						"value": "07c222d6456e4668f18e63d0689b35af",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L31815$AC24ED43-7894-4881-83D7-2AAAD8384C02",
+				"rank": "normal"
+			}
+		],
+		"P12682": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P12682",
+					"hash": "55e8a57590e42bb5eed17af27d582a9715cca9e2",
+					"datavalue": {
+						"value": "886829ef30f8ab49ad5455c3b2a8f98d",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L31815$8B10AE67-8243-4089-AEF0-07BF5840FB43",
+				"rank": "normal"
+			}
+		]
+	},
+	"forms": [
+		{
+			"id": "L31815-F1",
+			"representations": {
+				"fi": {
+					"language": "fi",
+					"value": "ovi"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q110786",
+				"Q131105"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L31815-F2",
+			"representations": {
+				"fi": {
+					"language": "fi",
+					"value": "ovet"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q131105",
+				"Q146786"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L31815-F3",
+			"representations": {
+				"fi": {
+					"language": "fi",
+					"value": "oven"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q110786",
+				"Q146233"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L31815-F4",
+			"representations": {
+				"fi": {
+					"language": "fi",
+					"value": "ovien"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q146233",
+				"Q146786"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L31815-F5",
+			"representations": {
+				"fi": {
+					"language": "fi",
+					"value": "ovea"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q110786",
+				"Q857325"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L31815-F6",
+			"representations": {
+				"fi": {
+					"language": "fi",
+					"value": "ovia"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q146786",
+				"Q857325"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L31815-F7",
+			"representations": {
+				"fi": {
+					"language": "fi",
+					"value": "ovena"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q110786",
+				"Q148465"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L31815-F8",
+			"representations": {
+				"fi": {
+					"language": "fi",
+					"value": "ovina"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q146786",
+				"Q148465"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L31815-F9",
+			"representations": {
+				"fi": {
+					"language": "fi",
+					"value": "oveksi"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q110786",
+				"Q950170"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L31815-F10",
+			"representations": {
+				"fi": {
+					"language": "fi",
+					"value": "oviksi"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q146786",
+				"Q950170"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L31815-F11",
+			"representations": {
+				"fi": {
+					"language": "fi",
+					"value": "ovessa"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q110786",
+				"Q282031"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L31815-F12",
+			"representations": {
+				"fi": {
+					"language": "fi",
+					"value": "ovissa"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q146786",
+				"Q282031"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L31815-F13",
+			"representations": {
+				"fi": {
+					"language": "fi",
+					"value": "ovesta"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q110786",
+				"Q394253"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L31815-F14",
+			"representations": {
+				"fi": {
+					"language": "fi",
+					"value": "ovista"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q146786",
+				"Q394253"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L31815-F15",
+			"representations": {
+				"fi": {
+					"language": "fi",
+					"value": "oveen"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q110786",
+				"Q474668"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L31815-F16",
+			"representations": {
+				"fi": {
+					"language": "fi",
+					"value": "oviin"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q146786",
+				"Q474668"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L31815-F17",
+			"representations": {
+				"fi": {
+					"language": "fi",
+					"value": "ovella"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q110786",
+				"Q281954"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L31815-F18",
+			"representations": {
+				"fi": {
+					"language": "fi",
+					"value": "ovilla"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q146786",
+				"Q281954"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L31815-F19",
+			"representations": {
+				"fi": {
+					"language": "fi",
+					"value": "ovelta"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q110786",
+				"Q156986"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L31815-F20",
+			"representations": {
+				"fi": {
+					"language": "fi",
+					"value": "ovilta"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q146786",
+				"Q156986"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L31815-F21",
+			"representations": {
+				"fi": {
+					"language": "fi",
+					"value": "ovelle"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q110786",
+				"Q655020"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L31815-F22",
+			"representations": {
+				"fi": {
+					"language": "fi",
+					"value": "oville"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q146786",
+				"Q655020"
+			],
+			"claims": {}
+		}
+	],
+	"senses": [
+		{
+			"id": "L31815-S1",
+			"glosses": {
+				"fi": {
+					"language": "fi",
+					"value": "liikuteltava rakennuksen tai kulkuneuvon osa, jolla sis\u00e4\u00e4nk\u00e4ynti voidaan avata ja sulkea"
+				}
+			},
+			"claims": {
+				"P5137": [
+					{
+						"mainsnak": {
+							"snaktype": "value",
+							"property": "P5137",
+							"hash": "6cf92608cc49da2816d092134484146ec703179e",
+							"datavalue": {
+								"value": {
+									"entity-type": "item",
+									"numeric-id": 36794,
+									"id": "Q36794"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-item"
+						},
+						"type": "statement",
+						"id": "L31815-S1$94edc61a-479e-0c55-6ed9-2110809c09a1",
+						"rank": "normal"
+					}
+				]
+			}
+		}
+	]
+}
