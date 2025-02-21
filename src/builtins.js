@@ -223,7 +223,10 @@ function abstractRecursive( ZList ) {
 function BUILTIN_ABSTRACT_( ZList ) {
 	// TODO (T296666): Validate that List is a reified list, i.e. that all
 	// elements are Pairs(Key, ZObject).
-	return makeMappedResultEnvelope( abstractRecursive( ZList ), null );
+	return makeZWrapperForTrustedObject(
+		makeMappedResultEnvelope(
+			abstractRecursive( ZList ),
+			null ) );
 }
 
 function BUILTIN_CONS_( ZObject, list ) {
@@ -242,7 +245,13 @@ function BUILTIN_CONS_( ZObject, list ) {
 	const typedList = convertArrayToKnownTypedList( [ ZObject ], itemType );
 	typedList.K2 = list;
 
-	return makeMappedResultEnvelope( typedList, null );
+	const result = makeMappedResultEnvelope( typedList, null );
+	const isValidated = ZObject.isValidated && list.isValidated;
+	const isFullyResolved = ZObject.isFullyResolved && list.isFullyResolved;
+	if ( isValidated && isFullyResolved ) {
+		return makeZWrapperForTrustedObject( result );
+	}
+	return result;
 }
 
 function BUILTIN_HEAD_( list ) {
@@ -284,7 +293,7 @@ function BUILTIN_EMPTY_( list ) {
 	} else {
 		result = makeFalse();
 	}
-	return makeMappedResultEnvelope( result, null );
+	return makeZWrapperForTrustedObject( makeMappedResultEnvelope( result, null ) );
 }
 
 function BUILTIN_FIRST_( ZTypedPair ) {
@@ -314,7 +323,7 @@ async function BUILTIN_GET_ENVELOPE_( QuotedZ7, invariants ) {
 		Z882K2: wrapInZ9( 'Z1' )
 	};
 	const pair = { Z1K1: pairType, K1: envelope.Z22K1, K2: envelope.Z22K2 };
-	return makeMappedResultEnvelope( pair, null );
+	return makeZWrapperForTrustedObject( makeMappedResultEnvelope( pair, null ) );
 }
 
 async function BUILTIN_FETCH_PERSISTENT_ZOBJECT_( quotedZ9, invariants ) {
@@ -397,48 +406,49 @@ function BUILTIN_EQUALS_WIKIDATA_ITEM_( firstItem, secondItem ) {
 }
 
 function BUILTIN_EQUALS_WIKIDATA_PROPERTY_( firstItem, secondItem ) {
-	return makeMappedResultEnvelope(
-		makeBoolean( ( firstItem.Z6002K1.Z6092K1.Z6K1 === secondItem.Z6002K1.Z6092K1.Z6K1 ) ),
-		null
-	);
+	return makeZWrapperForTrustedObject(
+		makeMappedResultEnvelope(
+			makeBoolean( ( firstItem.Z6002K1.Z6092K1.Z6K1 === secondItem.Z6002K1.Z6092K1.Z6K1 ) ),
+			null ) );
 }
 
 function BUILTIN_EQUALS_WIKIDATA_STATEMENT_( first, second ) {
 	// Wikidata statements are small and simple - no container types – so deepEqual is suitable, and
 	// allows for evolution in the content of statements (as constructed by convertStatement in
 	// convert.js).
-	return makeMappedResultEnvelope(
-		makeBoolean( deepEqual( first.asJSON(), second.asJSON() ) ),
-		null
-	);
+	return makeZWrapperForTrustedObject(
+		makeMappedResultEnvelope(
+			makeBoolean( deepEqual( first.asJSON(), second.asJSON() ) ),
+			null ) );
 }
 
 function BUILTIN_EQUALS_WIKIDATA_LEXEME_FORM( firstItem, secondItem ) {
-	return makeMappedResultEnvelope(
-		makeBoolean( ( firstItem.Z6004K1.Z6094K1.Z6K1 === secondItem.Z6004K1.Z6094K1.Z6K1 ) ),
-		null
-	);
+	return makeZWrapperForTrustedObject(
+		makeMappedResultEnvelope(
+			makeBoolean( ( firstItem.Z6004K1.Z6094K1.Z6K1 === secondItem.Z6004K1.Z6094K1.Z6K1 ) ),
+			null ) );
 }
 
 function BUILTIN_EQUALS_WIKIDATA_LEXEME_SENSE( firstItem, secondItem ) {
-	return makeMappedResultEnvelope(
-		makeBoolean( ( firstItem.Z6006K1.Z6096K1.Z6K1 === secondItem.Z6006K1.Z6096K1.Z6K1 ) ),
-		null
-	);
+	return makeZWrapperForTrustedObject(
+		makeMappedResultEnvelope(
+			makeBoolean( ( firstItem.Z6006K1.Z6096K1.Z6K1 === secondItem.Z6006K1.Z6096K1.Z6K1 ) ),
+			null ) );
 }
 
 function BUILTIN_EQUALS_WIKIDATA_LEXEME( firstItem, secondItem ) {
-	return makeMappedResultEnvelope(
-		makeBoolean( ( firstItem.Z6005K1.Z6095K1.Z6K1 === secondItem.Z6005K1.Z6095K1.Z6K1 ) ),
-		null
-	);
+	return makeZWrapperForTrustedObject(
+		makeMappedResultEnvelope(
+			makeBoolean( ( firstItem.Z6005K1.Z6095K1.Z6K1 === secondItem.Z6005K1.Z6095K1.Z6K1 ) ),
+			null ) );
 }
 
 function BUILTIN_EQUALS_BOOLEAN_( firstBoolean, secondBoolean ) {
 	const isFirstTrue = isTrue( firstBoolean );
 	const isSecondTrue = isTrue( secondBoolean );
 	const result = ( isFirstTrue && isSecondTrue ) || ( !isFirstTrue && !isSecondTrue );
-	return makeMappedResultEnvelope( makeBoolean( result ), null );
+	return makeZWrapperForTrustedObject(
+		makeMappedResultEnvelope( makeBoolean( result ), null ) );
 }
 
 function getLanguageMap() {
@@ -462,21 +472,21 @@ async function BUILTIN_LANGUAGE_CODE_TO_LANGUAGE_( ZString, invariants ) {
 		return makeMappedResultEnvelope( result );
 	}
 	const zid = languages[ languageCode ];
-	result = wrapInZ9( zid );
-
-	const wrappedResult = ZWrapper.create( result, new EmptyFrame() );
-	return await wrappedResult.resolve(
-		invariants,
-		/* ignoreList= */ null,
-		/* resolveInternals= */ false,
-		/* doValidate= */ false );
+	const fetched = await invariants.resolver.dereferenceZObjects( [ zid ] );
+	const resolvedZObject = fetched.get( zid );
+	if ( responseEnvelopeContainsError( resolvedZObject ) ) {
+		return resolvedZObject;
+	}
+	// Language objects shouldn't contain any internal references or anything,
+	// so we should be able to treat them as trusted.
+	return makeZWrapperForTrustedObject( makeMappedResultEnvelope( resolvedZObject.Z22K1.Z2K2 ) );
 }
 
 function BUILTIN_EQUALS_STRING_( firstZString, secondZString ) {
-	return makeMappedResultEnvelope(
-		makeBoolean( ( firstZString.Z6K1 === secondZString.Z6K1 ) ),
-		null
-	);
+	return makeZWrapperForTrustedObject(
+		makeMappedResultEnvelope(
+			makeBoolean( ( firstZString.Z6K1 === secondZString.Z6K1 ) ),
+			null ) );
 }
 
 function stringToCharsInternal( characterArray ) {
@@ -492,10 +502,10 @@ function stringToCharsInternal( characterArray ) {
 }
 
 function BUILTIN_STRING_TO_CHARS_( ZString ) {
-	return makeMappedResultEnvelope(
-		stringToCharsInternal( Array.from( ZString.Z6K1 ) ),
-		null
-	);
+	return makeZWrapperForTrustedObject(
+		makeMappedResultEnvelope(
+			stringToCharsInternal( Array.from( ZString.Z6K1 ) ),
+			null ) );
 }
 
 function charsToStringInternal( list ) {
@@ -509,10 +519,10 @@ function charsToStringInternal( list ) {
 
 function BUILTIN_CHARS_TO_STRING_( list ) {
 	// TODO (T294482): Validate input is a List(Z86).
-	return makeMappedResultEnvelope(
-		wrapInZ6( charsToStringInternal( list ).join( '' ) ),
-		null
-	);
+	return makeZWrapperForTrustedObject(
+		makeMappedResultEnvelope(
+			wrapInZ6( charsToStringInternal( list ).join( '' ) ),
+			null ) );
 }
 
 async function applyFunctionToList( someFunction, itemArray, invariants ) {
@@ -607,11 +617,12 @@ function BUILTIN_SAME_( firstZCodePoint, secondZCodePoint ) {
 	} else {
 		result = makeFalse();
 	}
-	return makeMappedResultEnvelope( result, null );
+	return makeZWrapperForTrustedObject( makeMappedResultEnvelope( result, null ) );
 }
 
 async function BUILTIN_EQUALS_LIST_( list1, list2, ZFunction, invariants ) {
 	const { execute } = require( './execute.js' );
+	let trustedResult;
 	while ( !isEmptyZList( list1 ) && !isEmptyZList( list2 ) ) {
 		const headEqualityZ22 = await execute(
 			ZWrapper.create(
@@ -626,7 +637,8 @@ async function BUILTIN_EQUALS_LIST_( list1, list2, ZFunction, invariants ) {
 			invariants
 		);
 		if ( responseEnvelopeContainsError( headEqualityZ22 ) ) {
-			return headEqualityZ22;
+			trustedResult = headEqualityZ22;
+			break;
 		} else if ( !isZBoolean( headEqualityZ22.Z22K1 ) ) {
 			// Provided equality function did not return Boolean
 			const argument = wrapInKeyReference( 'Z889K3' );
@@ -636,14 +648,18 @@ async function BUILTIN_EQUALS_LIST_( list1, list2, ZFunction, invariants ) {
 				makeErrorInNormalForm( error.argument_value_error, [ argument, quotedValue ] )
 			);
 		} else if ( !isTrue( headEqualityZ22.Z22K1 ) ) {
-			return makeMappedResultEnvelope( makeFalse() );
+			trustedResult = makeMappedResultEnvelope( makeFalse() );
+			break;
 		}
 		list1 = getTail( list1 );
 		list2 = getTail( list2 );
 	}
-	return makeMappedResultEnvelope(
-		makeBoolean( isEmptyZList( list1 ) === isEmptyZList( list2 ) )
-	);
+	if ( trustedResult === undefined ) {
+		trustedResult = makeMappedResultEnvelope(
+			makeBoolean( isEmptyZList( list1 ) === isEmptyZList( list2 ) )
+		);
+	}
+	return makeZWrapperForTrustedObject( trustedResult );
 }
 
 function BUILTIN_UNQUOTE_( ZQuote ) {

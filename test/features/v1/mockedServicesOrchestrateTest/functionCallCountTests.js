@@ -6,7 +6,7 @@ const { isZ24, readJSON } = require( '../../../../src/utils.js' );
 const { orchestrate } = require( '../../../../src/orchestrate.js' );
 
 const { getServerWithMocks, getTestInvariants, WIKI_URI, WIKIDATA_URI } = require( '../../../utils/mockUtils.js' );
-const { testObjectsDir, testWikidataDir } = require( '../../../utils/testFileUtils.js' );
+const { testInputsDir, testObjectsDir, testWikidataDir } = require( '../../../utils/testFileUtils.js' );
 
 // Lexeme L3435, augmented with a few more lemmas.
 const L3435 = readJSON( testWikidataDir( 'L3435-multiple-lemmas.json' ) );
@@ -186,6 +186,59 @@ describe( 'function call count test', () => {
 		assert.deepEqual( isZ24( envelope.Z22K1 ), false );
 		assert.deepEqual( validateCounter.callCount, 1 );
 		assert.deepEqual( eagerCounter.callCount, 2 );
+		assert.deepEqual( resolveCounter.callCount, 0 );
+	} );
+
+	it( 'count calls for Z808/Abstract', async () => {
+		const {
+			validateCounter, eagerCounter, resolveCounter, invariants
+		} = getInvariantsAndInjectedFunctions();
+		const functionCall = readJSON( testInputsDir( 'Z808.json' ) );
+		const envelope = await orchestrate( functionCall, invariants );
+		assert.deepEqual( isZ24( envelope.Z22K1 ), false );
+		assert.deepEqual( validateCounter.callCount, 2 );
+		assert.deepEqual( eagerCounter.callCount, 24 );
+		assert.deepEqual( resolveCounter.callCount, 0 );
+	} );
+
+	it( 'count calls for Z810/Cons', async () => {
+		const {
+			validateCounter, eagerCounter, resolveCounter, invariants
+		} = getInvariantsAndInjectedFunctions();
+		const functionCall = readJSON( testInputsDir( 'Z810.json' ) );
+		const envelope = await orchestrate( functionCall, invariants );
+		assert.deepEqual( isZ24( envelope.Z22K1 ), false );
+
+		// This test is weirdly flaky;
+		// sometimes this is 2 and sometimes it's 3.
+		assert.deepEqual(
+			validateCounter.callCount === 2 ||
+                validateCounter.callCount === 3, true );
+		assert.deepEqual( eagerCounter.callCount, 6 );
+		assert.deepEqual( resolveCounter.callCount, 0 );
+	} );
+
+	it( 'count calls for Z813/Empty', async () => {
+		const {
+			validateCounter, eagerCounter, resolveCounter, invariants
+		} = getInvariantsAndInjectedFunctions();
+		const functionCall = readJSON( testInputsDir( 'Z913_full_benjamin.json' ) );
+		const envelope = await orchestrate( functionCall, invariants );
+		assert.deepEqual( isZ24( envelope.Z22K1 ), false );
+		assert.deepEqual( validateCounter.callCount, 2 );
+		assert.deepEqual( eagerCounter.callCount, 5 );
+		assert.deepEqual( resolveCounter.callCount, 0 );
+	} );
+
+	it( 'count calls for Z823/Get envelope', async () => {
+		const {
+			validateCounter, eagerCounter, resolveCounter, invariants
+		} = getInvariantsAndInjectedFunctions();
+		const functionCall = readJSON( testInputsDir( 'Z823.json' ) );
+		const envelope = await orchestrate( functionCall, invariants );
+		assert.deepEqual( isZ24( envelope.Z22K1 ), false );
+		assert.deepEqual( validateCounter.callCount, 14 );
+		assert.deepEqual( eagerCounter.callCount, 21 );
 		assert.deepEqual( resolveCounter.callCount, 0 );
 	} );
 
