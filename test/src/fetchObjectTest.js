@@ -353,6 +353,49 @@ describe( 'fetchObject.js: ReferenceResolver test', () => {
 		assert.strictEqual( notFound.size, 0 );
 	} );
 
+	it( 'retrieves Wikidata property when present', async () => {
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
+		const result = await resolver.dereferenceProperty( 'P5137' );
+		assert.deepEqual( result.Z22K1, normalize( readJSON( testOutputsDir( 'P5137_expected.json' ) ) ).Z22K1 );
+	} );
+
+	it( 'Makes Z5 when Wikidata property ID is lexically invalid', async () => {
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
+		const result = await resolver.dereferenceProperty( 'P0' );
+		assert.deepEqual( result.Z22K1, makeVoid() );
+		// Z549 is invalid_zreference
+		const notFound = getMissingZ5( result.Z22K2, [ 'Z549' ] );
+		assert.strictEqual( notFound.size, 0 );
+	} );
+
+	it( 'Makes Z5 when Wikidata property is not present', async () => {
+		const setUpStubs = () => {
+			wikidataStub.setEntityId( 'P9999', null, true );
+		};
+		setUpStubs();
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
+		const result = await resolver.dereferenceProperty( 'P9999' );
+		assert.deepEqual( result.Z22K1, makeVoid() );
+		// Z504 is zid_not_found
+		const notFound = getMissingZ5( result.Z22K2, [ 'Z504' ] );
+		assert.strictEqual( notFound.size, 0 );
+	} );
+
+	it( 'Makes Z5 when Wikidata property is syntactically invalid', async () => {
+		const JsonForP5137 = readJSON( testWikidataDir( 'P5137.json' ) );
+		delete JsonForP5137.id;
+		const setUpStubs = () => {
+			wikidataStub.setEntityId( 'P5137', JsonForP5137 );
+		};
+		setUpStubs();
+		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
+		const result = await resolver.dereferenceProperty( 'P5137' );
+		assert.deepEqual( result.Z22K1, makeVoid() );
+		// Z548 is invalid_json
+		const notFound = getMissingZ5( result.Z22K2, [ 'Z548' ] );
+		assert.strictEqual( notFound.size, 0 );
+	} );
+
 	it( 'dereferenceWikidataEntities handles an empty-list input', async () => {
 		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
 		const resultMap = await resolver.dereferenceWikidataEntities( [] );

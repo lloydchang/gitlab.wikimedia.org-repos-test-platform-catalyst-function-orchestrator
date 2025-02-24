@@ -12,6 +12,7 @@ const {
 	wrapInZ6,
 	wrapInZ9,
 	isItemId,
+	isPropertyId,
 	isLexemeId,
 	isLexemeFormId,
 	isLexemeSenseId,
@@ -28,6 +29,12 @@ const ITEM_LABELS = 'Z6001K2';
 const ITEM_DESCRIPTIONS = 'Z6001K3';
 const ITEM_ALIASES = 'Z6001K4';
 const ITEM_CLAIMS = 'Z6001K5';
+const PROPERTY_TYPE = 'Z6002';
+const PROPERTY_IDENTITY = 'Z6002K1';
+const PROPERTY_LABELS = 'Z6002K2';
+const PROPERTY_DESCRIPTIONS = 'Z6002K3';
+const PROPERTY_ALIASES = 'Z6002K4';
+const PROPERTY_CLAIMS = 'Z6002K5';
 const STATEMENT_TYPE = 'Z6003';
 const STATEMENT_SUBJECT = 'Z6003K1';
 const STATEMENT_PREDICATE = 'Z6003K2';
@@ -64,9 +71,6 @@ const LEXEME_FORM_REF = 'Z6094';
 const LEXEME_REF = 'Z6095';
 const LEXEME_SENSE_REF = 'Z6096';
 
-// TODO( T370072, T341628 ) Use these to support a more comprehensive retrieval & instantiation:
-// const PROPERTY_TYPE = 'Z6002';
-
 /**
  * Given the JSON returned from Wikidata for an item, construct the corresponding ZObject
  * of type Wikidata item.
@@ -93,7 +97,7 @@ function convertItem( wikidataItem, logThis = null ) {
 	if ( !isItemId( wikidataItem.id ) ) {
 		throwInvalidJsonError( `Item from Wikidata has an invalid id: <${ wikidataItem.id }>` );
 	}
-	const wikifunctionsItemRef = makeWDRef( ITEM_REF, wikidataItem.id );
+	const wikifunctionsItemRef = makeWikidataRef( ITEM_REF, wikidataItem.id );
 	wikifunctionsItem[ ITEM_IDENTITY ] = wikifunctionsItemRef;
 
 	// Not sure whether there is guaranteed to be at least one label; we provide
@@ -121,6 +125,62 @@ function convertItem( wikidataItem, logThis = null ) {
 
 	// TODO (T382795): Add site links
 	return wikifunctionsItem;
+}
+
+/**
+ * Given the JSON returned from Wikidata for a property, construct the corresponding ZObject
+ * of type Wikidata property.
+ *
+ * The thrown errors, indicating an invalid input, are defensive programming;
+ * not expected to happen.
+ *
+ * See also:
+ *   https://www.mediawiki.org/wiki/Wikibase/DataModel
+ *   https://www.wikidata.org/wiki/Wikidata:Data_access
+ *   https://phabricator.wikimedia.org/T368654
+ *
+ * @param {Object} wikidataProperty The JSON returned from Wikidata for a property
+ * @param {Function} logThis Logging function taking 2 arguments, level and message
+ * @return {Object} A ZObject of type Wikidata property, in normal form
+ * @throws {Error} If wikidataProperty is invalid (shouldn't happen)
+ */
+function convertProperty( wikidataProperty, logThis = null ) {
+	const wikifunctionsProperty = { Z1K1: wrapInZ9( PROPERTY_TYPE ) };
+
+	if ( !wikidataProperty.id ) {
+		throwInvalidJsonError( 'Property from Wikidata has no id' );
+	}
+	if ( !isPropertyId( wikidataProperty.id ) ) {
+		throwInvalidJsonError( `Property from Wikidata has an invalid id: <${ wikidataProperty.id }>` );
+	}
+	const wikifunctionsPropertyRef = makeWikidataRef( PROPERTY_REF, wikidataProperty.id );
+	wikifunctionsProperty[ PROPERTY_IDENTITY ] = wikifunctionsPropertyRef;
+
+	// Not sure whether there is guaranteed to be at least one label; we provide
+	// an empty object if needed, to avoid having a missing key/value.
+	const wikidataLabels = wikidataProperty.labels || {};
+	wikifunctionsProperty[ PROPERTY_LABELS ] =
+		convertToMultilingualText( wikidataLabels, logThis );
+
+	// Not sure whether there is guaranteed to be at least one description; we provide
+	// an empty object if needed, to avoid having a missing key/value.
+	const wikidataDescriptions = wikidataProperty.descriptions || {};
+	wikifunctionsProperty[ PROPERTY_DESCRIPTIONS ] =
+		convertToMultilingualText( wikidataDescriptions, logThis );
+
+	// Not sure whether there is guaranteed to be at least one alias; we provide
+	// an empty object if needed, to avoid having a missing key/value.
+	const wikidataAliases = wikidataProperty.aliases || {};
+	wikifunctionsProperty[ PROPERTY_ALIASES ] =
+		convertToMultilingualStringset( wikidataAliases, logThis );
+
+	// Not sure whether there is guaranteed to be a claims property; we provide
+	// an empty object if needed, to avoid having a missing key/value.
+	const wikidataClaims = wikidataProperty.claims || {};
+	wikifunctionsProperty[ PROPERTY_CLAIMS ] =
+		convertClaims( wikifunctionsPropertyRef, wikidataClaims );
+
+	return wikifunctionsProperty;
 }
 
 /**
@@ -154,7 +214,7 @@ function convertLexeme( wikidataLexeme, logThis = null ) {
 	if ( !isLexemeId( wikidataLexeme.id ) ) {
 		throwInvalidJsonError( `Lexeme from Wikidata has an invalid id: <${ wikidataLexeme.id }>` );
 	}
-	const wikifunctionsLexemeRef = makeWDRef( LEXEME_REF, wikidataLexeme.id );
+	const wikifunctionsLexemeRef = makeWikidataRef( LEXEME_REF, wikidataLexeme.id );
 	wikifunctionsLexeme[ LEXEME_IDENTITY ] = wikifunctionsLexemeRef;
 
 	if ( !wikidataLexeme.lemmas || Object.keys( wikidataLexeme.lemmas ).length === 0 ) {
@@ -170,7 +230,7 @@ function convertLexeme( wikidataLexeme, logThis = null ) {
 		throwInvalidJsonError( `Lexeme <${ wikidataLexeme.id }> has no lexicalCategory` );
 	}
 	wikifunctionsLexeme[ LEXEME_LEXICAL_CATEGORY ] =
-		makeWDRef( ITEM_REF, wikidataLexeme.lexicalCategory );
+		makeWikidataRef( ITEM_REF, wikidataLexeme.lexicalCategory );
 
 	// Not sure whether there is guaranteed to be a claims property; we provide
 	// an empty object if needed, to avoid having a missing LEXEME_CLAIMS.
@@ -250,16 +310,16 @@ function convertStatement( wikifunctionsSubjectRef, wikidataStatement ) {
 			} else if ( datavalue.type === 'wikibase-entityid' && isObject( datavalue.value ) ) {
 				switch ( datavalue.value[ 'entity-type' ] ) {
 				case 'item':
-					statementValue = makeWDRef( ITEM_REF, datavalue.value.id );
+					statementValue = makeWikidataRef( ITEM_REF, datavalue.value.id );
 					break;
 				case 'form':
-					statementValue = makeWDRef( LEXEME_FORM_REF, datavalue.value.id );
+					statementValue = makeWikidataRef( LEXEME_FORM_REF, datavalue.value.id );
 					break;
 				case 'lexeme':
-					statementValue = makeWDRef( LEXEME_REF, datavalue.value.id );
+					statementValue = makeWikidataRef( LEXEME_REF, datavalue.value.id );
 					break;
 				case 'sense':
-					statementValue = makeWDRef( LEXEME_SENSE_REF, datavalue.value.id );
+					statementValue = makeWikidataRef( LEXEME_SENSE_REF, datavalue.value.id );
 					break;
 				}
 			}
@@ -270,7 +330,7 @@ function convertStatement( wikifunctionsSubjectRef, wikidataStatement ) {
 			const wikifunctionsStatement = { Z1K1: wrapInZ9( STATEMENT_TYPE ) };
 			wikifunctionsStatement[ STATEMENT_SUBJECT ] = wikifunctionsSubjectRef;
 			wikifunctionsStatement[ STATEMENT_PREDICATE ] =
-				makeWDRef( PROPERTY_REF, snak.property );
+				makeWikidataRef( PROPERTY_REF, snak.property );
 			wikifunctionsStatement[ STATEMENT_VALUE ] = statementValue;
 
 			let wikifunctionsRank;
@@ -310,11 +370,11 @@ function convertLexemeForm( wikidataLexemeForm, logThis = null ) {
 	if ( !isLexemeFormId( wikidataLexemeForm.id ) ) {
 		throwInvalidJsonError( `Lexeme form from Wikidata has an invalid id: <${ wikidataLexemeForm.id }>` );
 	}
-	const wikifunctionsLexemeFormRef = makeWDRef( LEXEME_FORM_REF, wikidataLexemeForm.id );
+	const wikifunctionsLexemeFormRef = makeWikidataRef( LEXEME_FORM_REF, wikidataLexemeForm.id );
 	wikifunctionsLexemeForm[ LEXEME_FORM_IDENTITY ] = wikifunctionsLexemeFormRef;
 
 	const lexemeId = wikidataLexemeForm.id.match( /^(L[1-9]\d*)-(F[1-9]\d*)$/ )[ 1 ];
-	wikifunctionsLexemeForm[ LEXEME_FORM_LEXEME ] = makeWDRef( LEXEME_REF, lexemeId );
+	wikifunctionsLexemeForm[ LEXEME_FORM_LEXEME ] = makeWikidataRef( LEXEME_REF, lexemeId );
 
 	// Not sure whether there is guaranteed to be at least one representation; we provide
 	// an empty object if needed, to avoid having a missing K3.
@@ -326,7 +386,7 @@ function convertLexemeForm( wikidataLexemeForm, logThis = null ) {
 	const wikifunctionsFeatures = [];
 	if ( wikidataLexemeForm.grammaticalFeatures ) {
 		for ( const feature of wikidataLexemeForm.grammaticalFeatures ) {
-			wikifunctionsFeatures.push( makeWDRef( ITEM_REF, feature ) );
+			wikifunctionsFeatures.push( makeWikidataRef( ITEM_REF, feature ) );
 		}
 	}
 	wikifunctionsLexemeForm[ LEXEME_FORM_GRAMMATICAL_FEATURES ] =
@@ -358,7 +418,7 @@ function convertLexemeSense( wikidataLexemeSense, logThis = null ) {
 	if ( !isLexemeSenseId( wikidataLexemeSense.id ) ) {
 		throwInvalidJsonError( `Lexeme sense from Wikidata has an invalid id: <${ wikidataLexemeSense.id }>` );
 	}
-	const wikifunctionsLexemeSenseRef = makeWDRef( LEXEME_SENSE_REF, wikidataLexemeSense.id );
+	const wikifunctionsLexemeSenseRef = makeWikidataRef( LEXEME_SENSE_REF, wikidataLexemeSense.id );
 	wikifunctionsLexemeSense[ LEXEME_SENSE_IDENTITY ] = wikifunctionsLexemeSenseRef;
 
 	// Not sure whether there is guaranteed to be at least one gloss; we provide
@@ -512,7 +572,7 @@ function makeZ60( code ) {
  * @param {string} wikidataID A Wikidata ID (e.g. L12345, L12345-F1, etc.)
  * @return {Object} An instance of the given reference type, containing the given ID
  */
-function makeWDRef( refTypeZID, wikidataID ) {
+function makeWikidataRef( refTypeZID, wikidataID ) {
 	const wikidataIDKey = refTypeZID + 'K1';
 	const ref = {
 		Z1K1: wrapInZ9( refTypeZID )
@@ -546,10 +606,11 @@ function conversionFunctionForWikidataID( ID ) {
 
 module.exports = {
 	convertItem,
+	convertProperty,
 	convertLexeme,
 	convertLexemeForm,
 	convertLexemeSense,
-	makeWDRef,
+	makeWikidataRef,
 	LEXEME_REF,
 	conversionFunctionForWikidataID
 };

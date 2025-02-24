@@ -13,6 +13,7 @@ const {
 	makeMappedResultEnvelope,
 	wrapInQuote,
 	isItemId,
+	isPropertyId,
 	isLexemeId,
 	isLexemeFormId,
 	isLexemeSenseId,
@@ -23,10 +24,11 @@ const {
 const normalize = require( '../function-schemata/javascript/src/normalize.js' );
 const {
 	convertItem,
+	convertProperty,
 	convertLexeme,
 	convertLexemeForm,
 	convertLexemeSense,
-	makeWDRef,
+	makeWikidataRef,
 	LEXEME_REF,
 	conversionFunctionForWikidataID
 } = require( './transform.js' );
@@ -391,6 +393,16 @@ class ReferenceResolver {
 	}
 
 	/**
+	 * Gets the ZObject (instance of Z6002) corresponding to the property with the given ID.
+	 *
+	 * @param {string} PID Wikidata property identifier to fetch.
+	 * @return {Promise} Z22 (envelope), containing the desired ZObject or an error
+	 */
+	async dereferenceProperty( PID ) {
+		return await this.dereferenceSingleWikidataObject( PID, isPropertyId, convertProperty );
+	}
+
+	/**
 	 * Gets the ZObject (instance of Z6004) corresponding to the lexeme form with the given ID.
 	 *
 	 * @param {string} LFID Wikidata entity identifier to fetch.
@@ -709,7 +721,7 @@ class ReferenceResolver {
 			const lexemeRefs = [];
 			for ( const key of Object.keys( lexemes ) ) {
 				if ( Object.keys( lexemes[ key ].lemmas )[ 0 ] === languageCode ) {
-					lexemeRefs.push( makeWDRef( LEXEME_REF, key ) );
+					lexemeRefs.push( makeWikidataRef( LEXEME_REF, key ) );
 				}
 			}
 			return makeMappedResultEnvelope(

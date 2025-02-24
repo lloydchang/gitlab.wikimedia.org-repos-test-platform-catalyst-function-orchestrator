@@ -1,0 +1,1250 @@
+{
+	"Z1K1": "Z6002",
+	"Z6002K1": {
+		"Z1K1": "Z6092",
+		"Z6092K1": "P5137"
+	},
+	"Z6002K2": {
+		"Z1K1": "Z12",
+		"Z12K1": [
+			"Z11",
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1002",
+				"Z11K2": "item for this sense"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1332",
+				"Z11K2": "елемент для цього смислу"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1402",
+				"Z11K2": "предмет за ова значење"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1158",
+				"Z11K2": "ставке за ово значење"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1004",
+				"Z11K2": "élément pour ce sens"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1037",
+				"Z11K2": "item para este sentido"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1062",
+				"Z11K2": "významu odpovídá"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1789",
+				"Z11K2": "element per a aquest sentit"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1430",
+				"Z11K2": "Objekt für diesen Sinn"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1003",
+				"Z11K2": "elemento para esta acepción"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1513",
+				"Z11K2": "jelentéshez kapcsolódó elem"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1787",
+				"Z11K2": "elemento per questo senso"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1001",
+				"Z11K2": "عنصر لهذا المعنى"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1645",
+				"Z11K2": "该词义专用项目"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1672",
+				"Z11K2": "該詞義專用項目"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1643",
+				"Z11K2": "이 의미에 관한 항목"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1005",
+				"Z11K2": "элемент для значения"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1437",
+				"Z11K2": "item for this sense"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1199",
+				"Z11K2": "item for this sense"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1531",
+				"Z11K2": "butir untuk maksud ini"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1011",
+				"Z11K2": "এই অর্থের জন্য আইটেম"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1025",
+				"Z11K2": "element dla tego znaczenia"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1157",
+				"Z11K2": "item voor deze betekenis"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1276",
+				"Z11K2": "element for tyding"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1061",
+				"Z11K2": "betyder"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1078",
+				"Z11K2": "butir untuk makna ini"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1830",
+				"Z11K2": "この語義に対応する項目"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1132",
+				"Z11K2": "элемэнт для гэтага сэнсу"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1186",
+				"Z11K2": "פריט שמתאים למשמעות הזאת"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1728",
+				"Z11K2": "آیتم برای این مفهوم"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1592",
+				"Z11K2": "objekt för denna betydelse"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1051",
+				"Z11K2": "merkitsee"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1107",
+				"Z11K2": "該詞義專用項目"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1006",
+				"Z11K2": "该词义专用项目"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1827",
+				"Z11K2": "αντικείμενο για αυτή την έννοια"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1657",
+				"Z11K2": "ਅਰਥ ਦਾ ਜੋੜ"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1314",
+				"Z11K2": "adiera honi dagokion itema"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1237",
+				"Z11K2": "bu anlamın Vikiveri ögesi"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1059",
+				"Z11K2": "element per aqueste sens"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1732",
+				"Z11K2": "elementu pa esti sentíu"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1576",
+				"Z11K2": "ero pri la senco"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1786",
+				"Z11K2": "hêmana ji bo vê wateyê"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1556",
+				"Z11K2": "hêmana ji bo vê wateyê"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1170",
+				"Z11K2": "elemento para este sentido"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1207",
+				"Z11K2": "элемент барои ин мафҳум"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1622",
+				"Z11K2": "элемент для сэнсу"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1227",
+				"Z11K2": "tilsvarer element"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1737",
+				"Z11K2": "элемент барои мафҳум"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1282",
+				"Z11K2": "elfenn evit ar ster-mañ"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1048",
+				"Z11K2": "khoản mục về ngữ nghĩa này"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1664",
+				"Z11K2": "item pentru acest sens"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1709",
+				"Z11K2": "vienums šai nozīmei"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1434",
+				"Z11K2": "بوتير اونتوق مقصود اين"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1012",
+				"Z11K2": "ഈ അർത്ഥത്തിനുള്ള ഇനം"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1363",
+				"Z11K2": "ełemento in sto sentir"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1381",
+				"Z11K2": "item para este sentido"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1083",
+				"Z11K2": "معنے دا جوڑ"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1597",
+				"Z11K2": "bu mənada element"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1014",
+				"Z11K2": "ihe maka echiche a"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1272",
+				"Z11K2": "element za ovo značenje"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1221",
+				"Z11K2": "tùi-èng chit ê ì-sù ê hāng-bo̍k"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1616",
+				"Z11K2": "predmet za ta pomen"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1860",
+				"Z11K2": "butia untuak mukasuik iko"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1473",
+				"Z11K2": "element za ovo čulo"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1694",
+				"Z11K2": "இந்த சொல்லின் பொருளுக்கான உருப்படி"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1015",
+				"Z11K2": "yaɣili ŋɔ gbunni balibu"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1608",
+				"Z11K2": "artikulli për këtë kuptim"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1841",
+				"Z11K2": "elementu pa esti senificau"
+			}
+		]
+	},
+	"Z6002K3": {
+		"Z1K1": "Z12",
+		"Z12K1": [
+			"Z11",
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1002",
+				"Z11K2": "concept corresponding to this sense of a lexeme. Use only on lexeme senses; do not use on items or properties"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1332",
+				"Z11K2": "поняття, що відповідає цьому смислу лексеми. Не використовуйте для елементів або властивостей."
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1004",
+				"Z11K2": "concept correspondant au sens de ce lexème"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1062",
+				"Z11K2": "položka nejlépe vystihující význam lexému"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1787",
+				"Z11K2": "concetto corrispondente a questo senso di un lessema. Non usare negli elementi e nelle proprietà"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1645",
+				"Z11K2": "对应此词位意义的概念。不要在项或属性上使用"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1005",
+				"Z11K2": "связывает смысл лексемы с соответствующим понятием. Не используйте для элементов и свойств"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1437",
+				"Z11K2": "concept corresponding to this sense of a lexeme. Do not use on items or properties. Avoid using this property until Senses is released"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1199",
+				"Z11K2": "concept corresponding to this sense of a lexeme"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1531",
+				"Z11K2": "konsep yang sepadan dengan makna leksem ini. Jangan gunakan pada butir atau sifat."
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1078",
+				"Z11K2": "konsep yang terkait dengan makna leksem ini. Jangan pergunakan pada butir atau atribut"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1830",
+				"Z11K2": "語義に正確に対応しているQ項目"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1276",
+				"Z11K2": "element som svarar til tydinga til eit leksem"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1132",
+				"Z11K2": "паняцьце, якое адпавядае гэтаму сэнсу лексэмы. Не выкарыстоўваць на элемэнтах ці ўласьцівасьцях"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1728",
+				"Z11K2": "ایده مرتبط با این مفهوم. از این خصوصیت برای آیتم و سایر خصوصیات استفاده نشود. فقط برای واژه است."
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1592",
+				"Z11K2": "koncept som motsvarar denna betydelse av ett lexem. Använd inte på objekt eller egenskaper"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1051",
+				"Z11K2": "käsite, joka vastaa tätä lekseemin merkitystä. Älä käytä kohteille tai ominaisuuksille."
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1107",
+				"Z11K2": "對應該詞位意義的概念。為詞位專用屬性，請勿於項（Q）或是屬性（P）上使用"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1006",
+				"Z11K2": "對應該詞位意義的概念。為詞位專用屬性，請勿於項（Q）或是屬性（P）上使用"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1672",
+				"Z11K2": "對應該詞位意義的概念。為詞位專用屬性，請勿於項（Q）或是屬性（P）上使用"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1827",
+				"Z11K2": "έννοια που υποδηλώνεται με αυτό το λέξημα. Να μη χρησιμοποιείται σε αντικείμενα ή ιδιότητες"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1003",
+				"Z11K2": "concepto correspondiente a esta acepción de un lexema. No se use para elementos o propiedades."
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1237",
+				"Z11K2": "sözlükbirimin bu anlamına karşılık gelen kavram. Ögelerde ve özeliklerde kullanmayınız"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1059",
+				"Z11K2": "Concèpt que correspond au sens d'un lexeme. De pas utilisar sus d'elements o de proprietats."
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1732",
+				"Z11K2": "conceptu correspondiente a esti sentíu d'un lexema. Nun usar con elementos o propiedaes."
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1430",
+				"Z11K2": "Wikidata-Objekt, welches dieser Bedeutung des Lexems enstpricht"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1170",
+				"Z11K2": "concepto que se corresponde co sentido deste lexema. Non usar en elementos ou propiedades"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1622",
+				"Z11K2": "звязвае сэнс лексемы з адпаведным паняццем. Не выкарыстоўвайце для элементаў і ўласцівасцей"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1227",
+				"Z11K2": "leksemets betydning er den samme som det oppgitte elementet"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1048",
+				"Z11K2": "khái niệm ứng với ngữ nghĩa của từ vị; đừng sử dụng trong khoản mục hoặc thuộc tính"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1025",
+				"Z11K2": "element w Wikidanych, który opisano w danym znaczeniu"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1186",
+				"Z11K2": "מושג שמתאים לעיקרון של היחידה המילונית הזאת. לא להשתמש בפריטים או במאפיינים"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1012",
+				"Z11K2": "ഒരു ലെക്സീമിന്റെ ഈ അർത്ഥവുമായി ബന്ധപ്പെട്ട ആശയം. ഇനങ്ങളിലോ പ്രോപ്പർട്ടികളിലോ ഉപയോഗിക്കരുത്"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1789",
+				"Z11K2": "concepte que correspon a aquesta accepció d'un lexema. No s'ha d'utilitzar en elements ni propietats"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1014",
+				"Z11K2": "echiche dabara na echiche nke lexeme a.  Ejila ihe ma ọ bụ akụrụngwa"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1272",
+				"Z11K2": "koncept koji odgovara navedenom značenju leksema"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1473",
+				"Z11K2": "koncept koji odgovara ovom značenju leksema."
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1015",
+				"Z11K2": "haŋkali dinjɛndi bachi bihi ŋɔ gbunni balibu. Di zaŋli n-tum tuma bachikpana ni bee bachi yaɣa ni"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1608",
+				"Z11K2": "koncepti që korrespondon me këtë kuptim të një lekseme"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1061",
+				"Z11K2": "koncept der korresponderer til denne betydning af et leksem. Anvend ikke på emner eller egenskaber."
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1841",
+				"Z11K2": "conceutu correspondienti a esti senificau dun lessema. No se gasti pa elementus o propiedais"
+			}
+		]
+	},
+	"Z6002K4": {
+		"Z1K1": "Z32",
+		"Z32K1": [
+			"Z31",
+			{
+				"Z1K1": "Z31",
+				"Z31K1": "Z1002",
+				"Z31K2": [
+					"Z6",
+					"denotes",
+					"sense",
+					"means",
+					"sense item",
+					"item",
+					"item of this sense",
+					"sense has this item"
+				]
+			},
+			{
+				"Z1K1": "Z31",
+				"Z31K1": "Z1332",
+				"Z31K2": [
+					"Z6",
+					"означає",
+					"сенс",
+					"значення",
+					"елемент для цього сенсу",
+					"елемент Вікіданих для цього смислу"
+				]
+			},
+			{
+				"Z1K1": "Z31",
+				"Z31K1": "Z1437",
+				"Z31K2": [
+					"Z6",
+					"denotes"
+				]
+			},
+			{
+				"Z1K1": "Z31",
+				"Z31K1": "Z1531",
+				"Z31K2": [
+					"Z6",
+					"menandakan",
+					"maksud",
+					"bermakna"
+				]
+			},
+			{
+				"Z1K1": "Z31",
+				"Z31K1": "Z1005",
+				"Z31K2": [
+					"Z6",
+					"смысл",
+					"означает",
+					"значение",
+					"значит"
+				]
+			},
+			{
+				"Z1K1": "Z31",
+				"Z31K1": "Z1078",
+				"Z31K2": [
+					"Z6",
+					"makna",
+					"arti"
+				]
+			},
+			{
+				"Z1K1": "Z31",
+				"Z31K1": "Z1787",
+				"Z31K2": [
+					"Z6",
+					"senso",
+					"item per questo senso",
+					"concetto relativo a questo senso",
+					"concetto per questo senso",
+					"denota"
+				]
+			},
+			{
+				"Z1K1": "Z31",
+				"Z31K1": "Z1132",
+				"Z31K2": [
+					"Z6",
+					"значэньне",
+					"азначае",
+					"сэнс"
+				]
+			},
+			{
+				"Z1K1": "Z31",
+				"Z31K1": "Z1276",
+				"Z31K2": [
+					"Z6",
+					"tydingselement"
+				]
+			},
+			{
+				"Z1K1": "Z31",
+				"Z31K1": "Z1051",
+				"Z31K2": [
+					"Z6",
+					"tämän merkityksen kohde",
+					"tarkoittaa"
+				]
+			},
+			{
+				"Z1K1": "Z31",
+				"Z31K1": "Z1827",
+				"Z31K2": [
+					"Z6",
+					"αντικείμενο για αυτό το νόημα",
+					"σημαίνει",
+					"έννοια"
+				]
+			},
+			{
+				"Z1K1": "Z31",
+				"Z31K1": "Z1402",
+				"Z31K2": [
+					"Z6",
+					"означува"
+				]
+			},
+			{
+				"Z1K1": "Z31",
+				"Z31K1": "Z1237",
+				"Z31K2": [
+					"Z6",
+					"geldiği anlam",
+					"manası",
+					"açıklaması"
+				]
+			},
+			{
+				"Z1K1": "Z31",
+				"Z31K1": "Z1062",
+				"Z31K2": [
+					"Z6",
+					"odpovídající význam",
+					"položka pro význam"
+				]
+			},
+			{
+				"Z1K1": "Z31",
+				"Z31K1": "Z1732",
+				"Z31K2": [
+					"Z6",
+					"sentíu",
+					"significáu"
+				]
+			},
+			{
+				"Z1K1": "Z31",
+				"Z31K1": "Z1430",
+				"Z31K2": [
+					"Z6",
+					"entsprechendes Objekt",
+					"Bedeutung",
+					"Objekt für diese Bedeutung",
+					"Item für diese Bedeutung"
+				]
+			},
+			{
+				"Z1K1": "Z31",
+				"Z31K1": "Z1170",
+				"Z31K2": [
+					"Z6",
+					"significa",
+					"denota",
+					"elemento para esta acepción"
+				]
+			},
+			{
+				"Z1K1": "Z31",
+				"Z31K1": "Z1622",
+				"Z31K2": [
+					"Z6",
+					"сэнс",
+					"азначае"
+				]
+			},
+			{
+				"Z1K1": "Z31",
+				"Z31K1": "Z1282",
+				"Z31K2": [
+					"Z6",
+					"ster"
+				]
+			},
+			{
+				"Z1K1": "Z31",
+				"Z31K1": "Z1048",
+				"Z31K2": [
+					"Z6",
+					"ngữ nghĩa",
+					"có nghĩa"
+				]
+			},
+			{
+				"Z1K1": "Z31",
+				"Z31K1": "Z1003",
+				"Z31K2": [
+					"Z6",
+					"significa",
+					"denota",
+					"elemento para este sentido"
+				]
+			},
+			{
+				"Z1K1": "Z31",
+				"Z31K1": "Z1004",
+				"Z31K2": [
+					"Z6",
+					"élément pour le sens"
+				]
+			},
+			{
+				"Z1K1": "Z31",
+				"Z31K1": "Z1012",
+				"Z31K2": [
+					"Z6",
+					"ഇനം"
+				]
+			},
+			{
+				"Z1K1": "Z31",
+				"Z31K1": "Z1227",
+				"Z31K2": [
+					"Z6",
+					"betyr det samme som",
+					"har samme betydning som",
+					"element med samme betydning",
+					"betydningen tilsvarer elementet"
+				]
+			},
+			{
+				"Z1K1": "Z31",
+				"Z31K1": "Z1006",
+				"Z31K2": [
+					"Z6",
+					"該義項的項目",
+					"意義項目",
+					"項目",
+					"意义项目",
+					"项目",
+					"義項項目",
+					"义项项目"
+				]
+			},
+			{
+				"Z1K1": "Z31",
+				"Z31K1": "Z1657",
+				"Z31K2": [
+					"Z6",
+					"ਇਸ ਸੈਂਸ ਨਾਲ ਜੁੜੀ ਵਿਕੀਡਾਟਾ ਆਈਟਮ",
+					"ਅਰਥ ਦਾ ਆਈਟਮ",
+					"ਮਾਅਨੇ ਦਾ ਜੋੜ"
+				]
+			},
+			{
+				"Z1K1": "Z31",
+				"Z31K1": "Z1830",
+				"Z31K2": [
+					"Z6",
+					"対応項目",
+					"対応する項目"
+				]
+			},
+			{
+				"Z1K1": "Z31",
+				"Z31K1": "Z1025",
+				"Z31K2": [
+					"Z6",
+					"element Wikidanych dla tego znaczenia"
+				]
+			},
+			{
+				"Z1K1": "Z31",
+				"Z31K1": "Z1083",
+				"Z31K2": [
+					"Z6",
+					"ارتھ دا آئیٹم"
+				]
+			},
+			{
+				"Z1K1": "Z31",
+				"Z31K1": "Z1592",
+				"Z31K2": [
+					"Z6",
+					"betyder"
+				]
+			},
+			{
+				"Z1K1": "Z31",
+				"Z31K1": "Z1272",
+				"Z31K2": [
+					"Z6",
+					"značenje",
+					"element za značenje"
+				]
+			},
+			{
+				"Z1K1": "Z31",
+				"Z31K1": "Z1860",
+				"Z31K2": [
+					"Z6",
+					"makno arati"
+				]
+			},
+			{
+				"Z1K1": "Z31",
+				"Z31K1": "Z1015",
+				"Z31K2": [
+					"Z6",
+					"yaɣili ŋɔ gbunni balibu",
+					"Bachikpani ŋɔ gbunni balibu"
+				]
+			},
+			{
+				"Z1K1": "Z31",
+				"Z31K1": "Z1314",
+				"Z31K2": [
+					"Z6",
+					"dagokion itema",
+					"denotazioa"
+				]
+			},
+			{
+				"Z1K1": "Z31",
+				"Z31K1": "Z1011",
+				"Z31K2": [
+					"Z6",
+					"আইটেম"
+				]
+			}
+		]
+	},
+	"Z6002K5": [
+		"Z6003",
+		{
+			"Z1K1": "Z6003",
+			"Z6003K1": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P5137"
+			},
+			"Z6003K2": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P31"
+			},
+			"Z6003K3": {
+				"Z1K1": "Z6091",
+				"Z6091K1": "Q54275340"
+			},
+			"Z6003K4": "Z6042"
+		},
+		{
+			"Z1K1": "Z6003",
+			"Z6003K1": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P5137"
+			},
+			"Z6003K2": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P2559"
+			},
+			"Z6003K3": {
+				"Z1K1": "Z11",
+				"Z11K1": "Z1002",
+				"Z11K2": "Do not use on items or properties."
+			},
+			"Z6003K4": "Z6042"
+		},
+		{
+			"Z1K1": "Z6003",
+			"Z6003K1": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P5137"
+			},
+			"Z6003K2": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P2559"
+			},
+			"Z6003K3": {
+				"Z1K1": "Z11",
+				"Z11K1": "Z1332",
+				"Z11K2": "Не використовуйте для елементів або властивостей."
+			},
+			"Z6003K4": "Z6042"
+		},
+		{
+			"Z1K1": "Z6003",
+			"Z6003K1": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P5137"
+			},
+			"Z6003K2": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P2559"
+			},
+			"Z6003K3": {
+				"Z1K1": "Z11",
+				"Z11K1": "Z1830",
+				"Z11K2": "このプロパティは、項目およびプロパティには使用しません。"
+			},
+			"Z6003K4": "Z6042"
+		},
+		{
+			"Z1K1": "Z6003",
+			"Z6003K1": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P5137"
+			},
+			"Z6003K2": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P2559"
+			},
+			"Z6003K3": {
+				"Z1K1": "Z11",
+				"Z11K1": "Z1645",
+				"Z11K2": "不要在项目或属性上使用。"
+			},
+			"Z6003K4": "Z6042"
+		},
+		{
+			"Z1K1": "Z6003",
+			"Z6003K1": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P5137"
+			},
+			"Z6003K2": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P2559"
+			},
+			"Z6003K3": {
+				"Z1K1": "Z11",
+				"Z11K1": "Z1672",
+				"Z11K2": "不要在項目或屬性上使用。"
+			},
+			"Z6003K4": "Z6042"
+		},
+		{
+			"Z1K1": "Z6003",
+			"Z6003K1": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P5137"
+			},
+			"Z6003K2": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P2559"
+			},
+			"Z6003K3": {
+				"Z1K1": "Z11",
+				"Z11K1": "Z1429",
+				"Z11K2": "అంశాలకు గాని, లక్షణాలకు గానీ వాడవద్దు"
+			},
+			"Z6003K4": "Z6042"
+		},
+		{
+			"Z1K1": "Z6003",
+			"Z6003K1": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P5137"
+			},
+			"Z6003K2": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P2559"
+			},
+			"Z6003K3": {
+				"Z1K1": "Z11",
+				"Z11K1": "Z1107",
+				"Z11K2": "不要在項或屬性上使用。"
+			},
+			"Z6003K4": "Z6042"
+		},
+		{
+			"Z1K1": "Z6003",
+			"Z6003K1": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P5137"
+			},
+			"Z6003K2": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P2559"
+			},
+			"Z6003K3": {
+				"Z1K1": "Z11",
+				"Z11K1": "Z1207",
+				"Z11K2": "Дар саҳифаҳои элемент (кюэри) ва хусусият (пропертис) истифода  накунед"
+			},
+			"Z6003K4": "Z6042"
+		},
+		{
+			"Z1K1": "Z6003",
+			"Z6003K1": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P5137"
+			},
+			"Z6003K2": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P2559"
+			},
+			"Z6003K3": {
+				"Z1K1": "Z11",
+				"Z11K1": "Z1005",
+				"Z11K2": "Не используйте для свойств и элементов"
+			},
+			"Z6003K4": "Z6042"
+		},
+		{
+			"Z1K1": "Z6003",
+			"Z6003K1": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P5137"
+			},
+			"Z6003K2": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P2559"
+			},
+			"Z6003K3": {
+				"Z1K1": "Z11",
+				"Z11K1": "Z1622",
+				"Z11K2": "Не выкарыстоўвайце для ўласцівасцей і элементаў"
+			},
+			"Z6003K4": "Z6042"
+		},
+		{
+			"Z1K1": "Z6003",
+			"Z6003K1": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P5137"
+			},
+			"Z6003K2": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P2559"
+			},
+			"Z6003K3": {
+				"Z1K1": "Z11",
+				"Z11K1": "Z1048",
+				"Z11K2": "Đừng sử dụng trong khoản mục hoặc thuộc tính."
+			},
+			"Z6003K4": "Z6042"
+		},
+		{
+			"Z1K1": "Z6003",
+			"Z6003K1": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P5137"
+			},
+			"Z6003K2": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P2559"
+			},
+			"Z6003K3": {
+				"Z1K1": "Z11",
+				"Z11K1": "Z1132",
+				"Z11K2": "Не выкарыстоўваць на элемэнтах ці ўласьцівасьцях"
+			},
+			"Z6003K4": "Z6042"
+		},
+		{
+			"Z1K1": "Z6003",
+			"Z6003K1": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P5137"
+			},
+			"Z6003K2": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P2559"
+			},
+			"Z6003K3": {
+				"Z1K1": "Z11",
+				"Z11K1": "Z1004",
+				"Z11K2": "Ne pas utiliser sur les éléments ou les propriétés."
+			},
+			"Z6003K4": "Z6042"
+		},
+		{
+			"Z1K1": "Z6003",
+			"Z6003K1": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P5137"
+			},
+			"Z6003K2": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P2559"
+			},
+			"Z6003K3": {
+				"Z1K1": "Z11",
+				"Z11K1": "Z1015",
+				"Z11K2": "Di zaŋli n-tum tuma bachikpana ni bee bachi yaɣa ni"
+			},
+			"Z6003K4": "Z6042"
+		},
+		{
+			"Z1K1": "Z6003",
+			"Z6003K1": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P5137"
+			},
+			"Z6003K2": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P3254"
+			},
+			"Z6003K3": "https://www.wikidata.org/wiki/Wikidata:Property_proposal/item_for_this_sense",
+			"Z6003K4": "Z6042"
+		},
+		{
+			"Z1K1": "Z6003",
+			"Z6003K1": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P5137"
+			},
+			"Z6003K2": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P7087"
+			},
+			"Z6003K3": {
+				"Z1K1": "Z6091",
+				"Z6091K1": "Q68343150"
+			},
+			"Z6003K4": "Z6042"
+		},
+		{
+			"Z1K1": "Z6003",
+			"Z6003K1": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P5137"
+			},
+			"Z6003K2": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P2668"
+			},
+			"Z6003K3": {
+				"Z1K1": "Z6091",
+				"Z6091K1": "Q24025284"
+			},
+			"Z6003K4": "Z6042"
+		},
+		{
+			"Z1K1": "Z6003",
+			"Z6003K1": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P5137"
+			},
+			"Z6003K2": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P10787"
+			},
+			"Z6003K3": "P796",
+			"Z6003K4": "Z6042"
+		},
+		{
+			"Z1K1": "Z6003",
+			"Z6003K1": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P5137"
+			},
+			"Z6003K2": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P1629"
+			},
+			"Z6003K3": {
+				"Z1K1": "Z6091",
+				"Z6091K1": "Q16222597"
+			},
+			"Z6003K4": "Z6042"
+		},
+		{
+			"Z1K1": "Z6003",
+			"Z6003K1": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P5137"
+			},
+			"Z6003K2": {
+				"Z1K1": "Z6092",
+				"Z6092K1": "P6104"
+			},
+			"Z6003K3": {
+				"Z1K1": "Z6091",
+				"Z6091K1": "Q51955175"
+			},
+			"Z6003K4": "Z6042"
+		}
+	]
+}

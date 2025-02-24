@@ -1088,6 +1088,76 @@ describe( 'orchestrate', () => {
 	}
 
 	{
+		// wikidataStub gets Q41607 from our test directory
+		const call = {
+			Z1K1: 'Z7',
+			Z7K1: 'Z6821',
+			Z6821K1: { Z1K1: 'Z6091', Z6091K1: 'Q41607' }
+		};
+		attemptOrchestration(
+			/* testName= */ 'Test that Z6821 retrieves & instantiates a Wikidata item from mock wikidata',
+			/* functionCall= */ call,
+			/* expectedResultFile= */ testOutputsDir( 'Q41607_expected.json' ),
+			/* expectedErrorFile= */ null,
+			/* setUpStubs= */ null
+		);
+	}
+
+	{
+		// An exception is generated in wikidataStub because it doesn't know about Q9999
+		const setUpStubs = () => {
+			wikidataStub.setEntityId( 'Q9999', null, true );
+		};
+		const call = {
+			Z1K1: 'Z7',
+			Z7K1: 'Z6821',
+			Z6821K1: { Z1K1: 'Z6091', Z6091K1: 'Q9999' }
+		};
+		attemptOrchestration(
+			/* testName= */ 'Test that Z6821 catches an error thrown by dereferenceWikidataItem()',
+			/* functionCall= */ call,
+			/* expectedResultFile= */ null,
+			/* expectedErrorFile= */ testOutputsDir( 'missing_item_error_expected.json' ),
+			/* setUpStubs= */ setUpStubs
+		);
+	}
+
+	{
+		// wikidataStub gets P5137 from our test directory
+		const call = {
+			Z1K1: 'Z7',
+			Z7K1: 'Z6822',
+			Z6822K1: { Z1K1: 'Z6092', Z6092K1: 'P5137' }
+		};
+		attemptOrchestration(
+			/* testName= */ 'Test that Z6822 retrieves & instantiates a Wikidata property from mock wikidata',
+			/* functionCall= */ call,
+			/* expectedResultFile= */ testOutputsDir( 'P5137_expected.json' ),
+			/* expectedErrorFile= */ null,
+			/* setUpStubs= */ null
+		);
+	}
+
+	{
+		// An exception is generated in wikidataStub because it doesn't know about P9999
+		const setUpStubs = () => {
+			wikidataStub.setEntityId( 'P9999', null, true );
+		};
+		const call = {
+			Z1K1: 'Z7',
+			Z7K1: 'Z6822',
+			Z6822K1: { Z1K1: 'Z6092', Z6092K1: 'P9999' }
+		};
+		attemptOrchestration(
+			/* testName= */ 'Test that Z6822 catches an error thrown by dereferenceWikidataProperty()',
+			/* functionCall= */ call,
+			/* expectedResultFile= */ null,
+			/* expectedErrorFile= */ testOutputsDir( 'missing_property_error_expected.json' ),
+			/* setUpStubs= */ setUpStubs
+		);
+	}
+
+	{
 		const setUpStubs = () => {
 			wikidataStub.setEntityId( 'L3435', readJSON( testWikidataDir( 'L3435.json' ) ) );
 		};
