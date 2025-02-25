@@ -1,0 +1,1358 @@
+{
+	"pageid": 54631344,
+	"ns": 146,
+	"title": "Lexeme:L1882",
+	"lastrevid": 2306429273,
+	"modified": "2025-02-03T18:57:42Z",
+	"type": "lexeme",
+	"id": "L1882",
+	"lemmas": {
+		"fr": {
+			"language": "fr",
+			"value": "\u00eatre"
+		}
+	},
+	"lexicalCategory": "Q24905",
+	"language": "Q150",
+	"claims": {
+		"P31": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P31",
+					"hash": "7e1317f74c55458bd780a3d9add93f1cf61b5f13",
+					"datavalue": {
+						"value": {
+							"entity-type": "item",
+							"numeric-id": 465800,
+							"id": "Q465800"
+						},
+						"type": "wikibase-entityid"
+					},
+					"datatype": "wikibase-item"
+				},
+				"type": "statement",
+				"id": "L1882$c4cc3877-40e8-6392-2e3e-ad87799502c9",
+				"rank": "normal"
+			}
+		],
+		"P5401": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P5401",
+					"hash": "c6eea573499f035355291ea41a222cee86e3c5eb",
+					"datavalue": {
+						"value": {
+							"entity-type": "lexeme",
+							"numeric-id": 1886,
+							"id": "L1886"
+						},
+						"type": "wikibase-entityid"
+					},
+					"datatype": "wikibase-lexeme"
+				},
+				"type": "statement",
+				"id": "L1882$8bcf84cf-474c-c0aa-0b07-35b94b038999",
+				"rank": "normal"
+			}
+		],
+		"P5402": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P5402",
+					"hash": "e17138b8334dc482b2d03706ed06bf124826fea5",
+					"datavalue": {
+						"value": {
+							"entity-type": "lexeme",
+							"numeric-id": 9944,
+							"id": "L9944"
+						},
+						"type": "wikibase-entityid"
+					},
+					"datatype": "wikibase-lexeme"
+				},
+				"type": "statement",
+				"id": "L1882$33554612-4e02-7e5f-20dc-6ed40b3d62e7",
+				"rank": "normal"
+			}
+		],
+		"P5191": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P5191",
+					"hash": "ea1aa69517c81a95fdfe2ce498a031348fc19344",
+					"datavalue": {
+						"value": {
+							"entity-type": "lexeme",
+							"numeric-id": 39292,
+							"id": "L39292"
+						},
+						"type": "wikibase-entityid"
+					},
+					"datatype": "wikibase-lexeme"
+				},
+				"type": "statement",
+				"id": "L1882$dbf981d1-46e4-53c1-28fb-006a2791703d",
+				"rank": "normal"
+			}
+		],
+		"P5186": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P5186",
+					"hash": "d199906bd20b5b5efd029480242bb4c4d5717062",
+					"datavalue": {
+						"value": {
+							"entity-type": "item",
+							"numeric-id": 2993358,
+							"id": "Q2993358"
+						},
+						"type": "wikibase-entityid"
+					},
+					"datatype": "wikibase-item"
+				},
+				"type": "statement",
+				"id": "L1882$26f8e525-4242-5f1b-3e00-9e55480eeb08",
+				"rank": "normal"
+			}
+		],
+		"P10338": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P10338",
+					"hash": "4e9ef06f8c1aee4a8d26e299f10249b71fcadbc0",
+					"datavalue": {
+						"value": "etre",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L1882$AF5975C8-4A7E-4142-9A91-C399C576A50A",
+				"rank": "normal"
+			}
+		],
+		"P7722": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P7722",
+					"hash": "a68a099944c310a168548964ef4ca16db05ef032",
+					"datavalue": {
+						"value": "\u00eatre/0",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L1882$EAC765E0-11F4-4F71-BA33-1A34F8AEFF24",
+				"rank": "normal"
+			}
+		],
+		"P11118": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P11118",
+					"hash": "b5d456dd57f8aaadf8a6b6ebb6e4a984f15c164b",
+					"datavalue": {
+						"value": "31549#31483",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L1882$468F7DBA-6D80-4630-ABE3-CF6B57A4AFF8",
+				"rank": "normal"
+			}
+		],
+		"P11178": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P11178",
+					"hash": "19e8f9bbe087a5dc7ae5ed85f7a5e0a9d5dce7cf",
+					"datavalue": {
+						"value": "\u00eatre",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L1882$2AA5EC45-0791-450C-8333-DB1D05F94000",
+				"rank": "normal"
+			}
+		],
+		"P7732": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P7732",
+					"hash": "0657c129ce4c553b04cb3fac546b29a8eaccc02c",
+					"datavalue": {
+						"value": "E2986",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L1882$8683df9f-4099-0ef6-191e-a6beb9621bca",
+				"rank": "normal"
+			}
+		],
+		"P5831": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P5831",
+					"hash": "570cf843e26fb92bc4cdeaa24e7971a055b2d70c",
+					"datavalue": {
+						"value": {
+							"text": "le mercure, par exemple, est fluide sans \u00eatre humide",
+							"language": "fr"
+						},
+						"type": "monolingualtext"
+					},
+					"datatype": "monolingualtext"
+				},
+				"type": "statement",
+				"qualifiers": {
+					"P6072": [
+						{
+							"snaktype": "value",
+							"property": "P6072",
+							"hash": "0d6ed853d407c1ff871e18b8652f35640f0d7b57",
+							"datavalue": {
+								"value": {
+									"entity-type": "sense",
+									"id": "L1882-S2"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-sense"
+						}
+					]
+				},
+				"qualifiers-order": [
+					"P6072"
+				],
+				"id": "L1882$f816b7fc-e875-4dad-b8d4-290b35d89452",
+				"rank": "normal",
+				"references": [
+					{
+						"hash": "c49f175d2b060bca357113296611e77ef730bab5",
+						"snaks": {
+							"P854": [
+								{
+									"snaktype": "value",
+									"property": "P854",
+									"hash": "4abe3f03a9e763fae60ed7c6dd3f7e49219ce831",
+									"datavalue": {
+										"value": "https://fr.wikisource.org/wiki/L\u2019Encyclop\u00e9die/1re_\u00e9dition/EAU",
+										"type": "string"
+									},
+									"datatype": "url"
+								}
+							],
+							"P813": [
+								{
+									"snaktype": "value",
+									"property": "P813",
+									"hash": "25353f537f477d2ad7ac02b01e7044bc205f98f5",
+									"datavalue": {
+										"value": {
+											"time": "+2024-08-09T00:00:00Z",
+											"timezone": 0,
+											"before": 0,
+											"after": 0,
+											"precision": 11,
+											"calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+										},
+										"type": "time"
+									},
+									"datatype": "time"
+								}
+							]
+						},
+						"snaks-order": [
+							"P854",
+							"P813"
+						]
+					}
+				]
+			}
+		],
+		"P13258": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P13258",
+					"hash": "70887dee000fe949aa7d8bf9ef64ebed6512fd0d",
+					"datavalue": {
+						"value": "8272299",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L1882$3530E322-C178-4D12-91D0-59E108D13642",
+				"rank": "normal"
+			}
+		]
+	},
+	"forms": [
+		{
+			"id": "L1882-F1",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "\u00eatre"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q179230"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F2",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "suis"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q110786",
+				"Q192613",
+				"Q21714344",
+				"Q682111"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F3",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "es"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q110786",
+				"Q192613",
+				"Q51929049",
+				"Q682111"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F4",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "est"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q110786",
+				"Q192613",
+				"Q51929074",
+				"Q682111"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F5",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "sommes"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q146786",
+				"Q192613",
+				"Q21714344",
+				"Q682111"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F6",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "\u00eates"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q146786",
+				"Q192613",
+				"Q51929049",
+				"Q682111"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F7",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "sont"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q146786",
+				"Q192613",
+				"Q51929074",
+				"Q682111"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F8",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "avoir \u00e9t\u00e9"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q52434302"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F9",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "\u00e9tais"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q108524486",
+				"Q110786",
+				"Q21714344",
+				"Q682111"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F10",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "\u00e9tait"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q108524486",
+				"Q110786",
+				"Q51929074",
+				"Q682111"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F11",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "\u00e9tions"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q108524486",
+				"Q146786",
+				"Q21714344",
+				"Q682111"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F12",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "\u00e9tiez"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q108524486",
+				"Q146786",
+				"Q51929049",
+				"Q682111"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F13",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "\u00e9taient"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q108524486",
+				"Q146786",
+				"Q51929074",
+				"Q682111"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F14",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "serai"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q110786",
+				"Q1475560",
+				"Q21714344",
+				"Q501405",
+				"Q682111"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F15",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "f\u00fbt"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q108524486",
+				"Q110786",
+				"Q473746",
+				"Q51929074"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F16",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "seront"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q146786",
+				"Q1475560",
+				"Q501405",
+				"Q51929074",
+				"Q682111"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F17",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "soient"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q146786",
+				"Q192613",
+				"Q473746",
+				"Q51929074"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F18",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "\u00e9t\u00e9"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q110786",
+				"Q12717679",
+				"Q1994301",
+				"Q499327",
+				"Q814722"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F19",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "sois"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q110786",
+				"Q192613",
+				"Q21714344",
+				"Q473746"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F20",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "seriez"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q146786",
+				"Q192613",
+				"Q51929049",
+				"Q625581"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F21",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "serait"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q110786",
+				"Q192613",
+				"Q51929074",
+				"Q625581"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F22",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "soyez"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q146786",
+				"Q192613",
+				"Q473746",
+				"Q51929049"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F23",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "fut"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q110786",
+				"Q442485",
+				"Q51929074",
+				"Q682111"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F24",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "\u00e9tais"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q108524486",
+				"Q110786",
+				"Q51929049",
+				"Q682111"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F25",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "sois"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q110786",
+				"Q192613",
+				"Q473746",
+				"Q51929049"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F26",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "\u00e9tant"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q192613",
+				"Q814722"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F27",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "\u00e9t\u00e9"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q110786",
+				"Q1775415",
+				"Q1994301",
+				"Q814722"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F28",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "\u00e9t\u00e9"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q146786",
+				"Q1994301",
+				"Q499327",
+				"Q814722"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F29",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "\u00e9t\u00e9"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q146786",
+				"Q1775415",
+				"Q1994301",
+				"Q814722"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F30",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "fus"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q110786",
+				"Q21714344",
+				"Q442485",
+				"Q682111"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F31",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "fus"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q110786",
+				"Q442485",
+				"Q51929049",
+				"Q682111"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F32",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "f\u00fbmes"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q146786",
+				"Q21714344",
+				"Q442485",
+				"Q682111"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F33",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "f\u00fbtes"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q146786",
+				"Q442485",
+				"Q51929049",
+				"Q682111"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F34",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "furent"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q146786",
+				"Q442485",
+				"Q51929074",
+				"Q682111"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F35",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "seras"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q110786",
+				"Q1475560",
+				"Q51929049",
+				"Q682111"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F36",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "sera"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q110786",
+				"Q1475560",
+				"Q51929074",
+				"Q682111"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F37",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "serons"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q146786",
+				"Q1475560",
+				"Q21714344",
+				"Q682111"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F38",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "serez"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q146786",
+				"Q1475560",
+				"Q51929049",
+				"Q682111"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F39",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "soit"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q110786",
+				"Q192613",
+				"Q473746",
+				"Q51929074"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F40",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "soyons"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q146786",
+				"Q192613",
+				"Q21714344",
+				"Q473746"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F41",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "fusse"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q108524486",
+				"Q110786",
+				"Q21714344",
+				"Q473746"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F42",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "fusses"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q108524486",
+				"Q110786",
+				"Q473746",
+				"Q51929049"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F43",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "fussions"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q108524486",
+				"Q146786",
+				"Q21714344",
+				"Q473746"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F44",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "fussiez"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q108524486",
+				"Q146786",
+				"Q473746",
+				"Q51929049"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F45",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "fussent"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q108524486",
+				"Q146786",
+				"Q473746",
+				"Q51929074"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F46",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "serais"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q110786",
+				"Q192613",
+				"Q21714344",
+				"Q625581"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F47",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "serais"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q110786",
+				"Q192613",
+				"Q51929049",
+				"Q625581"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F48",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "serions"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q146786",
+				"Q192613",
+				"Q21714344",
+				"Q625581"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F49",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "seraient"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q146786",
+				"Q192613",
+				"Q51929074",
+				"Q625581"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F50",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "sois"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q110786",
+				"Q192613",
+				"Q22716",
+				"Q51929049"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F51",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "soyons"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q146786",
+				"Q192613",
+				"Q21714344",
+				"Q22716"
+			],
+			"claims": {}
+		},
+		{
+			"id": "L1882-F52",
+			"representations": {
+				"fr": {
+					"language": "fr",
+					"value": "soyez"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q146786",
+				"Q192613",
+				"Q22716",
+				"Q51929049"
+			],
+			"claims": {}
+		}
+	],
+	"senses": [
+		{
+			"id": "L1882-S1",
+			"glosses": {
+				"en": {
+					"language": "en",
+					"value": "be; exist"
+				},
+				"de": {
+					"language": "de",
+					"value": "sein; existieren"
+				}
+			},
+			"claims": {
+				"P5972": [
+					{
+						"mainsnak": {
+							"snaktype": "value",
+							"property": "P5972",
+							"hash": "dd8c34b2c8d047abaaef99c7791134fa9d6b4404",
+							"datavalue": {
+								"value": {
+									"entity-type": "sense",
+									"id": "L1883-S1"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-sense"
+						},
+						"type": "statement",
+						"id": "L1882-S1$9226fac6-41f5-05dd-9699-db3ca4bc4564",
+						"rank": "normal"
+					},
+					{
+						"mainsnak": {
+							"snaktype": "value",
+							"property": "P5972",
+							"hash": "d2eebdef133838256c082dfb9796a6b0a1fbd76c",
+							"datavalue": {
+								"value": {
+									"entity-type": "sense",
+									"id": "L44852-S1"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-sense"
+						},
+						"type": "statement",
+						"id": "L1882-S1$47c86e7f-4298-891f-8324-34d72cf2d333",
+						"rank": "normal"
+					},
+					{
+						"mainsnak": {
+							"snaktype": "value",
+							"property": "P5972",
+							"hash": "5b6de83715c26f5f676e9b301cd0408637932e18",
+							"datavalue": {
+								"value": {
+									"entity-type": "sense",
+									"id": "L2111-S1"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-sense"
+						},
+						"type": "statement",
+						"id": "L1882-S1$2d728a98-4a2f-ff11-ea6a-053c11e51671",
+						"rank": "normal"
+					},
+					{
+						"mainsnak": {
+							"snaktype": "value",
+							"property": "P5972",
+							"hash": "ac7d4692ac8f4f964453195217d3f84f143f6085",
+							"datavalue": {
+								"value": {
+									"entity-type": "sense",
+									"id": "L3524-S1"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-sense"
+						},
+						"type": "statement",
+						"id": "L1882-S1$3535a24e-448a-6330-e61b-9a7791d4a592",
+						"rank": "normal"
+					},
+					{
+						"mainsnak": {
+							"snaktype": "value",
+							"property": "P5972",
+							"hash": "92c8d4924cc5d683417b8c2eaf6f2a532e4c0124",
+							"datavalue": {
+								"value": {
+									"entity-type": "sense",
+									"id": "L29204-S1"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-sense"
+						},
+						"type": "statement",
+						"id": "L1882-S1$4071226d-4834-7540-6e6f-e5b579059a70",
+						"rank": "normal"
+					},
+					{
+						"mainsnak": {
+							"snaktype": "value",
+							"property": "P5972",
+							"hash": "c402d1a0c95c4cd3f823262364933a561a7665dd",
+							"datavalue": {
+								"value": {
+									"entity-type": "sense",
+									"id": "L1761-S1"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-sense"
+						},
+						"type": "statement",
+						"id": "L1882-S1$078ded13-40c7-a6bf-3e9f-02fa4d8cba15",
+						"rank": "normal"
+					},
+					{
+						"mainsnak": {
+							"snaktype": "value",
+							"property": "P5972",
+							"hash": "ac4f576742d6253dc82d5299fdea14d7d5416b00",
+							"datavalue": {
+								"value": {
+									"entity-type": "sense",
+									"id": "L641284-S1"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-sense"
+						},
+						"type": "statement",
+						"id": "L1882-S1$279d7606-4b1a-4e1e-56a4-5c6441485442",
+						"rank": "normal"
+					}
+				],
+				"P5137": [
+					{
+						"mainsnak": {
+							"snaktype": "value",
+							"property": "P5137",
+							"hash": "b887b33c4a2571ff5cb068f6b3d02008b767755f",
+							"datavalue": {
+								"value": {
+									"entity-type": "item",
+									"numeric-id": 468777,
+									"id": "Q468777"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-item"
+						},
+						"type": "statement",
+						"id": "L1882-S1$11204D01-0861-4538-9863-606AAF033132",
+						"rank": "normal"
+					},
+					{
+						"mainsnak": {
+							"snaktype": "value",
+							"property": "P5137",
+							"hash": "5a80eea54fdcf7ba77b8042f242ba4aab4b642fe",
+							"datavalue": {
+								"value": {
+									"entity-type": "item",
+									"numeric-id": 203872,
+									"id": "Q203872"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-item"
+						},
+						"type": "statement",
+						"id": "L1882-S1$D303F375-5F2B-4933-80EE-5BD4D9014105",
+						"rank": "normal"
+					}
+				]
+			}
+		},
+		{
+			"id": "L1882-S2",
+			"glosses": {
+				"fr": {
+					"language": "fr",
+					"value": "d\u00e9finit une caract\u00e9ristique ou un \u00e9tat du sujet"
+				},
+				"en": {
+					"language": "en",
+					"value": "defines a state or a property of the subject"
+				}
+			},
+			"claims": {
+				"P5137": [
+					{
+						"mainsnak": {
+							"snaktype": "value",
+							"property": "P5137",
+							"hash": "023cb2e44f0875861d8e57fde07c0ae2ddf57225",
+							"datavalue": {
+								"value": {
+									"entity-type": "item",
+									"numeric-id": 1207505,
+									"id": "Q1207505"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-item"
+						},
+						"type": "statement",
+						"id": "L1882-S2$ad162c0f-47b1-3691-9a49-0dd2067efd71",
+						"rank": "normal"
+					}
+				]
+			}
+		}
+	]
+}

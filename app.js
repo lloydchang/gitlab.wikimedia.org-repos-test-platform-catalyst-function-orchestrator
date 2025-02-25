@@ -49,7 +49,7 @@ async function initApp( options ) {
 	// Default to old service-runner config shape or override with top level
 	// TODO: Make config top level in helmchart
 	app.conf = {
-		...conf.services[ 0 ].conf, // TypeError: Cannot read properties of undefined (reading '0')
+		...conf.services[ 0 ].conf,
 		...conf
 	}; // this app's config options
 	app.close = serviceUtil.teardown;

@@ -1,0 +1,44 @@
+{
+	"Z1K1": "Z2",
+	"Z2K1": {
+		"Z1K1": "Z6",
+		"Z6K1": "Z19244"
+	},
+	"Z2K2": {
+		"Z1K1": "Z14",
+		"Z14K1": "Z19243",
+		"Z14K3": {
+			"Z1K1": "Z16",
+			"Z16K1": "Z600",
+			"Z16K2": "function Z19243( Z19243K1, Z19243K2 ) {\n    const result = [];\n    const forms = Z19243K1.Z6005K7;\n    for ( const form of forms ) {\n       const features = form.Z6004K4;\n       let matchedItemRefs = 0;\n       for ( const itemRef of Z19243K2 ) {\n          for (const feature of features) {\n             if (feature.Z6091K1 === itemRef.Z6091K1) {\n                matchedItemRefs++;\n                break;\n             }\n          }\n       }\n       if ( matchedItemRefs === Z19243K2.length ) {\n          result.push( form );\n       }\n    }\n    return result;\n}"
+		}
+	},
+	"Z2K3": {
+		"Z1K1": "Z12",
+		"Z12K1": [
+			"Z11",
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1002",
+				"Z11K2": "JavaScript implementation of Z19243"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1004",
+				"Z11K2": "sélectionner les formes du lexème, en JavaScript"
+			}
+		]
+	},
+	"Z2K4": {
+		"Z1K1": "Z32",
+		"Z32K1": [
+			"Z31"
+		]
+	},
+	"Z2K5": {
+		"Z1K1": "Z12",
+		"Z12K1": [
+			"Z11"
+		]
+	}
+}

@@ -532,7 +532,6 @@ function BUILTIN_CHARS_TO_STRING_( list ) {
 }
 
 async function applyFunctionToList( someFunction, itemArray, invariants ) {
-	const { execute } = require( './execute.js' );
 	const promises = [];
 	for ( const item of itemArray ) {
 		const ZFunctionCall = {
@@ -541,7 +540,7 @@ async function applyFunctionToList( someFunction, itemArray, invariants ) {
 			K1: item
 		};
 		const wrappedZFunctionCall = ZWrapper.create( ZFunctionCall, item.getScope() );
-		promises.push( execute( wrappedZFunctionCall, invariants ) );
+		promises.push( invariants.executeWithCallCount( wrappedZFunctionCall, invariants ) );
 	}
 	return await Promise.all( promises );
 }
@@ -590,7 +589,6 @@ async function BUILTIN_MAP_FUNCTION_( someFunction, someList, invariants ) {
 }
 
 async function BUILTIN_REDUCE_FUNCTION_( someFunction, someList, someObject, invariants ) {
-	const { execute } = require( './execute.js' );
 	const itemArray = convertZListToItemArray( someList || [] );
 	let resultSoFar = someObject;
 	for ( const otherParameter of itemArray ) {
@@ -601,7 +599,8 @@ async function BUILTIN_REDUCE_FUNCTION_( someFunction, someList, someObject, inv
 			K2: otherParameter
 		};
 		const wrappedZFunctionCall = ZWrapper.create( ZFunctionCall, resultSoFar.getScope() );
-		const resultEnvelope = await execute( wrappedZFunctionCall, invariants );
+		const resultEnvelope =
+			await invariants.executeWithCallCount( wrappedZFunctionCall, invariants );
 		if ( responseEnvelopeContainsError( resultSoFar ) ) {
 			return resultSoFar;
 		}
@@ -627,10 +626,9 @@ function BUILTIN_SAME_( firstZCodePoint, secondZCodePoint ) {
 }
 
 async function BUILTIN_EQUALS_LIST_( list1, list2, ZFunction, invariants ) {
-	const { execute } = require( './execute.js' );
 	let trustedResult;
 	while ( !isEmptyZList( list1 ) && !isEmptyZList( list2 ) ) {
-		const headEqualityZ22 = await execute(
+		const headEqualityZ22 = await invariants.executeWithCallCount(
 			ZWrapper.create(
 				{
 					Z1K1: wrapInZ9( 'Z7' ),

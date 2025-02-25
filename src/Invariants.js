@@ -19,8 +19,8 @@ class Invariants {
 	constructor(
 		resolver, evaluators, orchestratorConfig, getRemainingTime,
 		requestId, logger, req = null, rateLimiter = null,
-		doValidateTypes = null, doEagerlyEvaluate = null,
-		doResolveDanglingReferences = null ) {
+		validateTypesWithCallCount = null, eagerlyEvaluateWithCallCount = null,
+		resolveDanglingReferencesWithCallCount = null, executeWithCallCount = null ) {
 		this.resolver_ = resolver;
 		this.languageToEvaluatorIndex_ = new Map();
 		this.orchestratorConfig_ = Object.freeze( orchestratorConfig );
@@ -28,6 +28,7 @@ class Invariants {
 		this.requestId_ = requestId;
 		this.logger_ = logger;
 		this.req_ = req;
+		this.executeWithCallCount_ = executeWithCallCount;
 
 		// We rely on the ordering of these evaluators, so we prohibit modifications
 		// of the list.
@@ -77,31 +78,40 @@ class Invariants {
 				return this.rateLimiter_;
 			}
 		} );
-		if ( doValidateTypes === null ) {
+		if ( validateTypesWithCallCount === null ) {
 			const { runTypeValidatorDynamic } = require( './validation.js' );
-			doValidateTypes = runTypeValidatorDynamic;
+			validateTypesWithCallCount = runTypeValidatorDynamic;
 		}
-		Object.defineProperty( this, 'doValidateTypes', {
+		Object.defineProperty( this, 'validateTypesWithCallCount', {
 			get: function () {
-				return doValidateTypes;
+				return validateTypesWithCallCount;
 			}
 		} );
-		if ( doEagerlyEvaluate === null ) {
+		if ( eagerlyEvaluateWithCallCount === null ) {
 			const { eagerlyEvaluate } = require( './execute.js' );
-			doEagerlyEvaluate = eagerlyEvaluate;
+			eagerlyEvaluateWithCallCount = eagerlyEvaluate;
 		}
-		Object.defineProperty( this, 'doEagerlyEvaluate', {
+		Object.defineProperty( this, 'eagerlyEvaluateWithCallCount', {
 			get: function () {
-				return doEagerlyEvaluate;
+				return eagerlyEvaluateWithCallCount;
 			}
 		} );
-		if ( doResolveDanglingReferences === null ) {
+		if ( resolveDanglingReferencesWithCallCount === null ) {
 			const { resolveDanglingReferences } = require( './execute.js' );
-			doResolveDanglingReferences = resolveDanglingReferences;
+			resolveDanglingReferencesWithCallCount = resolveDanglingReferences;
 		}
-		Object.defineProperty( this, 'doResolveDanglingReferences', {
+		Object.defineProperty( this, 'resolveDanglingReferencesWithCallCount', {
 			get: function () {
-				return doResolveDanglingReferences;
+				return resolveDanglingReferencesWithCallCount;
+			}
+		} );
+		if ( executeWithCallCount === null ) {
+			const { execute } = require( './execute.js' );
+			executeWithCallCount = execute;
+		}
+		Object.defineProperty( this, 'executeWithCallCount', {
+			get: function () {
+				return executeWithCallCount;
 			}
 		} );
 	}

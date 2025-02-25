@@ -11,7 +11,6 @@ const normalize = require( '../function-schemata/javascript/src/normalize.js' );
 const { isZFunctionCall, makeMappedResultEnvelope, setMetadataValues, wrapInZ9, wrapInQuote } = require( '../function-schemata/javascript/src/utils.js' );
 const { error, makeErrorInNormalForm } = require( '../function-schemata/javascript/src/error.js' );
 const ErrorFormatter = require( '../function-schemata/javascript/src/errorFormatter.js' );
-const { execute } = require( './execute.js' );
 const { isError, makeWrappedResultEnvelope, safeJsonStringify, returnOnFirstError } = require( './utils.js' );
 const { Invariants } = require( './Invariants.js' );
 const { ZWrapper } = require( './ZWrapper.js' );
@@ -77,7 +76,7 @@ async function orchestrate( zobject, invariants, implementationSelector = null )
 		[ Z7OrError, [], 'Z7OrError' ],
 		[ makeWrappedResultEnvelope, [], 'wrapAsZObject' ],
 		[
-			execute, [
+			invariants.executeWithCallCount, [
 				invariants, /* doValidate= */invariants.orchestratorConfig.doValidate,
 				/* implementationSelector= */implementationSelector,
 				/* resolveInternals= */true, /* topLevel= */true ],

@@ -66,7 +66,7 @@ async function maybeAddValidationFunction( Z1, resolvedType, invariants, callTup
 	}
 	callTuples.push(
 		[
-			invariants.doValidateTypes,
+			invariants.validateTypesWithCallCount,
 			[ Z1, resolvedType, invariants ],
 			'runTypeValidator' ] );
 }
@@ -227,7 +227,7 @@ async function maybeEagerlyEvaluate(
 		zobject.setIsFullyResolved( true );
 		return null;
 	}
-	const result = await invariants.doEagerlyEvaluate(
+	const result = await invariants.eagerlyEvaluateWithCallCount(
 		zobject, invariants, ignoreList, resolveInternals, doValidate, keyList );
 	if ( result === null ) {
 		zobject.setIsFullyResolved( true );
@@ -378,7 +378,7 @@ class Frame extends BaseFrame {
 	}
 
 	async processArgument(
-		argumentDict, invariants, doValidate, resolveInternals, doEagerlyEvaluate,
+		argumentDict, invariants, doValidate, resolveInternals, eagerlyEvaluateWithCallCount,
 		ignoreList ) {
 		const argumentEnvelope = await ( argumentDict.argument.resolve(
 			invariants, ignoreList, resolveInternals, doValidate,
@@ -390,7 +390,7 @@ class Frame extends BaseFrame {
 
 		// First evaluate the argument. Evaluation may be eager or shallow
 		// depending on the provided flag.
-		if ( doEagerlyEvaluate ) {
+		if ( eagerlyEvaluateWithCallCount ) {
 			const eagerEvaluationEnvelope = await maybeEagerlyEvaluate(
 				argument, invariants, /* ignoreList= */ null,
 				resolveInternals, doValidate );
@@ -440,7 +440,7 @@ class Frame extends BaseFrame {
 	 *      without validating return type (if it's a Z7)
 	 * @param {boolean} resolveInternals if false, will evaluate typed lists via shortcut
 	 *      and will not validate attributes of Z7s
-	 * @param {boolean} doEagerlyEvaluate whether to eagerly evaluate the argument
+	 * @param {boolean} eagerlyEvaluateWithCallCount whether to eagerly evaluate the argument
 	 * @param {Set(MutationType)} ignoreList which types of mutations to ignore
 	 *      when resolving function calls and references
 	 * @return {Object} argument instantiated with given name in lowest enclosing scope
@@ -448,7 +448,7 @@ class Frame extends BaseFrame {
 	 */
 	async retrieveArgument(
 		argumentName, invariants, lazily = false,
-		doValidate = true, resolveInternals = true, doEagerlyEvaluate = true,
+		doValidate = true, resolveInternals = true, eagerlyEvaluateWithCallCount = true,
 		ignoreList = null ) {
 		let boundValue = this.names_.get( argumentName );
 		let doSetBoundValue = false;
@@ -459,7 +459,7 @@ class Frame extends BaseFrame {
 			doSetBoundValue = true;
 			boundValue = await this.lastFrame_.retrieveArgument(
 				argumentName, invariants, lazily, doValidate,
-				resolveInternals, doEagerlyEvaluate, ignoreList );
+				resolveInternals, eagerlyEvaluateWithCallCount, ignoreList );
 		} else if ( boundValue.state === 'UNEVALUATED' && !lazily ) {
 			doSetBoundValue = true;
 			// If boundValue is in the ERROR or EVALUATED state, it has already
@@ -470,7 +470,7 @@ class Frame extends BaseFrame {
 			const argumentDict = boundValue.argumentDict;
 			const evaluatedArgument = await this.processArgument(
 				argumentDict, invariants, doValidate, resolveInternals,
-				doEagerlyEvaluate, ignoreList );
+				eagerlyEvaluateWithCallCount, ignoreList );
 			if ( evaluatedArgument.state === 'ERROR' ) {
 				boundValue = evaluatedArgument;
 			} else if ( evaluatedArgument.state === 'EVALUATED' ) {
@@ -555,7 +555,7 @@ async function validateFunctionInternals( zobject, invariants ) {
 		if ( responseEnvelopeContainsError( theTypeEnvelope ) ) {
 			return theTypeEnvelope;
 		}
-		return await invariants.doValidateTypes(
+		return await invariants.validateTypesWithCallCount(
 			quoteZObject( someObject ), theTypeEnvelope.Z22K1, invariants );
 	}
 	const functionValidationResult = await runBuiltinTypeValidator( zobject.Z7K1 );
@@ -714,7 +714,7 @@ function addImplementationMetadata( implementation, result ) {
  * @param {Implementation} implementation
  * @param {boolean} resolveInternals
  * @param {Map} argumentStates
- * @param {boolean} doEagerlyEvaluate
+ * @param {boolean} eagerlyEvaluateWithCallCount
  * @throws {EvaluatorError}
  * @return {ZWrapper}
  */
@@ -725,7 +725,7 @@ async function runThatImplementation(
 	implementation,
 	resolveInternals,
 	argumentStates,
-	doEagerlyEvaluate
+	eagerlyEvaluateWithCallCount
 ) {
 	if ( implementation === null ) {
 		return makeWrappedResultEnvelope(
@@ -759,7 +759,7 @@ async function runThatImplementation(
 					implementation.hasLazyVariable( argumentDict.name ),
 					doValidate,
 					resolveInternals,
-					doEagerlyEvaluate );
+					eagerlyEvaluateWithCallCount );
 				return instantiation;
 			}() );
 		}
@@ -787,13 +787,13 @@ async function runThatImplementation(
  * @param {ImplementationSelector} implementationSelector
  * @param {boolean} resolveInternals
  * @param {boolean} topLevel whether this is the top-level Z7 sent to the orchestrator
- * @param {boolean} doEagerlyEvaluate whether to expand arguments fully
+ * @param {boolean} eagerlyEvaluateWithCallCount whether to expand arguments fully
  * @return {ZWrapper}
  */
 async function executeInternal(
 	zobject, invariants, doValidate = true,
 	implementationSelector = null, resolveInternals = true,
-	topLevel = false, doEagerlyEvaluate = true ) {
+	topLevel = false, eagerlyEvaluateWithCallCount = true ) {
 
 	const newScope = new Frame( zobject.getScope() );
 	zobject.setScope( newScope );
@@ -905,7 +905,7 @@ async function executeInternal(
 		try {
 			result = await runThatImplementation(
 				zobject, invariants, doValidate, implementation, resolveInternals,
-				argumentStates, doEagerlyEvaluate );
+				argumentStates, eagerlyEvaluateWithCallCount );
 			break;
 		} catch ( err ) {
 			if ( invariants.orchestratorConfig.generateFunctionsMetrics ) {
@@ -944,7 +944,7 @@ async function executeInternal(
 		await ( result.resolveKey(
 			[ 'Z22K1' ], invariants, /* ignoreList= */ null,
 			/* resolveInternals= */ true, doValidate ) );
-		if ( doEagerlyEvaluate ) {
+		if ( eagerlyEvaluateWithCallCount ) {
 			const subResult = await maybeEagerlyEvaluate(
 				result.Z22K1, invariants, /* ignoreList= */ null,
 				resolveInternals, doValidate );
@@ -989,7 +989,7 @@ async function maybeResolveDanglingReferences( zobject, invariants ) {
 	if ( zobject.isFullyResolved() ) {
 		return null;
 	}
-	await invariants.doResolveDanglingReferences( zobject, invariants );
+	await invariants.resolveDanglingReferencesWithCallCount( zobject, invariants );
 }
 
 /**
@@ -1044,13 +1044,13 @@ async function resolveDanglingReferences( zobject, invariants ) {
  * @param {boolean} resolveInternals if false, will evaluate typed lists via shortcut
  *      and will not validate attributes of Z7s
  * @param {boolean} topLevel whether this is the top-level Z7 sent to the orchestrator
- * @param {boolean} doEagerlyEvaluate whether to expand arguments fully
+ * @param {boolean} eagerlyEvaluateWithCallCount whether to expand arguments fully
  * @return {ZWrapper} result of executing function call
  */
 execute = async function (
 	zobject, invariants = null, doValidate = true,
 	implementationSelector = null, resolveInternals = true, topLevel = false,
-	doEagerlyEvaluate = true ) {
+	eagerlyEvaluateWithCallCount = true ) {
 
 	if ( invariants !== null ) {
 		const rateLimitError = invariants.rateLimiter.increment( invariants.requestId );
@@ -1073,7 +1073,7 @@ execute = async function (
 
 	let result = await executeInternal(
 		zobject, invariants, doValidate,
-		implementationSelector, resolveInternals, topLevel, doEagerlyEvaluate );
+		implementationSelector, resolveInternals, topLevel, eagerlyEvaluateWithCallCount );
 	if ( topLevel ) {
 		await maybeResolveDanglingReferences( result.Z22K1, invariants );
 		result = await validateReturnType( result, zobject, invariants );

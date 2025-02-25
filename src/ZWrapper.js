@@ -375,8 +375,7 @@ class ZWrapper extends ZWrapperBase {
 			}
 			if ( !ignoreList.has( MutationType.FUNCTION_CALL ) ) {
 				if ( isZFunctionCall( nextObject ) ) {
-					const { execute } = require( './execute.js' );
-					const Z22 = await execute(
+					const Z22 = await invariants.executeWithCallCount(
 						nextObject, invariants, doValidate,
 						/* implementationSelector= */ null, resolveInternals );
 					if ( responseEnvelopeContainsError( Z22 ) ) {

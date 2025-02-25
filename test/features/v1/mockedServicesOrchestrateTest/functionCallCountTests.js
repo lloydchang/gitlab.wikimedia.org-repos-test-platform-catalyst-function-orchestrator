@@ -10,6 +10,11 @@ const { testInputsDir, testObjectsDir, testWikidataDir } = require( '../../../ut
 
 // Lexeme L3435, augmented with a few more lemmas.
 const L3435 = readJSON( testWikidataDir( 'L3435-multiple-lemmas.json' ) );
+const L1882 = readJSON( testWikidataDir( 'L1882.json' ) );
+const L1882F4 = readJSON( testWikidataDir( 'L1882-F4-est.json' ) );
+
+const Z19243 = readJSON( testObjectsDir( 'Z19243.json' ) );
+const Z19244 = readJSON( testObjectsDir( 'Z19244.json' ) );
 
 class CallCounter {
 
@@ -32,13 +37,16 @@ class CallCounter {
 
 function getInvariantsAndInjectedFunctions() {
 	const { runTypeValidatorDynamic } = require( '../../../../src/validation.js' );
-	const { eagerlyEvaluate, resolveDanglingReferences } = require(
+	const { eagerlyEvaluate, resolveDanglingReferences, execute } = require(
 		'../../../../src/execute.js' );
 	const countedFunctions = [
-		runTypeValidatorDynamic, eagerlyEvaluate, resolveDanglingReferences
+		runTypeValidatorDynamic, eagerlyEvaluate, resolveDanglingReferences, execute
 	].map( ( func ) => new CallCounter( func ) );
 	const [
-		doValidateTypes, doEagerlyEvaluate, doResolveDanglingReferences
+		validateTypesWithCallCount,
+		eagerlyEvaluateWithCallCount,
+		resolveDanglingReferencesWithCallCount,
+		executeWithCallCount
 	] = countedFunctions.map( ( counter ) => counter.callIt.bind( counter ) );
 	const invariants = getTestInvariants(
 		{
@@ -48,16 +56,17 @@ function getInvariantsAndInjectedFunctions() {
 			wikidataUri: WIKIDATA_URI,
 			evaluatorUri: 'unimportant',
 			requestId: 'call-count-test',
-			doValidateTypes,
-			doEagerlyEvaluate,
-			doResolveDanglingReferences
+			validateTypesWithCallCount,
+			eagerlyEvaluateWithCallCount,
+			resolveDanglingReferencesWithCallCount,
+			executeWithCallCount
 		}
 	);
 	const [
-		validateCounter, eagerCounter, resolveCounter
+		validateCounter, eagerCounter, resolveCounter, executeCounter
 	] = countedFunctions;
 	return {
-		validateCounter, eagerCounter, resolveCounter, invariants
+		validateCounter, eagerCounter, resolveCounter, executeCounter, invariants
 	};
 }
 
@@ -242,4 +251,68 @@ describe( 'function call count test', () => {
 		assert.deepEqual( resolveCounter.callCount, 0 );
 	} );
 
+	it( 'count calls when referencing a builtin zobject', async () => {
+		const {
+			validateCounter, eagerCounter, resolveCounter, executeCounter, invariants
+		} = getInvariantsAndInjectedFunctions();
+		const functionCall = {
+			Z1K1: { Z1K1: 'Z9', Z9K1: 'Z7' },
+			Z7K1: { Z1K1: 'Z9', Z9K1: 'Z881' },
+			Z881K1: { Z1K1: 'Z9', Z9K1: 'Z1' }
+		};
+		const envelope = await orchestrate( functionCall, invariants );
+		assert.deepEqual( isZ24( envelope.Z22K1 ), false );
+		assert.deepEqual( eagerCounter.callCount, 2 );
+		assert.deepEqual( validateCounter.callCount, 1 );
+		assert.deepEqual( eagerCounter.callCount, 2 );
+		assert.deepEqual( resolveCounter.callCount, 164 );
+		assert.deepEqual( executeCounter.callCount, 27 );
+	} );
+
+	it( 'count calls when retrieving LID with a list of lexeme form references', async () => {
+		const {
+			validateCounter, eagerCounter, resolveCounter, executeCounter, invariants
+		} = getInvariantsAndInjectedFunctions();
+		const functionCall =
+			{
+				Z1K1: 'Z7',
+				Z7K1: 'Z19243',
+				Z19243K1: {
+					Z1K1: 'Z7',
+					Z7K1: 'Z6825',
+					Z6825K1: {
+						Z1K1: 'Z6095',
+						Z6095K1: 'L1882'
+					}
+				},
+				Z19243K2: [
+					'Z6091',
+					{
+						Z1K1: 'Z6091',
+						Z6091K1: 'Q682111'
+					},
+					{
+						Z1K1: 'Z6091',
+						Z6091K1: 'Q192613'
+					},
+					{
+						Z1K1: 'Z6091',
+						Z6091K1: 'Q110786'
+					},
+					{
+						Z1K1: 'Z6091',
+						Z6091K1: 'Q51929074'
+					}
+				]
+			};
+		wikiStub.setZId( 'Z19243', Z19243 );
+		wikiStub.setZId( 'Z19244', Z19244 );
+		wikidataStub.setEntityId( 'L1882-F4', L1882F4 );
+		wikidataStub.setEntityId( 'L1882', L1882 );
+		await orchestrate( functionCall, invariants );
+		assert.deepEqual( validateCounter.callCount, 4 );
+		assert.deepEqual( eagerCounter.callCount, 16 );
+		assert.deepEqual( resolveCounter.callCount, 1 );
+		assert.deepEqual( executeCounter.callCount, 545 );
+	} );
 } );

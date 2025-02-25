@@ -7,7 +7,6 @@
  * @license MIT
  */
 
-const { execute } = require( './execute.js' );
 const { Invariants } = require( './Invariants.js' );
 const { ZWrapper } = require( './ZWrapper.js' );
 const { quoteZObject, makeWrappedResultEnvelope } = require( './utils.js' );
@@ -48,7 +47,9 @@ function createValidatorZ7( Z8, ...Z1s ) {
 
 async function runValidationFunction( Z8, invariants, ...Z1s ) {
 	const validatorZ7 = createValidatorZ7( Z8, ...Z1s );
-	return await execute( validatorZ7, invariants, /* doValidate= */ false );
+	return await invariants.executeWithCallCount(
+		validatorZ7, invariants, /* doValidate= */ false
+	);
 }
 
 /**

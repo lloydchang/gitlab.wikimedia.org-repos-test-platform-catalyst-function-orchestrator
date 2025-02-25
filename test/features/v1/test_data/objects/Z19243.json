@@ -1,0 +1,117 @@
+{
+	"Z1K1": "Z2",
+	"Z2K1": {
+		"Z1K1": "Z6",
+		"Z6K1": "Z19243"
+	},
+	"Z2K2": {
+		"Z1K1": "Z8",
+		"Z8K1": [
+			"Z17",
+			{
+				"Z1K1": "Z17",
+				"Z17K1": "Z6005",
+				"Z17K2": "Z19243K1",
+				"Z17K3": {
+					"Z1K1": "Z12",
+					"Z12K1": [
+						"Z11",
+						{
+							"Z1K1": "Z11",
+							"Z11K1": "Z1004",
+							"Z11K2": "lexème"
+						}
+					]
+				}
+			},
+			{
+				"Z1K1": "Z17",
+				"Z17K1": {
+					"Z1K1": "Z7",
+					"Z7K1": "Z881",
+					"Z881K1": "Z6091"
+				},
+				"Z17K2": "Z19243K2",
+				"Z17K3": {
+					"Z1K1": "Z12",
+					"Z12K1": [
+						"Z11",
+						{
+							"Z1K1": "Z11",
+							"Z11K1": "Z1002",
+							"Z11K2": "grammatical features"
+						},
+						{
+							"Z1K1": "Z11",
+							"Z11K1": "Z1004",
+							"Z11K2": "caractéristiques grammaticales"
+						}
+					]
+				}
+			}
+		],
+		"Z8K2": {
+			"Z1K1": "Z7",
+			"Z7K1": "Z881",
+			"Z881K1": "Z6004"
+		},
+		"Z8K3": [
+			"Z20",
+			"Z19251",
+			"Z19395",
+			"Z21612"
+		],
+		"Z8K4": [
+			"Z14",
+			"Z19244"
+		],
+		"Z8K5": "Z19243"
+	},
+	"Z2K3": {
+		"Z1K1": "Z12",
+		"Z12K1": [
+			"Z11",
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1002",
+				"Z11K2": "select lexeme forms from lexeme"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1004",
+				"Z11K2": "sélectionner les formes du lexème d'un lexème"
+			}
+		]
+	},
+	"Z2K4": {
+		"Z1K1": "Z32",
+		"Z32K1": [
+			"Z31",
+			{
+				"Z1K1": "Z31",
+				"Z31K1": "Z1002",
+				"Z31K2": [
+					"Z6",
+					"lexeme forms from lexeme with grammatical features",
+					"lexeme to lexeme forms"
+				]
+			}
+		]
+	},
+	"Z2K5": {
+		"Z1K1": "Z12",
+		"Z12K1": [
+			"Z11",
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1002",
+				"Z11K2": "Returns the lexeme forms, from the given lexeme, which contain all of the given grammatical features."
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1004",
+				"Z11K2": "renvoie les formes du lexème, à partir du lexème donné, qui contiennent toutes les caractéristiques grammaticales données."
+			}
+		]
+	}
+}
