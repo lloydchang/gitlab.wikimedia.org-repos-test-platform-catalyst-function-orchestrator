@@ -1,0 +1,108 @@
+{
+	"Z1K1": "Z2",
+	"Z2K1": {
+		"Z1K1": "Z6",
+		"Z6K1": "Z405"
+	},
+	"Z2K2": {
+		"Z1K1": "Z8",
+		"Z8K1": [
+			"Z17",
+			{
+				"Z1K1": "Z17",
+				"Z17K1": "Z6",
+				"Z17K2": "Z405K1",
+				"Z17K3": {
+					"Z1K1": "Z12",
+					"Z12K1": [
+						"Z11",
+						{
+							"Z1K1": "Z11",
+							"Z11K1": "Z1002",
+							"Z11K2": "word"
+						},
+						{
+							"Z1K1": "Z11",
+							"Z11K1": "Z1004",
+							"Z11K2": "mot"
+						},
+						{
+							"Z1K1": "Z11",
+							"Z11K1": "Z1011",
+							"Z11K2": "\u09b6\u09ac\u09cd\u09a6"
+						}
+					]
+				}
+			}
+		],
+		"Z8K2": "Z6",
+		"Z8K3": [
+			"Z20",
+			"Z21754",
+			"Z21755",
+			"Z21858",
+			"Z21859",
+			"Z21884",
+			"Z21885",
+			"Z21882",
+			"Z21876",
+			"Z21877"
+		],
+		"Z8K4": [
+			"Z14",
+			"Z406"
+		],
+		"Z8K5": "Z405"
+	},
+	"Z2K3": {
+		"Z1K1": "Z12",
+		"Z12K1": [
+			"Z11",
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1002",
+				"Z11K2": "an or a? (English)"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1004",
+				"Z11K2": "\u00ab an \u00bb ou \u00ab a \u00bb en anglais ?"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1011",
+				"Z11K2": "an \u09a8\u09be\u0995\u09bf a (\u0987\u0982\u09b0\u09c7\u099c\u09bf)"
+			}
+		]
+	},
+	"Z2K4": {
+		"Z1K1": "Z32",
+		"Z32K1": [
+			"Z31",
+			{
+				"Z1K1": "Z31",
+				"Z31K1": "Z1002",
+				"Z31K2": [
+					"Z6",
+					"Indefinite article based on subsequent term"
+				]
+			}
+		]
+	},
+	"Z2K5": {
+		"Z1K1": "Z12",
+		"Z12K1": [
+			"Z11",
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1004",
+				"Z11K2": "indique si le mot en anglais est pr\u00e9c\u00e9d\u00e9 par \u00ab an \u00bb ou \u00ab a \u00bb, exemple \u00ab an onion \u00bb mais \u00ab a carrot \u00bb"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1011",
+				"Z11K2": "\u0995\u09cb\u09a8\u09cb \u098f\u0995\u099f\u09bf \u0987\u0982\u09b0\u09c7\u099c\u09bf \u09b6\u09ac\u09cd\u09a6\u09c7\u09b0 \u0986\u0997\u09c7 \"a\" \u09b9\u09ac\u09c7 \u09a8\u09be\u0995\u09bf \"an\" \u09a4\u09be \u09a8\u09bf\u09b0\u09cd\u09a7\u09be\u09b0\u09a8 \u0995\u09b0\u09ac\u09c7\u0964 "
+			}
+		]
+	}
+}

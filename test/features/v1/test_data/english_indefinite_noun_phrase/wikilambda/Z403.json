@@ -1,0 +1,59 @@
+{
+	"Z1K1": "Z2",
+	"Z2K1": {
+		"Z1K1": "Z6",
+		"Z6K1": "Z403"
+	},
+	"Z2K2": {
+		"Z1K1": "Z14",
+		"Z14K1": "Z402",
+		"Z14K3": {
+			"Z1K1": "Z16",
+			"Z16K1": "Z411",
+			"Z16K2": "def Z12899(Z12899K1, Z12899K2):\n\treturn Z12899K2.join(Z12899K1)"
+		}
+	},
+	"Z2K3": {
+		"Z1K1": "Z12",
+		"Z12K1": [
+			"Z11",
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1002",
+				"Z11K2": "join list of strings (python)"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1430",
+				"Z11K2": "verbinde Liste von Zeichenketten in Python"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1004",
+				"Z11K2": "joindre la liste des cha\u00eenes, en Python"
+			}
+		]
+	},
+	"Z2K4": {
+		"Z1K1": "Z32",
+		"Z32K1": [
+			"Z31"
+		]
+	},
+	"Z2K5": {
+		"Z1K1": "Z12",
+		"Z12K1": [
+			"Z11",
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1002",
+				"Z11K2": "returns string composed of list elements separated by a given delimeter"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1430",
+				"Z11K2": "Python-Implementierung der Funktion zum Verbinden von Listen von Zeichenketten"
+			}
+		]
+	}
+}

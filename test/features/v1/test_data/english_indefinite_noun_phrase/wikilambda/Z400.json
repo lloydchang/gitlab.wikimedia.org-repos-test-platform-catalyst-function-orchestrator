@@ -1,0 +1,106 @@
+{
+	"Z1K1": "Z2",
+	"Z2K1": {
+		"Z1K1": "Z6",
+		"Z6K1": "Z400"
+	},
+	"Z2K2": {
+		"Z1K1": "Z8",
+		"Z8K1": [
+			"Z17",
+			{
+				"Z1K1": "Z17",
+				"Z17K1": "Z6005",
+				"Z17K2": "Z400K1",
+				"Z17K3": {
+					"Z1K1": "Z12",
+					"Z12K1": [
+						"Z11",
+						{
+							"Z1K1": "Z11",
+							"Z11K1": "Z1002",
+							"Z11K2": "noun"
+						},
+						{
+							"Z1K1": "Z11",
+							"Z11K1": "Z1004",
+							"Z11K2": "nom"
+						}
+					]
+				}
+			},
+			{
+				"Z1K1": "Z17",
+				"Z17K1": "Z6005",
+				"Z17K2": "Z400K2",
+				"Z17K3": {
+					"Z1K1": "Z12",
+					"Z12K1": [
+						"Z11",
+						{
+							"Z1K1": "Z11",
+							"Z11K1": "Z1002",
+							"Z11K2": "adjective"
+						},
+						{
+							"Z1K1": "Z11",
+							"Z11K1": "Z1004",
+							"Z11K2": "adjectif"
+						}
+					]
+				}
+			}
+		],
+		"Z8K2": "Z6",
+		"Z8K3": [
+			"Z20",
+			"Z21737",
+			"Z21738",
+			"Z22682",
+			"Z22709"
+		],
+		"Z8K4": [
+			"Z14",
+			"Z401"
+		],
+		"Z8K5": "Z400"
+	},
+	"Z2K3": {
+		"Z1K1": "Z12",
+		"Z12K1": [
+			"Z11",
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1002",
+				"Z11K2": "English indef noun phrase"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1004",
+				"Z11K2": "phrase nominale ind\u00e9finie en anglais"
+			}
+		]
+	},
+	"Z2K4": {
+		"Z1K1": "Z32",
+		"Z32K1": [
+			"Z31"
+		]
+	},
+	"Z2K5": {
+		"Z1K1": "Z12",
+		"Z12K1": [
+			"Z11",
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1002",
+				"Z11K2": "Creates an indefinite noun phrase in English using Wikidata Lexemes\n"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1004",
+				"Z11K2": "cr\u00e9e une phrase nominal ind\u00e9finie en anglais, en utilisant les lex\u00e8mes Wikidata"
+			}
+		]
+	}
+}

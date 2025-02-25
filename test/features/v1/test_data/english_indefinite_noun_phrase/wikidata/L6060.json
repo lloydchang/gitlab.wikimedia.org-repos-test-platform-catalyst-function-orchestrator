@@ -1,0 +1,407 @@
+{
+	"pageid": 55427619,
+	"ns": 146,
+	"title": "Lexeme:L6060",
+	"lastrevid": 2306545627,
+	"modified": "2025-02-04T00:54:17Z",
+	"type": "lexeme",
+	"id": "L6060",
+	"lemmas": {
+		"en": {
+			"language": "en",
+			"value": "onion"
+		}
+	},
+	"lexicalCategory": "Q1084",
+	"language": "Q1860",
+	"claims": {
+		"P12573": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P12573",
+					"hash": "ca43113f9712f3aa4ddabaf7ac5cbc3fc4eb49a3",
+					"datavalue": {
+						"value": "6752",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L6060$D136DC6A-36A7-412D-BE83-DF2800978385",
+				"rank": "normal"
+			}
+		],
+		"P12448": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P12448",
+					"hash": "e52cb252d4dccd127d71911c08add7049c1710e9",
+					"datavalue": {
+						"value": "ID_00041508",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L6060$D6A9350C-4654-4706-9DFD-AC3768CF2F1F",
+				"rank": "normal"
+			}
+		],
+		"P5912": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P5912",
+					"hash": "2cc5355c9af99463b23ab6379dbcb0442e1ebcca",
+					"datavalue": {
+						"value": "122872",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L6060$01A5A0C2-A487-4F8C-A5B2-5D963849C4BB",
+				"rank": "normal"
+			}
+		],
+		"P5275": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P5275",
+					"hash": "25c280b5c1c3cd8371154fb6327f630b988fa35e",
+					"datavalue": {
+						"value": "131437",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L6060$34398EA8-E19E-42F8-A8F1-1E37795091BB",
+				"rank": "normal"
+			},
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P5275",
+					"hash": "3f7980805b0e15235651dab8f2059615bb60f020",
+					"datavalue": {
+						"value": "258403",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L6060$05FDCF13-4A3C-4238-81C9-07B296483DA1",
+				"rank": "normal"
+			}
+		],
+		"P11481": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P11481",
+					"hash": "c20843185bea52900f28c4d377f854575aaac490",
+					"datavalue": {
+						"value": "lk3u76i",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L6060$3BA1ACB3-EC82-4FAB-9739-656BAA60AB8A",
+				"rank": "normal"
+			},
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P11481",
+					"hash": "8ccff65aa3da20dfee1f2c56d18d90b81fd5e042",
+					"datavalue": {
+						"value": "jj2dwfq",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L6060$D5F4CDF6-9088-4775-B0EA-D54E5DDE83B1",
+				"rank": "normal"
+			},
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P11481",
+					"hash": "1e3bde369b5bfe77b1a335f52783261fb236abbf",
+					"datavalue": {
+						"value": "6gcs73i",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L6060$A493A9FA-5970-42E7-B3FA-48AD124F921A",
+				"rank": "normal"
+			}
+		],
+		"P12675": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P12675",
+					"hash": "8dfc099849f77cf786da35d4dbf20172219c1707",
+					"datavalue": {
+						"value": "5054",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L6060$70A27D2B-2B55-402D-98FF-AA4CBFC25220",
+				"rank": "normal"
+			}
+		],
+		"P12690": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P12690",
+					"hash": "e22b19f0e9baf94eaaf4008159575223d764678f",
+					"datavalue": {
+						"value": "1273435",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L6060$DEF5FCE7-09D0-4819-BC4A-89D695509F1C",
+				"rank": "normal"
+			}
+		],
+		"P12718": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P12718",
+					"hash": "43910fe28c456123166893561fb967e22d11c15c",
+					"datavalue": {
+						"value": "0038364",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L6060$87520D8D-39A0-46FB-A049-C39889C90267",
+				"rank": "normal"
+			}
+		],
+		"P12724": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P12724",
+					"hash": "6a70a018238a580dc71e04c552cef4bb3720d585",
+					"datavalue": {
+						"value": "0037472",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L6060$11D99479-6666-4455-A6D3-D5800A06F81F",
+				"rank": "normal"
+			}
+		],
+		"P12726": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P12726",
+					"hash": "63297b3fc2c6f50665b02a2a3d201de3d72655ca",
+					"datavalue": {
+						"value": "0048724",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L6060$68A86A5D-B20F-4C71-96A7-4B6F897A9F3A",
+				"rank": "normal"
+			}
+		],
+		"P12739": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P12739",
+					"hash": "25cc6ce65a720b76cdb338eb1d16f4108f573511",
+					"datavalue": {
+						"value": "0580340",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L6060$87733859-5A7B-4852-8081-103F4698FCDC",
+				"rank": "normal"
+			}
+		],
+		"P13258": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P13258",
+					"hash": "aafbe633de9206537b5756ce4f1dc371df2400ba",
+					"datavalue": {
+						"value": "8092215",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L6060$AA7C3F39-8FEC-4127-8A92-1B96E5B354CB",
+				"rank": "normal"
+			}
+		]
+	},
+	"forms": [
+		{
+			"id": "L6060-F1",
+			"representations": {
+				"en": {
+					"language": "en",
+					"value": "onion"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q110786"
+			],
+			"claims": {
+				"P443": [
+					{
+						"mainsnak": {
+							"snaktype": "value",
+							"property": "P443",
+							"hash": "44bbe86119eed2ad9fb9321d0ffd900d910a786b",
+							"datavalue": {
+								"value": "En-uk-onion.ogg",
+								"type": "string"
+							},
+							"datatype": "commonsMedia"
+						},
+						"type": "statement",
+						"qualifiers": {
+							"P5237": [
+								{
+									"snaktype": "value",
+									"property": "P5237",
+									"hash": "c22ed230107969afc0ac70ee5e257e90104129b7",
+									"datavalue": {
+										"value": {
+											"entity-type": "item",
+											"numeric-id": 7979,
+											"id": "Q7979"
+										},
+										"type": "wikibase-entityid"
+									},
+									"datatype": "wikibase-item"
+								}
+							]
+						},
+						"qualifiers-order": [
+							"P5237"
+						],
+						"id": "L6060-F1$6ECFCD1C-2E8F-4518-9293-D0AEABE476B9",
+						"rank": "normal"
+					}
+				]
+			}
+		},
+		{
+			"id": "L6060-F2",
+			"representations": {
+				"en": {
+					"language": "en",
+					"value": "onions"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q146786"
+			],
+			"claims": {}
+		}
+	],
+	"senses": [
+		{
+			"id": "L6060-S1",
+			"glosses": {
+				"en": {
+					"language": "en",
+					"value": "culinary ingredient"
+				}
+			},
+			"claims": {
+				"P5137": [
+					{
+						"mainsnak": {
+							"snaktype": "value",
+							"property": "P5137",
+							"hash": "5d24a8663f8d64707e5ab189a886abead55e443f",
+							"datavalue": {
+								"value": {
+									"entity-type": "item",
+									"numeric-id": 3406628,
+									"id": "Q3406628"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-item"
+						},
+						"type": "statement",
+						"id": "L6060-S1$C19C3020-ED0E-48E6-BC4D-476002E01D37",
+						"rank": "normal"
+					}
+				],
+				"P5972": [
+					{
+						"mainsnak": {
+							"snaktype": "value",
+							"property": "P5972",
+							"hash": "9899f923f8148f5eb4bc658ffad5d0621f60acca",
+							"datavalue": {
+								"value": {
+									"entity-type": "sense",
+									"id": "L28655-S1"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-sense"
+						},
+						"type": "statement",
+						"id": "L6060-S1$f3e43728-4ecb-0da5-fac1-6f381657dc00",
+						"rank": "normal"
+					},
+					{
+						"mainsnak": {
+							"snaktype": "value",
+							"property": "P5972",
+							"hash": "d21891b9707ffa563094b22c91ca35e261a7a4ce",
+							"datavalue": {
+								"value": {
+									"entity-type": "sense",
+									"id": "L890138-S1"
+								},
+								"type": "wikibase-entityid"
+							},
+							"datatype": "wikibase-sense"
+						},
+						"type": "statement",
+						"id": "L6060-S1$143e2032-4a40-af32-2c2f-dc40f74ae65b",
+						"rank": "normal"
+					}
+				]
+			}
+		}
+	]
+}

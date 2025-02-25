@@ -1,0 +1,49 @@
+{
+	"Z1K1": "Z2",
+	"Z2K1": {
+		"Z1K1": "Z6",
+		"Z6K1": "Z404"
+	},
+	"Z2K2": {
+		"Z1K1": "Z14",
+		"Z14K1": "Z402",
+		"Z14K3": {
+			"Z1K1": "Z16",
+			"Z16K1": "Z410",
+			"Z16K2": "function Z12899( Z12899K1, Z12899K2 ) {\n\treturn Z12899K1.join(Z12899K2);\n}"
+		}
+	},
+	"Z2K3": {
+		"Z1K1": "Z12",
+		"Z12K1": [
+			"Z11",
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1002",
+				"Z11K2": "Javascript array join"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1430",
+				"Z11K2": "verbinde Liste von Zeichenketten in JavaScript"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1004",
+				"Z11K2": "joindre la liste des cha\u00eenes, en JavaScript"
+			}
+		]
+	},
+	"Z2K4": {
+		"Z1K1": "Z32",
+		"Z32K1": [
+			"Z31"
+		]
+	},
+	"Z2K5": {
+		"Z1K1": "Z12",
+		"Z12K1": [
+			"Z11"
+		]
+	}
+}

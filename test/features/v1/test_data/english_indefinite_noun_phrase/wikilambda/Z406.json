@@ -1,0 +1,44 @@
+{
+	"Z1K1": "Z2",
+	"Z2K1": {
+		"Z1K1": "Z6",
+		"Z6K1": "Z406"
+	},
+	"Z2K2": {
+		"Z1K1": "Z14",
+		"Z14K1": "Z405",
+		"Z14K3": {
+			"Z1K1": "Z16",
+			"Z16K1": "Z411",
+			"Z16K2": "def Z21739(Z21739K1):\n\timport re\n\tvowels = ['a', 'e', 'i', 'o']\n\tletters_for_an = ['A', 'E', 'F', 'H', 'I', 'L', 'M', 'N', 'O', 'R', 'S', 'X']\n\t\n\t#Check the first letter of the word\n\tfirst_letter = Z21739K1[0]\n\t\n\t#Check if the word is an abbreviation\n\tif (len(Z21739K1) == 1):\n\t\tif first_letter.upper() in letters_for_an:\n\t\t\treturn \"an\"\n\t\telse:\n\t\t\treturn \"a\"\n\telse:\n\t\tif (Z21739K1[0].isupper() and Z21739K1[1].isupper()):\n\t\t\tif first_letter in letters_for_an:\n\t\t\t\treturn \"an\"\n\t\t\telse:\n\t\t\t\treturn \"a\"\n\t\n\t#Check for beginning u\n\tif (first_letter == 'u') or (first_letter == 'U'):\n\t\tpattern = re.compile(r'u[bcdfghjklmnpqrstvwxyz]{1}[aeiou]')\n\t\ttry:\n\t\t\ttuples = re.match(pattern, Z21739K1.lower()).span()\n\t\texcept:\n\t\t\ttuples = (0, 0)\n\t\tif tuples == (0, 3):\n\t\t\treturn \"a\"\n\t\telse:\n\t\t\treturn \"an\"\n\t\n\t#Check for beginning eu/ew\n\tif len(Z21739K1) >= 3:\n\t\tif (Z21739K1.lower().find(\"eu\") == 0) or (Z21739K1.lower().find(\"ew\") == 0):\n\t\t\tif ('bcdfghjklmnpqrstvwxyz'.find(Z21739K1[2]) >= 0) or (Z21739K1.lower()==\"ewe\"):\n\t\t\t\treturn \"a\"\n\t\n\t#Check for exceptions\n\texceptions = {\n        'hour', 'honor', 'honest', 'heir', 'honour', 'herb',\n        'hourly', 'honestly', 'heirloom', 'honesty', 'honorary',\n        'honorarium', 'heuristic'  # Note: Some may debate entries; adjust as needed\n    }\n\tif (Z21739K1.lower() in exceptions):\n\t\treturn \"an\"\n\t\n\t#Check for regular words\n\tif first_letter.lower() in vowels:\n\t\treturn \"an\"\n\telse:\n\t\treturn \"a\"\n\t"
+		}
+	},
+	"Z2K3": {
+		"Z1K1": "Z12",
+		"Z12K1": [
+			"Z11",
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1002",
+				"Z11K2": "Indefinite article from subsequent word, python"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1004",
+				"Z11K2": "\u00ab an \u00bb ou \u00ab a \u00bb en anglais ?, en Python (2)"
+			}
+		]
+	},
+	"Z2K4": {
+		"Z1K1": "Z32",
+		"Z32K1": [
+			"Z31"
+		]
+	},
+	"Z2K5": {
+		"Z1K1": "Z12",
+		"Z12K1": [
+			"Z11"
+		]
+	}
+}

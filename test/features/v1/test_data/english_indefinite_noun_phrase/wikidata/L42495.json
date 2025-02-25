@@ -1,0 +1,165 @@
+{
+	"pageid": 61557498,
+	"ns": 146,
+	"title": "Lexeme:L42495",
+	"lastrevid": 2306572396,
+	"modified": "2025-02-04T02:26:34Z",
+	"type": "lexeme",
+	"id": "L42495",
+	"lemmas": {
+		"en": {
+			"language": "en",
+			"value": "spherical"
+		}
+	},
+	"lexicalCategory": "Q34698",
+	"language": "Q1860",
+	"claims": {
+		"P5275": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P5275",
+					"hash": "8fdfd073de7577be7028dd8b36149cf9ffd365bf",
+					"datavalue": {
+						"value": "186443",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L42495$43139e06-4ca8-5d9f-226b-dcff4a8da525",
+				"rank": "normal"
+			}
+		],
+		"P12690": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P12690",
+					"hash": "0589aeb6adb87fba17811f22d48a6d0c79fc3c84",
+					"datavalue": {
+						"value": "1293071",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L42495$FDDC2424-0A28-422D-8C70-BCDCE139EA34",
+				"rank": "normal"
+			}
+		],
+		"P12718": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P12718",
+					"hash": "0da07cefc7357e8e0e204f4ff23564d7ef6f6493",
+					"datavalue": {
+						"value": "0052287",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L42495$167F2945-4F73-4801-BE37-EF15392AC139",
+				"rank": "normal"
+			}
+		],
+		"P12724": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P12724",
+					"hash": "8cc8bbca09f500d467e3edec6ef7d343a4a9793e",
+					"datavalue": {
+						"value": "0050898",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L42495$422403CB-D3BE-4EED-A083-9482714C4A7F",
+				"rank": "normal"
+			}
+		],
+		"P12726": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P12726",
+					"hash": "d5546c2ea9c77ae96e51372c7f082939bf270c49",
+					"datavalue": {
+						"value": "0066069",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L42495$56209FFA-84E3-47A7-BC99-9BBF85DAEBEC",
+				"rank": "normal"
+			}
+		],
+		"P12739": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P12739",
+					"hash": "0a507be92dbb3aa9a6ef525070a471ad3785746b",
+					"datavalue": {
+						"value": "0799700",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L42495$0FFEFB68-B5FA-4F22-9E0E-23778823E7DD",
+				"rank": "normal"
+			}
+		],
+		"P13258": [
+			{
+				"mainsnak": {
+					"snaktype": "value",
+					"property": "P13258",
+					"hash": "4abcd1f985a944dd19c5186e190f937571170025",
+					"datavalue": {
+						"value": "8110630",
+						"type": "string"
+					},
+					"datatype": "external-id"
+				},
+				"type": "statement",
+				"id": "L42495$3020DB6F-6742-446E-AB2F-2A76799D8F30",
+				"rank": "normal"
+			}
+		]
+	},
+	"forms": [
+		{
+			"id": "L42495-F1",
+			"representations": {
+				"en": {
+					"language": "en",
+					"value": "spherical"
+				}
+			},
+			"grammaticalFeatures": [
+				"Q3482678"
+			],
+			"claims": {}
+		}
+	],
+	"senses": [
+		{
+			"id": "L42495-S1",
+			"glosses": {
+				"en": {
+					"language": "en",
+					"value": "in the shape of a sphere"
+				}
+			},
+			"claims": {}
+		}
+	]
+}

@@ -1,0 +1,39 @@
+{
+	"Z1K1": "Z2",
+	"Z2K1": {
+		"Z1K1": "Z6",
+		"Z6K1": "Z408"
+	},
+	"Z2K2": {
+		"Z1K1": "Z14",
+		"Z14K1": "Z407",
+		"Z14K3": {
+			"Z1K1": "Z16",
+			"Z16K1": "Z410",
+			"Z16K2": "function Z19241( Z19241K1, Z19241K2 ) {\n   const forms = Z19241K1.Z6005K7;\n    for ( const form of forms ) {\n       const features = form.Z6004K4;\n       let matchedItemRefs = 0;\n       for ( const itemRef of Z19241K2 ) {\n          for (const feature of features) {\n             if (feature.Z6091K1 === itemRef.Z6091K1) {\n                matchedItemRefs = matchedItemRefs + 1;\n                break;\n             }\n          }\n       }\n       if ( matchedItemRefs === Z19241K2.length ) {\n          const result = form.Z6004K3.Z12K1[0].Z11K2;\n          return result;\n       }\n    }\n    let features = Z19241K2;\n    for (let i in features) {\n    \tfeatures[i] = features[i].Z6091K1;\n    }\n    throw `Couldn't find a form of ${Z19241K1.Z6005K1.Z6095K1} (L-${Z19241K1.Z6005K3.Z60K1} ${Z19241K1.Z6005K2.Z12K1[0].Z11K2}) with features ${JSON.stringify(features)}`;\n\n}"
+		}
+	},
+	"Z2K3": {
+		"Z1K1": "Z12",
+		"Z12K1": [
+			"Z11",
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1002",
+				"Z11K2": "JavaScript implementation of Z19241"
+			}
+		]
+	},
+	"Z2K4": {
+		"Z1K1": "Z32",
+		"Z32K1": [
+			"Z31"
+		]
+	},
+	"Z2K5": {
+		"Z1K1": "Z12",
+		"Z12K1": [
+			"Z11"
+		]
+	}
+}

@@ -1,0 +1,188 @@
+{
+	"Z1K1": "Z2",
+	"Z2K1": {
+		"Z1K1": "Z6",
+		"Z6K1": "Z402"
+	},
+	"Z2K2": {
+		"Z1K1": "Z8",
+		"Z8K1": [
+			"Z17",
+			{
+				"Z1K1": "Z17",
+				"Z17K1": {
+					"Z1K1": "Z7",
+					"Z7K1": "Z881",
+					"Z881K1": "Z6"
+				},
+				"Z17K2": "Z402K1",
+				"Z17K3": {
+					"Z1K1": "Z12",
+					"Z12K1": [
+						"Z11",
+						{
+							"Z1K1": "Z11",
+							"Z11K1": "Z1002",
+							"Z11K2": "list"
+						},
+						{
+							"Z1K1": "Z11",
+							"Z11K1": "Z1186",
+							"Z11K2": "\u05e8\u05e9\u05d9\u05de\u05ea \u05de\u05d7\u05e8\u05d5\u05d6\u05d5\u05ea"
+						},
+						{
+							"Z1K1": "Z11",
+							"Z11K1": "Z1014",
+							"Z11K2": "ndep\u1ee5ta: Edep\u1ee5tara ndep\u1ee5ta  ( Eriri )"
+						},
+						{
+							"Z1K1": "Z11",
+							"Z11K1": "Z1430",
+							"Z11K2": "Liste"
+						},
+						{
+							"Z1K1": "Z11",
+							"Z11K1": "Z1004",
+							"Z11K2": "liste"
+						}
+					]
+				}
+			},
+			{
+				"Z1K1": "Z17",
+				"Z17K1": "Z6",
+				"Z17K2": "Z402K2",
+				"Z17K3": {
+					"Z1K1": "Z12",
+					"Z12K1": [
+						"Z11",
+						{
+							"Z1K1": "Z11",
+							"Z11K1": "Z1002",
+							"Z11K2": "delimiter"
+						},
+						{
+							"Z1K1": "Z11",
+							"Z11K1": "Z1186",
+							"Z11K2": "\u05ea\u05d5\u05d7\u05dd \u05de\u05d0\u05d7\u05d4"
+						},
+						{
+							"Z1K1": "Z11",
+							"Z11K1": "Z1014",
+							"Z11K2": "ihe nkpuchi: Eriri "
+						},
+						{
+							"Z1K1": "Z11",
+							"Z11K1": "Z1430",
+							"Z11K2": "Trennzeichen"
+						},
+						{
+							"Z1K1": "Z11",
+							"Z11K1": "Z1004",
+							"Z11K2": "d\u00e9limiteur"
+						}
+					]
+				}
+			}
+		],
+		"Z8K2": "Z6",
+		"Z8K3": [
+			"Z20",
+			"Z12901",
+			"Z14591"
+		],
+		"Z8K4": [
+			"Z14",
+			"Z404",
+			"Z403"
+		],
+		"Z8K5": "Z402"
+	},
+	"Z2K3": {
+		"Z1K1": "Z12",
+		"Z12K1": [
+			"Z11",
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1002",
+				"Z11K2": "join list of strings"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1430",
+				"Z11K2": "verbinde Liste von Zeichenketten"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1186",
+				"Z11K2": "\u05d0\u05d9\u05d7\u05d5\u05d9 \u05e8\u05e9\u05d9\u05de\u05ea \u05de\u05d7\u05e8\u05d5\u05d6\u05d5\u05ea"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1014",
+				"Z11K2": "jik\u1ecd\u1ecd ndep\u1ee5ta nke eriri"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1004",
+				"Z11K2": "joindre la liste des cha\u00eenes"
+			}
+		]
+	},
+	"Z2K4": {
+		"Z1K1": "Z32",
+		"Z32K1": [
+			"Z31",
+			{
+				"Z1K1": "Z31",
+				"Z31K1": "Z1002",
+				"Z31K2": [
+					"Z6",
+					"join multiple strings",
+					"join strings from list",
+					"join strings with delimiter",
+					"join two or more strings"
+				]
+			},
+			{
+				"Z1K1": "Z31",
+				"Z31K1": "Z1186",
+				"Z31K2": [
+					"Z6",
+					"\u05e9\u05e8\u05e9\u05d5\u05e8 \u05e8\u05e9\u05d9\u05de\u05ea \u05de\u05d7\u05e8\u05d5\u05d6\u05d5\u05ea"
+				]
+			}
+		]
+	},
+	"Z2K5": {
+		"Z1K1": "Z12",
+		"Z12K1": [
+			"Z11",
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1002",
+				"Z11K2": "returns string composed of list elements separated by a given delimiter"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1430",
+				"Z11K2": "gibt eine Zeichenkette zur\u00fcck, die aus den Elementen der Liste, verbunden mit einem Trennzeichen, besteht"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1186",
+				"Z11K2": "\u05d7\u05d9\u05d1\u05d5\u05e8 \u05e4\u05e8\u05d9\u05d8\u05d9 \u05e8\u05e9\u05d9\u05de\u05d4 \u05e9\u05dc \u05de\u05d7\u05e8\u05d5\u05d6\u05d5\u05ea"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1014",
+				"Z11K2": "na-eweghachite eriri nke ihe ndep\u1ee5ta ndep\u1ee5ta kewap\u1ee5r\u1ee5 site na mmachi enyere"
+			},
+			{
+				"Z1K1": "Z11",
+				"Z11K1": "Z1004",
+				"Z11K2": "renvoie une cha\u00eene compos\u00e9e d'\u00e9l\u00e9ments de liste s\u00e9par\u00e9s par un d\u00e9limiteur donn\u00e9 (comme une virgule, une espace...)"
+			}
+		]
+	}
+}
