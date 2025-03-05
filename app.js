@@ -5,7 +5,6 @@ const express = require( 'express' );
 const compression = require( 'compression' );
 const bodyParser = require( 'body-parser' );
 const fs = require( 'node:fs/promises' );
-const yaml = require( 'js-yaml' );
 const addShutdown = require( 'http-shutdown' );
 const path = require( 'path' );
 const packageInfo = require( './package.json' );
@@ -98,34 +97,16 @@ async function initApp( options ) {
 	// eslint-disable-next-line security/detect-non-literal-regexp
 	app.conf.log_header_whitelist = new RegExp( `^(?:${ app.conf.log_header_whitelist.map( ( item ) => item.trim() ).join( '|' ) })$`, 'i' );
 
-	// set up the spec
-	if ( !app.conf.spec ) {
-		app.conf.spec = `${ __dirname }/spec.yaml`;
-	}
-	if ( app.conf.spec.constructor !== Object ) {
-		try {
-			// eslint-disable-next-line security/detect-non-literal-fs-filename
-			app.conf.spec = yaml.safeLoad( await fs.readFile( app.conf.spec ) );
-		} catch ( e ) {
-			// app.logger.log( 'warn/spec', { message: `Could not load the spec: ${ e }` } );
-			app.logger.warn( `Could not load the spec: ${ e }`, { levelPath: 'warn/spec' } );
-			app.conf.spec = {};
-		}
-	}
-	if ( !app.conf.spec.openapi ) {
-		app.conf.spec.openapi = '3.0.0';
-	}
-	if ( !app.conf.spec.info ) {
-		app.conf.spec.info = {
+	// set up the spec, probably unnecessarily
+	app.conf.spec = {
+		openapi: '3.0.0',
+		info: {
 			version: app.info.version,
 			title: app.info.name,
 			description: app.info.description
-		};
-	}
-	app.conf.spec.info.version = app.info.version;
-	if ( !app.conf.spec.paths ) {
-		app.conf.spec.paths = {};
-	}
+		},
+		paths: []
+	};
 
 	// set the CORS and CSP headers
 	app.all( '*', ( req, res, next ) => {
