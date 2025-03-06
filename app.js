@@ -156,47 +156,49 @@ async function loadRoutes( app, dir ) {
 	// recursively load routes from .js files under routes/
 	// eslint-disable-next-line security/detect-non-literal-fs-filename
 	const dirContents = await fs.readdir( dir );
-	dirContents.map( async ( fname ) => {
-		try {
-			const resolvedPath = path.resolve( dir, fname );
-			// eslint-disable-next-line security/detect-non-literal-fs-filename
-			const isDirectory = ( await fs.stat( resolvedPath ) ).isDirectory();
-			if ( isDirectory ) {
-				await loadRoutes( app, resolvedPath );
-			} else if ( /\.js$/.test( fname ) ) {
-				// import the route file (should be a method) and call it
-				// /**
-				// eslint-disable-next-line max-len
-				// @type {{path: string, skip_domain: string, api_version?: boolean, router: express.Router}}
-				// */
-				// eslint-disable-next-line security/detect-non-literal-require
-				const route = await require( `${ dir }/${ fname }` )( app );
-				if ( route === undefined ) {
-					return undefined;
+	await Promise.all(
+		dirContents.map( async ( fname ) => {
+			try {
+				const resolvedPath = path.resolve( dir, fname );
+				// eslint-disable-next-line security/detect-non-literal-fs-filename
+				const isDirectory = ( await fs.stat( resolvedPath ) ).isDirectory();
+				if ( isDirectory ) {
+					await loadRoutes( app, resolvedPath );
+				} else if ( /\.js$/.test( fname ) ) {
+					// import the route file (should be a method) and call it
+					// /**
+					// eslint-disable-next-line max-len
+					// @type {{path: string, skip_domain: string, api_version?: boolean, router: express.Router}}
+					// */
+					// eslint-disable-next-line security/detect-non-literal-require
+					const route = await require( `${ dir }/${ fname }` )( app );
+					if ( route === undefined ) {
+						return undefined;
+					}
+					// check that the route exports the object we need
+					if ( route.constructor !== Object || !route.path || !route.router ||
+						!( route.api_version || route.skip_domain ) ) {
+						throw new TypeError( `routes/${ fname } does not export the correct object!` );
+					}
+					// normalise the path to be used as the mount point
+					if ( route.path[ 0 ] !== '/' ) {
+						route.path = `/${ route.path }`;
+					}
+					if ( route.path[ route.path.length - 1 ] !== '/' ) {
+						route.path = `${ route.path }/`;
+					}
+					if ( !route.skip_domain ) {
+						route.path = `/:domain/v${ route.api_version }${ route.path }`;
+					}
+					// all good, use that route
+					app.use( route.path, route.router );
 				}
-				// check that the route exports the object we need
-				if ( route.constructor !== Object || !route.path || !route.router ||
-					!( route.api_version || route.skip_domain ) ) {
-					throw new TypeError( `routes/${ fname } does not export the correct object!` );
-				}
-				// normalise the path to be used as the mount point
-				if ( route.path[ 0 ] !== '/' ) {
-					route.path = `/${ route.path }`;
-				}
-				if ( route.path[ route.path.length - 1 ] !== '/' ) {
-					route.path = `${ route.path }/`;
-				}
-				if ( !route.skip_domain ) {
-					route.path = `/:domain/v${ route.api_version }${ route.path }`;
-				}
-				// all good, use that route
-				app.use( route.path, route.router );
+			} catch ( e ) {
+				app.logger.error( e );
+				throw new Error( e );
 			}
-		} catch ( e ) {
-			app.logger.error( e );
-			throw new Error( e );
-		}
-	} );
+		} )
+	);
 	// wrap the route handlers with Promise.try() blocks
 	ServiceUtils.helpers.wrapExpressRouteHandlers(
 		app, ( await ServiceUtils.getInstance() ).metrics
