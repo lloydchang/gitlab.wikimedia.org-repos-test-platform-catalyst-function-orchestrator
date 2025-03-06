@@ -1,7 +1,6 @@
 'use strict';
 
 const { ServiceUtils } = require( '@wikimedia/service-utils' );
-const fetch = require( '../../lib/fetch.js' );
 const startApp = require( '../../app.js' );
 
 class TestExpressServer {
@@ -28,17 +27,6 @@ class TestExpressServer {
 			startPrometheusServer: false
 		} );
 		this.uri = `http://${ this.conf.interface || '127.0.0.1' }:${ this.conf.port }/`;
-		this.spec = await fetch( `${ this.uri }?spec` )
-			.then( ( res ) => {
-				if ( !res.body ) { // TODO: can use res.json() if the tests are converted
-					throw new Error( 'Failed to get spec' );
-				}
-				return res.body;
-			} )
-			.catch( () => {
-				// this error will be detected later, so ignore it
-				this.spec = { paths: {}, 'x-default-params': {} };
-			} );
 		this.running = true;
 	}
 
@@ -48,8 +36,7 @@ class TestExpressServer {
 		}
 		return {
 			uri: this.uri,
-			conf: this.conf,
-			spec: this.spec
+			conf: this.conf
 		};
 	}
 
