@@ -937,10 +937,6 @@ function BUILTIN_ERROR_TYPE_VALIDATOR_( ZQuote ) {
 }
 
 function resolveListType( typeZ4 ) {
-	if ( typeZ4 instanceof ZWrapper ) {
-		// TODO (T383573): Consider not calling asJSON here.
-		typeZ4 = typeZ4.asJSON();
-	}
 	const itsMe = {
 		Z1K1: wrapInZ9( 'Z7' ),
 		Z7K1: wrapInZ9( 'Z881' ),

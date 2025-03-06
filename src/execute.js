@@ -795,12 +795,6 @@ async function executeInternal(
 	implementationSelector = null, resolveInternals = true,
 	topLevel = false, eagerlyEvaluateWithCallCount = true ) {
 
-	const newScope = new Frame( zobject.getScope() );
-	zobject.setScope( newScope );
-	const zObjectKey = createZObjectKey( zobject.asJSONEphemeral() );
-	if ( invariants && invariants.orchestratorConfig.addNestedMetadata ) {
-		newScope.metadata.set( 'zObjectKey', zObjectKey );
-	}
 	if ( isGenericListType( zobject ) && !resolveInternals ) {
 		// TODO (T305459): Tighten number of cases where `resolveInternals` is set to false.
 		return ZWrapper.create(
@@ -811,6 +805,12 @@ async function executeInternal(
 		);
 	}
 
+	const newScope = new Frame( zobject.getScope() );
+	zobject.setScope( newScope );
+	const zObjectKey = createZObjectKey( zobject.asJSONEphemeral() );
+	if ( invariants && invariants.orchestratorConfig.addNestedMetadata ) {
+		newScope.metadata.set( 'zObjectKey', zObjectKey );
+	}
 	// Resolve all argument declarations.
 	const resolutionEnvelope = await resolveFunctionInternals( zobject, invariants, doValidate );
 	if ( resolutionEnvelope !== null ) {

@@ -271,8 +271,8 @@ describe( 'function call count test', () => {
 		assert.deepEqual( eagerCounter.callCount, 2 );
 		assert.deepEqual( validateCounter.callCount, 1 );
 		assert.deepEqual( eagerCounter.callCount, 2 );
-		assert.deepEqual( resolveCounter.callCount, 164 );
-		assert.deepEqual( executeCounter.callCount, 27 );
+		assert.deepEqual( resolveCounter.callCount, 62 );
+		assert.deepEqual( executeCounter.callCount, 15 );
 	} );
 
 	it( 'count calls when retrieving LID with a list of lexeme form references', async () => {
