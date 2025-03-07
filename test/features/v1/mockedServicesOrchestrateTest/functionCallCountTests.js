@@ -1,8 +1,6 @@
 'use strict';
 
 const assert = require( '../../../utils/assert.js' );
-const fs = require( 'fs' );
-const path = require( 'path' );
 
 const {
 	makeMappedResultEnvelope
@@ -11,7 +9,7 @@ const { isZ24, readJSON } = require( '../../../../src/utils.js' );
 const { orchestrate } = require( '../../../../src/orchestrate.js' );
 
 const { getServerWithMocks, getTestInvariants, EVAL_URI, WIKI_URI, WIKIDATA_URI } = require( '../../../utils/mockUtils.js' );
-const { testDataDir, testInputsDir, testObjectsDir, testWikidataDir } = require( '../../../utils/testFileUtils.js' );
+const { getFunctionCallForExpensiveTest, setStubsForExpensiveTest, testDataDir, testInputsDir, testObjectsDir, testWikidataDir } = require( '../../../utils/testFileUtils.js' );
 
 // Lexeme L3435, augmented with a few more lemmas.
 const L3435 = readJSON( testWikidataDir( 'L3435-multiple-lemmas.json' ) );
@@ -344,37 +342,13 @@ describe( 'expensive call count test', () => {
 		mockServiceWorker.close();
 	} );
 
-	function setStubsForTest( testSubdirectory ) {
-		const wikilambdaDir = path.join( testSubdirectory, 'wikilambda' );
-		// eslint-disable-next-line security/detect-non-literal-fs-filename
-		for ( const fileName of fs.readdirSync( wikilambdaDir ) ) {
-			const fullFileName = path.join( wikilambdaDir, fileName );
-			const ZObject = readJSON( fullFileName );
-			const ZID = fileName.replace( /\.json$/, '' );
-			wikiStub.setZId( ZID, ZObject );
-		}
-		const wikidataDir = path.join( testSubdirectory, 'wikidata' );
-		// eslint-disable-next-line security/detect-non-literal-fs-filename
-		for ( const fileName of fs.readdirSync( wikidataDir ) ) {
-			const fullFileName = path.join( wikidataDir, fileName );
-			const wikidataObject = readJSON( fullFileName );
-			const theID = fileName.replace( /\.json$/, '' );
-			wikidataStub.setEntityId( theID, wikidataObject );
-		}
-	}
-
-	function getFunctionCallForTest( testSubdirectory ) {
-		const functionCallFile = path.join( testSubdirectory, 'function_call.json' );
-		return readJSON( functionCallFile );
-	}
-
 	it( 'english indefinite noun phrase - expensive call', async () => {
 		const {
 			validateCounter, eagerCounter, resolveCounter, invariants
 		} = getInvariantsAndInjectedFunctions();
 		const thisTestDir = testDataDir( 'english_indefinite_noun_phrase' );
-		const functionCall = getFunctionCallForTest( thisTestDir );
-		setStubsForTest( thisTestDir );
+		const functionCall = getFunctionCallForExpensiveTest( thisTestDir );
+		setStubsForExpensiveTest( thisTestDir, wikiStub, wikidataStub );
 		evaluatorStub.setZId( 'Z407', () => makeMappedResultEnvelope( {
 			Z1K1: 'Z6',
 			Z6K1: 'a'

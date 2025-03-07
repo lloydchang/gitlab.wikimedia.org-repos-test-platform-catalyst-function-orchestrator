@@ -5,10 +5,10 @@ const { ZWrapper } = require( '../../src/ZWrapper.js' );
 const { isArray, isObject } = require( '../../function-schemata/javascript/src/utils.js' );
 
 function limitedStringify( jsonObject, recursionDepth ) {
-	if ( recursionDepth <= 0 ) {
-		return '{...}';
-	}
 	if ( isArray( jsonObject ) ) {
+		if ( recursionDepth <= 0 ) {
+			return '[...]';
+		}
 		const children = [];
 		for ( const child of jsonObject ) {
 			children.push( limitedStringify( child, recursionDepth - 1 ) );
@@ -21,6 +21,9 @@ function limitedStringify( jsonObject, recursionDepth ) {
 		return parts.join( '' );
 	}
 	if ( isObject( jsonObject ) ) {
+		if ( recursionDepth <= 0 ) {
+			return '{...}';
+		}
 		const keys = Object.keys( jsonObject );
 		keys.sort();
 		const children = [];
@@ -83,6 +86,7 @@ class Tree {
 		const result = {};
 		result.receivedArguments = this.labelComponents_;
 		result.functionName = this.functionName_;
+		result.size = this.size_;
 		if ( this.children_.length > 0 ) {
 			result.children = [];
 			for ( const child of this.children_ ) {
@@ -144,6 +148,8 @@ function wrapExecutionFunction( module, functionName ) {
 				let toStringify;
 				if ( arg instanceof ZWrapper ) {
 					toStringify = arg.asJSON();
+				} else if ( arg instanceof Set ) {
+					toStringify = [ ...arg ];
 				} else {
 					toStringify = arg;
 				}
@@ -177,9 +183,37 @@ function wrapFunctionsWithTrace() {
 	}
 	// TODO (T388054): Why doesn't this work?
 	// wrapExecutionFunction( ZWrapper.prototype, 'resolveInternal_' );
-	// TODO (T388054): figure out what to do about ReferenceResolver,
-	// where Invariants doesn't show up in the function signature.
 	// TODO (T388054): figure out where else to monkey-patch.
 }
 
-module.exports = { InvariantsWithTrace, wrapFunctionsWithTrace };
+function wrapResolverFunction( resolver, functionName, invariants ) {
+	const originalFunction = resolver[ functionName ];
+	function wrappedFunction( ...args ) {
+		try {
+			const child = invariants.getTree().newChild();
+			const labels = args.map( ( arg ) => {
+				let toStringify = arg;
+				if ( arg instanceof Set ) {
+					toStringify = [ ...arg ];
+				}
+				return limitedStringify( toStringify, 3 );
+			} );
+			child.setLabelComponents( labels );
+			child.setFunctionName( functionName );
+			return originalFunction.bind( resolver )( ...args );
+		} catch ( e ) {
+			console.trace( e );
+			throw e;
+		}
+	}
+	resolver[ functionName ] = wrappedFunction.bind( resolver );
+}
+
+function wrapInvariantsMemberFunctions( invariants ) {
+	const resolver = invariants.resolver;
+	wrapResolverFunction( resolver, 'fetchZIDs', invariants );
+	wrapResolverFunction( resolver, 'retrieveWikidataEntities', invariants );
+	wrapResolverFunction( resolver, 'retrieveWikidataEntityFromLODAPI', invariants );
+}
+
+module.exports = { InvariantsWithTrace, wrapFunctionsWithTrace, wrapInvariantsMemberFunctions };

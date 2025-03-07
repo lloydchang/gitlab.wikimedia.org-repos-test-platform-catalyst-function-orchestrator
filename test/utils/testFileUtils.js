@@ -55,9 +55,35 @@ function writeJSON( object, fileName ) {
 	fs.writeFile( fileName, JSON.stringify( object, null, '\t' ) + '\n', () => {} );
 }
 
+function getFunctionCallForExpensiveTest( testSubdirectory ) {
+	const functionCallFile = path.join( testSubdirectory, 'function_call.json' );
+	return readJSON( functionCallFile );
+}
+
+function setStubsForExpensiveTest( testSubdirectory, wikiStub, wikidataStub ) {
+	const wikilambdaDir = path.join( testSubdirectory, 'wikilambda' );
+	// eslint-disable-next-line security/detect-non-literal-fs-filename
+	for ( const fileName of fs.readdirSync( wikilambdaDir ) ) {
+		const fullFileName = path.join( wikilambdaDir, fileName );
+		const ZObject = readJSON( fullFileName );
+		const ZID = fileName.replace( /\.json$/, '' );
+		wikiStub.setZId( ZID, ZObject );
+	}
+	const wikidataDir = path.join( testSubdirectory, 'wikidata' );
+	// eslint-disable-next-line security/detect-non-literal-fs-filename
+	for ( const fileName of fs.readdirSync( wikidataDir ) ) {
+		const fullFileName = path.join( wikidataDir, fileName );
+		const wikidataObject = readJSON( fullFileName );
+		const theID = fileName.replace( /\.json$/, '' );
+		wikidataStub.setEntityId( theID, wikidataObject );
+	}
+}
+
 module.exports = {
+	getFunctionCallForExpensiveTest,
 	readZObjectsFromDirectory,
 	schemataDefinitionsDir,
+	setStubsForExpensiveTest,
 	testDataDir,
 	testInputsDir,
 	testObjectsDir,
