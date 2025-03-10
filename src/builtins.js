@@ -672,8 +672,7 @@ function BUILTIN_UNQUOTE_( ZQuote ) {
 
 function makeValidatorResultEnvelope( ZObject, errors ) {
 	if ( errors.length === 0 ) {
-		// TODO (T383573): Consider not calling asJSON here.
-		return makeMappedResultEnvelope( ZObject.asJSON(), null );
+		return makeMappedResultEnvelope( ZObject, null );
 	} else if ( errors.length === 1 ) {
 		return makeMappedResultEnvelope( null, errors[ 0 ] );
 	} else {

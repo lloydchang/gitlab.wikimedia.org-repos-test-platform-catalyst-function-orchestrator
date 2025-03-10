@@ -10,10 +10,7 @@
 const fs = require( 'fs' );
 
 const normalize = require( '../function-schemata/javascript/src/normalize.js' );
-const {
-	SchemaFactory,
-	validatesAsZObject
-} = require( '../function-schemata/javascript/src/schema.js' );
+const { SchemaFactory } = require( '../function-schemata/javascript/src/schema.js' );
 const {
 	createZObjectKey,
 	findFunctionIdentity,
@@ -26,6 +23,7 @@ const {
 	isVoid,
 	isZFunctionCall,
 	isZMap,
+	isZObject,
 	isZReference,
 	isZString,
 	makeTrue,
@@ -198,12 +196,9 @@ function responseEnvelopeContainsError( envelope ) {
  * @return {boolean} true if Z22K1 is not Z24 / Void; false otherwise
  */
 function responseEnvelopeContainsValue( responseEnvelope ) {
-	// TODO (T381597): Use the findBadPath algorithm to implement isZObject;
-	// eliminate asJSON here.
-	const Z22K1 = responseEnvelope.Z22K1.asJSON();
+	const Z22K1 = responseEnvelope.Z22K1;
 	return (
-		validatesAsZObject( Z22K1 ).isValid() &&
-		!( isVoid( Z22K1 ) )
+		isZObject( Z22K1 ) && !( isVoid( Z22K1 ) )
 	);
 }
 

@@ -86,7 +86,7 @@ describe( 'visualize function execution tree tests', () => {
 		await runTest( functionCall, 19, 'simple_echo_debug_trace.json' );
 	} );
 
-	it( 'debug trace when retrieving and LID', async () => {
+	it( 'debug trace when retrieving an LID', async () => {
 		const functionCall = {
 			Z1K1: 'Z7',
 			Z7K1: 'Z6825',

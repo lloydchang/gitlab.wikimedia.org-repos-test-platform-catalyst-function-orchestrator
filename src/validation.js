@@ -29,12 +29,7 @@ function createValidatorZ7( Z8, ...Z1s ) {
 	};
 	// TBD: Possibly arrange to convert to ZWrapper here instead of below
 	for ( const argument of argumentDeclarations ) {
-		// TODO (T315232): Eliminate this ZWrapper copy if possible.
-		// Currently this separate copy of the ZWrapper object avoids allowing
-		// resolution to affect the original object. Whether this is desirable
-		// (or whether, alternatively, we are ok with that side-effect) is TBD.
-		let nextZ1 = Z1s.shift();
-		nextZ1 = nextZ1.copy();
+		const nextZ1 = Z1s.shift();
 		result[ argument.Z17K2.Z6K1 ] = nextZ1;
 	}
 	return ZWrapper.create(
