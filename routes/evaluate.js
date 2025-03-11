@@ -80,6 +80,14 @@ async function propagateResult( requestId, res, result, invariants ) {
 
 /** ROUTE DECLARATIONS GO HERE */
 router.post( '/', async ( req, res ) => {
+
+	req.method = req.method || 'get';
+	req.headers = req.headers || {};
+	Object.assign( req.headers, {
+		'user-agent': req.app.conf.user_agent,
+		'x-request-id': req.context.reqId
+	} );
+
 	sUtil.sendOutgoingResponseMetrics( req );
 
 	const logger = req.app.logger;
