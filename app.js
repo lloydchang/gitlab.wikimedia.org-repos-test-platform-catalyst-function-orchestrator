@@ -141,6 +141,8 @@ async function initApp( options ) {
 	app.use( bodyParser.json( { limit: app.conf.max_body_size || '100kb' } ) );
 	// use the application/x-www-form-urlencoded parser
 	app.use( bodyParser.urlencoded( { extended: true } ) );
+	// Set up the middleware to prefix the router paths so each route gets its own metrics
+	app.use( ServiceUtils.helpers.responseTimeMetricsMiddleware( serviceUtil ) );
 
 	return app;
 }
@@ -198,10 +200,6 @@ async function loadRoutes( app, dir ) {
 				throw new Error( e );
 			}
 		} )
-	);
-	// wrap the route handlers with Promise.try() blocks
-	ServiceUtils.helpers.wrapExpressRouteHandlers(
-		app, ( await ServiceUtils.getInstance() ).metrics
 	);
 	// catch errors
 	sUtil.setErrorHandler( app );
