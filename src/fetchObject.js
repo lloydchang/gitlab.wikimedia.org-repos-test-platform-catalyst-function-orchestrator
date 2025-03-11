@@ -630,18 +630,22 @@ class ReferenceResolver {
 	 *     "timestamp": "2025-01-16T17:11:10Z"
 	 *   }
 	 *
+	 * If language is non-null, the API returns only results using that language.
+	 *     See T271776 for background.
 	 * If limit > 500, the API (and this function) behave as if it were 500.
 	 *
 	 * @param {string} value Value that could appear in a Wikidata statement, typically
 	 *     an entity ID
 	 * @param {string} PID Identifier for a Wikidata property
-	 * @param {string} namespace Wikidata namespace in which the search should occur
+	 * @param {string|null} namespace Wikidata namespace in which the search should occur
 	 *     default is 146 for Lexemes
+	 * @param {string|null} languageCode ISO language code
 	 * @param {number} limit Max number of search results requested; not to exceed 500
 	 * @return {Promise} An array of search results, each a JSON object
 	 * @throws {Error} If wikidataUri_ is null, fetch returns 404, or fetch returns invalid JSON
 	 */
-	async findEntitiesByStatements( value, PID, namespace = '146', limit = 500 ) {
+	async findEntitiesByStatements( value, PID, namespace = '146', languageCode = null,
+		limit = 500 ) {
 		if ( this.wikidataUri_ === null ) {
 			throw new Error( 'wikidataUri has no value' );
 		}
@@ -652,8 +656,11 @@ class ReferenceResolver {
 		url.searchParams.append( 'format', 'json' );
 		url.searchParams.append( 'list', 'search' );
 		url.searchParams.append( 'formatversion', '2' );
-		url.searchParams.append( 'srsearch', 'haswbstatement:' + PID + '=' + value );
-		url.searchParams.append( 'srnamespace', namespace );
+		const prefix = ( languageCode ? 'inlanguage:' + languageCode + ' ' : '' );
+		url.searchParams.append( 'srsearch', prefix + 'haswbstatement:' + PID + '=' + value );
+		if ( namespace ) {
+			url.searchParams.append( 'srnamespace', namespace );
+		}
 		url.searchParams.append( 'srlimit', limit.toString() );
 
 		const fetchOptions = { method: 'GET' };
@@ -695,35 +702,24 @@ class ReferenceResolver {
 	 *
 	 * @param {string} QID Identifier for a Wikidata item
 	 * @param {string} PID Identifier for a Wikidata property
-	 * @param {Object} language an instance of Z60
+	 * @param {Object|null} language an instance of Z60
 	 * @return {Promise} Z22 with a list of Z6095/'Wikidata lexeme reference' or an error,
 	 *     normal form
 	 */
 	async findLexemesForItem( QID, PID, language ) {
 		try {
-			const lexemeResults = await this.findEntitiesByStatements( QID, PID, '146' );
+			const languageCode = ( language ? language.Z60K1.Z6K1 : null );
+			const lexemeResults = await this.findEntitiesByStatements( QID, PID, '146', languageCode );
 
-			// Get the lexeme IDs from the search results
-			const LIDs = [];
+			// Make a LEXEME_REF for each lexeme in the search results
+			const lexemeRefs = [];
 			for ( const result of lexemeResults ) {
 				if ( result.title && result.title.match( /^Lexeme:L[1-9]\d*$/ ) ) {
-					LIDs.push( result.title.match( /^Lexeme:(L[1-9]\d*)$/ )[ 1 ] );
+					const LID = result.title.match( /^Lexeme:(L[1-9]\d*)$/ )[ 1 ];
+					lexemeRefs.push( makeWikidataRef( LEXEME_REF, LID ) );
 				}
 			}
 
-			// Retrieve the lexemes
-			// TODO (T271776): Use inlanguage parameter in findEntitiesByStatements,
-			//     when available; then remove this brute-force approach
-			const languageCode = language.Z60K1.Z6K1;
-			const lexemes = ( await this.retrieveWikidataEntities( LIDs ) );
-
-			// Return the IDs of lexemes having the given language
-			const lexemeRefs = [];
-			for ( const key of Object.keys( lexemes ) ) {
-				if ( Object.keys( lexemes[ key ].lemmas )[ 0 ] === languageCode ) {
-					lexemeRefs.push( makeWikidataRef( LEXEME_REF, key ) );
-				}
-			}
 			return makeMappedResultEnvelope(
 				convertArrayToKnownTypedList( lexemeRefs, wrapInZ9( LEXEME_REF ) ),
 				null

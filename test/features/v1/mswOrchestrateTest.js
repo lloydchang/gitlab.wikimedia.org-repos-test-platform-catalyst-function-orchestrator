@@ -1291,7 +1291,7 @@ describe( 'orchestrate', () => {
 		// Pretend there are no lexemes related to Q41607 by P5137
 		const queryResponse = { query: { search: [] } };
 		const setUpStubs = () => {
-			wikidataQueryStub.setQueryResponse( 'P5137', 'Q41607', queryResponse );
+			wikidataQueryStub.setQueryResponse( 'P5137', 'Q41607', 'en', queryResponse );
 		};
 		const call = {
 			Z1K1: 'Z7',
@@ -1310,12 +1310,11 @@ describe( 'orchestrate', () => {
 	}
 
 	{
-		// Pretend these 3 lexemes (1 in English) are related to Q41607 by P5137
+		// Pretend this English lexeme is related to Q41607 by P5137
 		const queryResponse =
-			{ query: { search: [ { ns: 146, title: 'Lexeme:L3435' }, { ns: 146, title: 'Lexeme:L3828' },
-				{ ns: 146, title: 'Lexeme:L31815' } ] } };
+			{ query: { search: [ { ns: 146, title: 'Lexeme:L3435' } ] } };
 		const setUpStubs = () => {
-			wikidataQueryStub.setQueryResponse( 'P5137', 'Q41607', queryResponse );
+			wikidataQueryStub.setQueryResponse( 'P5137', 'Q41607', 'en', queryResponse );
 		};
 		const call = {
 			Z1K1: 'Z7',
@@ -1334,10 +1333,34 @@ describe( 'orchestrate', () => {
 	}
 
 	{
+		// Pretend these 3 English lexemes are related to Q41607 by P5137
+		const queryResponse =
+			{ query: { search: [ { ns: 146, title: 'Lexeme:L3435' }, { ns: 146, title: 'Lexeme:L3828' },
+				{ ns: 146, title: 'Lexeme:L31815' } ] } };
+		const setUpStubs = () => {
+			wikidataQueryStub.setQueryResponse( 'P5137', 'Q41607', 'en', queryResponse );
+		};
+		const call = {
+			Z1K1: 'Z7',
+			Z7K1: 'Z6830',
+			Z6830K1: { Z1K1: 'Z6091', Z6091K1: 'Q41607' },
+			Z6830K2: { Z1K1: 'Z6092', Z6092K1: 'P5137' },
+			Z6830K3: { Z1K1: 'Z60', Z60K1: 'en', Z60K2: { Z1K1: 'Z12', Z12K1: [ 'Z11' ] } }
+		};
+		attemptOrchestration(
+			/* testName= */ 'Z6830 finds 3 lexemes related to a given item',
+			/* functionCall= */ call,
+			/* expectedResultFile= */ testOutputsDir( 'Z6830_three_lexemes_expected.json' ),
+			/* expectedErrorFile= */ null,
+			/* setUpStubs= */ setUpStubs
+		);
+	}
+
+	{
 		// Set haswbstatement to return a 404
 		const queryResponse = { query: { search: [] } };
 		const setUpStubs = () => {
-			wikidataQueryStub.setQueryResponse( 'P5137', 'Q41607', queryResponse, true );
+			wikidataQueryStub.setQueryResponse( 'P5137', 'Q41607', 'en', queryResponse, true );
 		};
 		const call = {
 			Z1K1: 'Z7',

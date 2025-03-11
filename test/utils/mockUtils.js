@@ -197,7 +197,7 @@ class WikidataStub {
  * this.responseDir_.
  *
  * N.B.: Currently, this only mocks responses for action=query searches with
- * srsearch=haswbstatement:PropertyId=EntityId.
+ * srsearch=inlanguage:<LanguageCode>+haswbstatement:<PropertyId>=<EntityId>.
  *
  * See also:
  *   https://phabricator.wikimedia.org/T378097 (includes a couple example searches in a comment)
@@ -219,16 +219,17 @@ class WikidataQueryStub {
 	}
 
 	/**
-	 * Set up a fake search response for a (PropertyId, EntityId) pair.
+	 * Set up a fake search response for a (PropertyId, EntityId, LanguageCode) triple.
 	 *
-	 * @param {string} propertyId The Property ID you want to set up a fake for.
-	 * @param {string} entityId The Entity ID you want to set up a fake for.
-	 * @param {*} value The search response (JSON) for these IDs.
+	 * @param {string} propertyId The Property ID to set up a fake for.
+	 * @param {string} entityId The Entity ID to set up a fake for.
+	 * @param {string|null} languageCode The (optional) ISO language code to set up a fake for.
+	 * @param {*} value The search response (JSON) for the given parameters.
 	 * @param {boolean} error
 	 * @param {boolean} ephemeral
 	 * @param {number} delay how long to emulate delay in retrieving from MW
 	 */
-	setQueryResponse( propertyId, entityId,
+	setQueryResponse( propertyId, entityId, languageCode = null,
 		value = null, error = false, ephemeral = true, delay = null ) {
 		let theMap;
 		if ( ephemeral ) {
@@ -243,12 +244,18 @@ class WikidataQueryStub {
 		if ( delay ) {
 			valueToSet.delay = delay;
 		}
-		const key = propertyId + '_' + entityId;
+		let key = propertyId + '_' + entityId;
+		if ( languageCode ) {
+			key = key + '_' + languageCode;
+		}
 		theMap.set( key, valueToSet );
 	}
 
-	hasQueryResponse( propertyId, entityId ) {
-		const key = propertyId + '_' + entityId;
+	hasQueryResponse( propertyId, entityId, languageCode = null ) {
+		let key = propertyId + '_' + entityId;
+		if ( languageCode ) {
+			key = key + '_' + languageCode;
+		}
 		return this.wiki_.has( key ) || this.ephemeral_.has( key );
 	}
 
@@ -257,10 +264,14 @@ class WikidataQueryStub {
 	 *
 	 * @param {string} propertyId
 	 * @param {string} entityId
+	 * @param {string|null} languageCode
 	 * @return {*} A fake JSON representation of the entityId.
 	 */
-	getQueryResponse( propertyId, entityId ) {
-		const key = propertyId + '_' + entityId;
+	getQueryResponse( propertyId, entityId, languageCode = null ) {
+		let key = propertyId + '_' + entityId;
+		if ( languageCode ) {
+			key = key + '_' + languageCode;
+		}
 		if ( this.ephemeral_.has( key ) ) {
 			return this.ephemeral_.get( key );
 		}
@@ -268,10 +279,10 @@ class WikidataQueryStub {
 			const filePath = path.join( this.responseDir_, 'query_response_' + key + '.json' );
 			// eslint-disable-next-line security/detect-non-literal-fs-filename
 			if ( !fs.existsSync( filePath ) ) {
-				throw new Error( `No mocked query response available for ${ propertyId } + ${ entityId }` );
+				throw new Error( `No mocked query response available for ${ propertyId }_${ entityId }_${ languageCode }` );
 			}
 			const jsonObj = readJSON( filePath );
-			this.setQueryResponse( propertyId, entityId, jsonObj, false, false );
+			this.setQueryResponse( propertyId, entityId, languageCode, jsonObj, false, false );
 		}
 		return this.wiki_.get( key );
 	}
@@ -469,9 +480,13 @@ function mockWikidataActionAPI( wikidataUri, wikidataQueryStub, wikidataStub ) {
 		if ( url.searchParams.get( 'action' ) === 'query' ) {
 			// Get propertyId and entityId from the request.
 			const srsearch = url.searchParams.get( 'srsearch' );
-			const propertyId = srsearch.match( /^haswbstatement:(P[0-9]+)=(Q[0-9]+)$/ )[ 1 ];
-			const entityId = srsearch.match( /^haswbstatement:(P[0-9]+)=(Q[0-9]+)$/ )[ 2 ];
-			const retrievedObject = wikidataQueryStub.getQueryResponse( propertyId, entityId );
+			const propertyId = srsearch.match( /haswbstatement:(P[0-9]+)=(Q[0-9]+)$/ )[ 1 ];
+			const entityId = srsearch.match( /haswbstatement:(P[0-9]+)=(Q[0-9]+)$/ )[ 2 ];
+			const languageCodeMatch = srsearch.match( /^inlanguage:([a-z]+)/ );
+			const languageCode = ( languageCodeMatch ? languageCodeMatch[ 1 ] : null );
+
+			const retrievedObject =
+				wikidataQueryStub.getQueryResponse( propertyId, entityId, languageCode );
 			if ( retrievedObject.error ) {
 				return HttpResponse.text( '<html><head></head><body>File not found.\n' +
 					'</body></html>', { status: 404 } );
