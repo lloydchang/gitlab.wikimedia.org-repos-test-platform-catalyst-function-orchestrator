@@ -117,7 +117,7 @@ class ZWrapper extends ZWrapperBase {
 	 * @return {ZWrapper|null} scope that is an instance of ZWrapper
 	 */
 	getScope() {
-		return this.scope_ || this.parent_.getScope();
+		return this.scope_ || ( this.parent_ && this.parent_.getScope() );
 	}
 
 	/**
