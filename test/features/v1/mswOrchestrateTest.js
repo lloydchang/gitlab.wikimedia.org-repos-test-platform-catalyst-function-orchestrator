@@ -1378,6 +1378,100 @@ describe( 'orchestrate', () => {
 		);
 	}
 
+	{
+		// Pretend there are no English lexemes related to L1388-S1 by P8471
+		const queryResponse = { query: { search: [] } };
+		const setUpStubs = () => {
+			wikidataQueryStub.setQueryResponse( 'P8471', 'L1388-S1', 'en', queryResponse );
+		};
+		const call = {
+			Z1K1: 'Z7',
+			Z7K1: 'Z6831',
+			Z6831K1: { Z1K1: 'Z6096', Z6096K1: 'L1388-S1' },
+			Z6831K2: { Z1K1: 'Z6092', Z6092K1: 'P8471' },
+			Z6831K3: { Z1K1: 'Z60', Z60K1: 'en', Z60K2: { Z1K1: 'Z12', Z12K1: [ 'Z11' ] } }
+		};
+		attemptOrchestration(
+			/* testName= */ 'Z6831 finds no lexemes related to a given lexeme sense',
+			/* functionCall= */ call,
+			// Intentionally reusing this expected-file:
+			/* expectedResultFile= */ testOutputsDir( 'Z6830_no_lexemes_expected.json' ),
+			/* expectedErrorFile= */ null,
+			/* setUpStubs= */ setUpStubs
+		);
+	}
+
+	{
+		// Pretend this English lexeme is related to L1388-S1 by P8471
+		const queryResponse =
+			{ query: { search: [ { ns: 146, title: 'Lexeme:L3435' } ] } };
+		const setUpStubs = () => {
+			wikidataQueryStub.setQueryResponse( 'P8471', 'L1388-S1', 'en', queryResponse );
+		};
+		const call = {
+			Z1K1: 'Z7',
+			Z7K1: 'Z6831',
+			Z6831K1: { Z1K1: 'Z6096', Z6096K1: 'L1388-S1' },
+			Z6831K2: { Z1K1: 'Z6092', Z6092K1: 'P8471' },
+			Z6831K3: { Z1K1: 'Z60', Z60K1: 'en', Z60K2: { Z1K1: 'Z12', Z12K1: [ 'Z11' ] } }
+		};
+		attemptOrchestration(
+			/* testName= */ 'Z6831 finds a lexeme related to a given lexeme sense',
+			/* functionCall= */ call,
+			// Intentionally reusing this expected-file:
+			/* expectedResultFile= */ testOutputsDir( 'Z6830_one_lexeme_expected.json' ),
+			/* expectedErrorFile= */ null,
+			/* setUpStubs= */ setUpStubs
+		);
+	}
+
+	{
+		// Pretend these 3 English lexemes are related to L1388-S1 by P8471
+		const queryResponse =
+			{ query: { search: [ { ns: 146, title: 'Lexeme:L3435' }, { ns: 146, title: 'Lexeme:L3828' },
+				{ ns: 146, title: 'Lexeme:L31815' } ] } };
+		const setUpStubs = () => {
+			wikidataQueryStub.setQueryResponse( 'P8471', 'L1388-S1', 'en', queryResponse );
+		};
+		const call = {
+			Z1K1: 'Z7',
+			Z7K1: 'Z6831',
+			Z6831K1: { Z1K1: 'Z6096', Z6096K1: 'L1388-S1' },
+			Z6831K2: { Z1K1: 'Z6092', Z6092K1: 'P8471' },
+			Z6831K3: { Z1K1: 'Z60', Z60K1: 'en', Z60K2: { Z1K1: 'Z12', Z12K1: [ 'Z11' ] } }
+		};
+		attemptOrchestration(
+			/* testName= */ 'Z6831 finds 3 lexemes related to a given item',
+			/* functionCall= */ call,
+			// Intentionally reusing this expected-file:
+			/* expectedResultFile= */ testOutputsDir( 'Z6830_three_lexemes_expected.json' ),
+			/* expectedErrorFile= */ null,
+			/* setUpStubs= */ setUpStubs
+		);
+	}
+
+	{
+		// Set haswbstatement to return a 404
+		const queryResponse = { query: { search: [] } };
+		const setUpStubs = () => {
+			wikidataQueryStub.setQueryResponse( 'P8471', 'L1388-S1', 'en', queryResponse, true );
+		};
+		const call = {
+			Z1K1: 'Z7',
+			Z7K1: 'Z6831',
+			Z6831K1: { Z1K1: 'Z6096', Z6096K1: 'L1388-S1' },
+			Z6831K2: { Z1K1: 'Z6092', Z6092K1: 'P8471' },
+			Z6831K3: { Z1K1: 'Z60', Z60K1: 'en', Z60K2: { Z1K1: 'Z12', Z12K1: [ 'Z11' ] } }
+		};
+		attemptOrchestration(
+			/* testName= */ 'Z6831 returns Z500 when there is a 404 from haswbstatement',
+			/* functionCall= */ call,
+			/* expectedResultFile= */ null,
+			/* expectedErrorFile= */ testOutputsDir( 'Z6831_Z500_expected.json' ),
+			/* setUpStubs= */ setUpStubs
+		);
+	}
+
 	attemptOrchestration(
 		/* testName= */ 'Function call to Z6801/Same wikidata item, with equal ZObjects',
 		/* functionCall= */ readJSON( testInputsDir( 'Z6801_equal.json' ) ),

@@ -480,8 +480,11 @@ function mockWikidataActionAPI( wikidataUri, wikidataQueryStub, wikidataStub ) {
 		if ( url.searchParams.get( 'action' ) === 'query' ) {
 			// Get propertyId and entityId from the request.
 			const srsearch = url.searchParams.get( 'srsearch' );
-			const propertyId = srsearch.match( /haswbstatement:(P[0-9]+)=(Q[0-9]+)$/ )[ 1 ];
-			const entityId = srsearch.match( /haswbstatement:(P[0-9]+)=(Q[0-9]+)$/ )[ 2 ];
+			const propertyEntityMatch =
+				// The entityId (after '=') currently can be an item ID or a lexeme sense ID
+				srsearch.match( /haswbstatement:(P[1-9]\d*)=(Q[1-9]\d*|L[1-9]\d*-S[1-9]\d*)$/ );
+			const propertyId = propertyEntityMatch[ 1 ];
+			const entityId = propertyEntityMatch[ 2 ];
 			const languageCodeMatch = srsearch.match( /^inlanguage:([a-z]+)/ );
 			const languageCode = ( languageCodeMatch ? languageCodeMatch[ 1 ] : null );
 

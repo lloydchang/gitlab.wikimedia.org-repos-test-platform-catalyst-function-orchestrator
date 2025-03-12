@@ -400,7 +400,14 @@ async function BUILTIN_FETCH_WIKIDATA_LEXEME_SENSE_( Z6096, invariants ) {
 async function BUILTIN_FIND_LEXEMES_FOR_ITEM_( Z6091, Z6092, Z60, invariants ) {
 	const QID = Z6091.Z6091K1.Z6K1;
 	const PID = Z6092.Z6092K1.Z6K1;
-	const resolvedListOfZ6095 = await invariants.resolver.findLexemesForItem( QID, PID, Z60 );
+	const resolvedListOfZ6095 = await invariants.resolver.findLexemesForEntity( QID, PID, Z60 );
+	return makeZWrapperForTrustedObject( resolvedListOfZ6095 );
+}
+
+async function BUILTIN_FIND_LEXEMES_FOR_LEXEME_SENSE_( Z6096, Z6092, Z60, invariants ) {
+	const LSID = Z6096.Z6096K1.Z6K1;
+	const PID = Z6092.Z6092K1.Z6K1;
+	const resolvedListOfZ6095 = await invariants.resolver.findLexemesForEntity( LSID, PID, Z60 );
 	return makeZWrapperForTrustedObject( resolvedListOfZ6095 );
 }
 
@@ -1077,6 +1084,7 @@ builtinFunctions.set( 'Z6924', BUILTIN_FETCH_WIKIDATA_LEXEME_FORM_ );
 builtinFunctions.set( 'Z6925', BUILTIN_FETCH_WIKIDATA_LEXEME_ );
 builtinFunctions.set( 'Z6926', BUILTIN_FETCH_WIKIDATA_LEXEME_SENSE_ );
 builtinFunctions.set( 'Z6930', BUILTIN_FIND_LEXEMES_FOR_ITEM_ );
+builtinFunctions.set( 'Z6931', BUILTIN_FIND_LEXEMES_FOR_LEXEME_SENSE_ );
 builtinFunctions.set( 'Z6901', BUILTIN_EQUALS_WIKIDATA_ITEM_ );
 builtinFunctions.set( 'Z6902', BUILTIN_EQUALS_WIKIDATA_PROPERTY_ );
 builtinFunctions.set( 'Z6903', BUILTIN_EQUALS_WIKIDATA_STATEMENT_ );
@@ -1196,7 +1204,7 @@ const implementationZIDs = [
 	'Z986', 'Z988', 'Z989', 'Z999', 'Z931',
 	// Wikidata-related implementations
 	'Z6901', 'Z6902', 'Z6903', 'Z6904', 'Z6905', 'Z6906',
-	'Z6921', 'Z6922', 'Z6924', 'Z6925', 'Z6926', 'Z6930'
+	'Z6921', 'Z6922', 'Z6924', 'Z6925', 'Z6926', 'Z6930', 'Z6931'
 ];
 
 // Built-in functions.
@@ -1206,7 +1214,7 @@ const functionZIDs = [
 	'Z872', 'Z873', 'Z876',
 	'Z881', 'Z882', 'Z883', 'Z886', 'Z888', 'Z889', 'Z899', 'Z831',
 	'Z6801', 'Z6802', 'Z6803', 'Z6804', 'Z6805', 'Z6806',
-	'Z6821', 'Z6822', 'Z6824', 'Z6825', 'Z6826', 'Z6830'
+	'Z6821', 'Z6822', 'Z6824', 'Z6825', 'Z6826', 'Z6830', 'Z6831'
 ];
 
 // Validators for core types.

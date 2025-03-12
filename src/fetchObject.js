@@ -693,23 +693,19 @@ class ReferenceResolver {
 	}
 
 	/**
-	 * Call Wikidata API to find lexemes that are related by the given property to the given item,
-	 * and have the given language.
+	 * Call Wikidata API to find lexemes that are related by the given property to the given entity
+	 * (e.g. item or lexeme sense) and have the given language.
 	 *
-	 * We determine a lexeme's language by the language code of its first lemma;
-	 * see also comments in getLexemeLanguage (transform.js).
-	 * TODO (T373598): consider whether some other approach might be better.
-	 *
-	 * @param {string} QID Identifier for a Wikidata item
+	 * @param {string} EID Identifier for a Wikidata entity
 	 * @param {string} PID Identifier for a Wikidata property
 	 * @param {Object|null} language an instance of Z60
 	 * @return {Promise} Z22 with a list of Z6095/'Wikidata lexeme reference' or an error,
 	 *     normal form
 	 */
-	async findLexemesForItem( QID, PID, language ) {
+	async findLexemesForEntity( EID, PID, language ) {
 		try {
 			const languageCode = ( language ? language.Z60K1.Z6K1 : null );
-			const lexemeResults = await this.findEntitiesByStatements( QID, PID, '146', languageCode );
+			const lexemeResults = await this.findEntitiesByStatements( EID, PID, '146', languageCode );
 
 			// Make a LEXEME_REF for each lexeme in the search results
 			const lexemeRefs = [];
@@ -726,7 +722,7 @@ class ReferenceResolver {
 			);
 		} catch ( err ) {
 			if ( this.logThis_ ) {
-				const logMessage = `Caught error in findLexemesForItem:\n  ${ err }`;
+				const logMessage = `Caught error in findLexemesForEntity:\n  ${ err }`;
 				this.logThis_( 'error', logMessage );
 			}
 			const zerror = makeErrorInNormalForm( error.unknown_error, [ err.message ] );

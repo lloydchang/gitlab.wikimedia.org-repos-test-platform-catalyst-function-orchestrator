@@ -474,7 +474,7 @@ describe( 'fetchObject.js: ReferenceResolver test', () => {
 		assert.strictEqual( notFound.size, 0 );
 	} );
 
-	it( 'findLexemesForItem returns empty list when there are no results from haswbstatement', async () => {
+	it( 'findLexemesForEntity returns empty list when there are no results from haswbstatement', async () => {
 		// Set the response for findEntitiesByStatements
 		const queryResponse = { query: { search: [] } };
 		const setUpStubs = () => {
@@ -483,12 +483,12 @@ describe( 'fetchObject.js: ReferenceResolver test', () => {
 		setUpStubs();
 		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
 		const language = normalize( readJSON( schemataDefinitionsDir( 'Z1002.json' ) ).Z2K2 ).Z22K1;
-		const result = await resolver.findLexemesForItem( 'Q41607', 'P5137', language );
+		const result = await resolver.findLexemesForEntity( 'Q41607', 'P5137', language );
 		const expected = normalize( [ 'Z6095' ] ).Z22K1;
 		assert.deepEqual( result.Z22K1, expected );
 	} );
 
-	it( 'findLexemesForItem returns a result in English', async () => {
+	it( 'findLexemesForEntity returns a result in English', async () => {
 		// Set the response for findEntitiesByStatements
 		// L3435 is related to Q41607 by P5137/'item for this lexeme'
 		const queryResponse =
@@ -499,12 +499,12 @@ describe( 'fetchObject.js: ReferenceResolver test', () => {
 		setUpStubs();
 		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
 		const language = normalize( readJSON( schemataDefinitionsDir( 'Z1002.json' ) ).Z2K2 ).Z22K1;
-		const result = await resolver.findLexemesForItem( 'Q41607', 'P5137', language );
+		const result = await resolver.findLexemesForEntity( 'Q41607', 'P5137', language );
 		const expected = normalize( [ 'Z6095', { Z1K1: 'Z6095', Z6095K1: 'L3435' } ] ).Z22K1;
 		assert.deepEqual( result.Z22K1, expected );
 	} );
 
-	it( 'findLexemesForItem returns 4 results in English', async () => {
+	it( 'findLexemesForEntity returns 4 results in English', async () => {
 		// Set the response for findEntitiesByStatements
 		// These 4 lexemes are related to Q144 by P5137/'item for this lexeme'
 		const queryResponse =
@@ -516,14 +516,14 @@ describe( 'fetchObject.js: ReferenceResolver test', () => {
 		setUpStubs();
 		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
 		const language = normalize( readJSON( schemataDefinitionsDir( 'Z1002.json' ) ).Z2K2 ).Z22K1;
-		const result = await resolver.findLexemesForItem( 'Q144', 'P5137', language );
+		const result = await resolver.findLexemesForEntity( 'Q144', 'P5137', language );
 		const expected =
 			[ 'Z6095', { Z1K1: 'Z6095', Z6095K1: 'L1122' }, { Z1K1: 'Z6095', Z6095K1: 'L6419' },
 				{ Z1K1: 'Z6095', Z6095K1: 'L319676' }, { Z1K1: 'Z6095', Z6095K1: 'L24945' } ];
 		assert.deepEqual( result.Z22K1, normalize( expected ).Z22K1 );
 	} );
 
-	it( 'findLexemesForItem returns 3 results in Finnish', async () => {
+	it( 'findLexemesForEntity returns 3 results in Finnish', async () => {
 		// Set the response for findEntitiesByStatements
 		// Pretend these are Finnish lexemes, related to Q41607 by P5137/'item for this lexeme'
 		const queryResponse =
@@ -535,13 +535,13 @@ describe( 'fetchObject.js: ReferenceResolver test', () => {
 		setUpStubs();
 		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
 		const language = normalize( readJSON( schemataDefinitionsDir( 'Z1051.json' ) ).Z2K2 ).Z22K1;
-		const result = await resolver.findLexemesForItem( 'Q41607', 'P5137', language );
+		const result = await resolver.findLexemesForEntity( 'Q41607', 'P5137', language );
 		const expected = normalize( [ 'Z6095', { Z1K1: 'Z6095', Z6095K1: 'L31815' },
 			{ Z1K1: 'Z6095', Z6095K1: 'L3828' }, { Z1K1: 'Z6095', Z6095K1: 'L3435' } ] ).Z22K1;
 		assert.deepEqual( result.Z22K1, expected );
 	} );
 
-	it( 'findLexemesForItem returns 3 results with no language specified', async () => {
+	it( 'findLexemesForEntity returns 3 results with no language specified', async () => {
 		// Note: the built-in Z6830 requires a language; this test is for possible future uses
 		// Set the response for findEntitiesByStatements
 		// Pretend these lexemes are related to Q41607 by P5137/'item for this lexeme'
@@ -553,13 +553,13 @@ describe( 'fetchObject.js: ReferenceResolver test', () => {
 		};
 		setUpStubs();
 		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
-		const result = await resolver.findLexemesForItem( 'Q41607', 'P5137', null );
+		const result = await resolver.findLexemesForEntity( 'Q41607', 'P5137', null );
 		const expected = normalize( [ 'Z6095', { Z1K1: 'Z6095', Z6095K1: 'L31815' },
 			{ Z1K1: 'Z6095', Z6095K1: 'L3828' }, { Z1K1: 'Z6095', Z6095K1: 'L3435' } ] ).Z22K1;
 		assert.deepEqual( result.Z22K1, expected );
 	} );
 
-	it( 'findLexemesForItem returns Z5 when there is a 404 from haswbstatement', async () => {
+	it( 'findLexemesForEntity returns Z5 when there is a 404 from haswbstatement', async () => {
 		// Set the response for findEntitiesByStatements
 		const queryResponse = { query: { search: [] } };
 		const setUpStubs = () => {
@@ -568,9 +568,10 @@ describe( 'fetchObject.js: ReferenceResolver test', () => {
 		setUpStubs();
 		const resolver = new ReferenceResolver( WIKI_URI, WIKIDATA_URI, null, null, null, true );
 		const language = normalize( readJSON( schemataDefinitionsDir( 'Z1002.json' ) ).Z2K2 ).Z22K1;
-		const result = await resolver.findLexemesForItem( 'Q41607', 'P5137', language );
+		const result = await resolver.findLexemesForEntity( 'Q41607', 'P5137', language );
 		assert.deepEqual( result.Z22K1, makeVoid() );
 		const notFound = getMissingZ5( result.Z22K2, [ 'Z500' ] );
 		assert.strictEqual( notFound.size, 0 );
 	} );
+
 } );
