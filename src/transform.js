@@ -58,6 +58,7 @@ const LEXEME_SENSE_TYPE = 'Z6006';
 const LEXEME_SENSE_IDENTITY = 'Z6006K1';
 const LEXEME_SENSE_GLOSSES = 'Z6006K2';
 const LEXEME_SENSE_CLAIMS = 'Z6006K3';
+const LEXEME_SENSE_LEXEME = 'Z6006K4';
 
 // ZIDs for the instances of Z6040 / Wikidata statement rank
 const STATEMENT_RANK_PREFERRED = 'Z6041';
@@ -432,6 +433,10 @@ function convertLexemeSense( wikidataLexemeSense, logThis = null ) {
 	const wikidataClaims = wikidataLexemeSense.claims || {};
 	wikifunctionsLexemeSense[ LEXEME_SENSE_CLAIMS ] =
 		convertClaims( wikifunctionsLexemeSenseRef, wikidataClaims );
+
+	// We decided to make this K4 here, even though it's K2 in lexeme form (see T388086).
+	const lexemeId = wikidataLexemeSense.id.match( /^(L[1-9]\d*)-(S[1-9]\d*)$/ )[ 1 ];
+	wikifunctionsLexemeSense[ LEXEME_SENSE_LEXEME ] = makeWikidataRef( LEXEME_REF, lexemeId );
 
 	return wikifunctionsLexemeSense;
 }
