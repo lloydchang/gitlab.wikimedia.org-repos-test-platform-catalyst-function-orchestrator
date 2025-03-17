@@ -1048,19 +1048,16 @@ async function resolveDanglingReferences( zobject, invariants ) {
  * @return {ZWrapper} result of executing function call
  */
 execute = async function (
-	zobject, invariants = null, doValidate = true,
+	zobject, invariants, doValidate = true,
 	implementationSelector = null, resolveInternals = true, topLevel = false,
 	eagerlyEvaluateWithCallCount = true ) {
-
-	if ( invariants !== null ) {
-		const rateLimitError = invariants.rateLimiter.increment( invariants.requestId );
-		if ( rateLimitError !== null ) {
-			invariants.logger.log(
-				'warn',
-				{ message: 'Rate limit: stack limit reached or exceeded', requestId: invariants.requestId }
-			);
-			return rateLimitError;
-		}
+	let rateLimitError = invariants.rateLimiter.increment( invariants.requestId );
+	if ( rateLimitError !== null ) {
+		invariants.logger.log(
+			'warn',
+			{ message: 'Rate limit: stack limit reached or exceeded', requestId: invariants.requestId }
+		);
+		return rateLimitError;
 	}
 
 	let functionIdentity, functionMetricsInstance, startTime;
@@ -1078,11 +1075,9 @@ execute = async function (
 		await maybeResolveDanglingReferences( result.Z22K1, invariants );
 		result = await validateReturnType( result, zobject, invariants );
 	}
-	if ( invariants !== null ) {
-		const rateLimitError = invariants.rateLimiter.decrement( invariants.requestId );
-		if ( rateLimitError !== null ) {
-			return rateLimitError;
-		}
+	rateLimitError = invariants.rateLimiter.decrement( invariants.requestId );
+	if ( rateLimitError !== null ) {
+		return rateLimitError;
 	}
 
 	if ( invariants.orchestratorConfig.generateFunctionsMetrics ) {
