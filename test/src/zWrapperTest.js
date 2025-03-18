@@ -291,7 +291,7 @@ describe( 'ZWrapper test', () => {
 		const nullZReference = { Z1K1: 'Z9', Z9K1: nullZReferenceString };
 		const nullZWrapper = ZWrapper.create( nullZReference, new EmptyFrame() );
 		assert.deepEqual(
-			{ object_: nullZReferenceString, scope_: {} },
+			{ object_: nullZReference, scope_: {} },
 			nullZWrapper.debugObject()
 		);
 
@@ -301,7 +301,7 @@ describe( 'ZWrapper test', () => {
 		);
 		assert.deepEqual(
 			{
-				object_: nullZReferenceString,
+				object_: nullZReference,
 				scope_: {
 					lastFrame_: {}
 				}

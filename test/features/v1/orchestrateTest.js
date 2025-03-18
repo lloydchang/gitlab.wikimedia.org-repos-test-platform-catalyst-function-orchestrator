@@ -51,28 +51,28 @@ describe( 'orchestration endpoint', function () {
 	it( 'orchestration endpoint: record with list and invalid sub-record', async () => {
 		await testZ5(
 			{ Z1K1: 'Z8', K2: [ 'Test', 'Second test' ], Z2K1: { K2: 'Test' } },
-			[ 'Z502', 'Z523' ]
+			[ 'Z518' ]
 		);
 	} );
 
 	it( 'orchestration endpoint: invalid zobject (int not string/list/record)', async () => {
 		await testZ5(
 			{ Z1K1: 'Z2', Z2K1: 2 },
-			[ 'Z502', 'Z521' ]
+			[ 'Z527' ]
 		);
 	} );
 
 	it( 'orchestration endpoint: invalid zobject (float not string/list/record)', async () => {
 		await testZ5(
 			{ Z1K1: 'Z2', Z2K1: 2.0 },
-			[ 'Z502', 'Z521' ]
+			[ 'Z527' ]
 		);
 	} );
 
 	it( 'orchestration endpoint: number in array', async () => {
 		await testZ5(
 			[ 2 ],
-			[ 'Z521' ]
+			[ 'Z527' ]
 		);
 	} );
 

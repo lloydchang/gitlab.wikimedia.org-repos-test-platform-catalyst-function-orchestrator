@@ -702,7 +702,13 @@ class ZWrapper extends ZWrapperBase {
 	 * @return {Object}
 	 */
 	debugObject() {
-		const object_ = canonicalize( this.asJSON() ).Z22K1;
+		let object_ = this.asJSON();
+		try {
+			const canonicalized = canonicalize( object_ );
+			if ( !responseEnvelopeContainsError( canonicalized ) ) {
+				object_ = canonicalized.Z22K1;
+			}
+		} catch ( err ) {}
 		const scope_ = this.scope_.debugObject();
 		return { object_, scope_ };
 	}

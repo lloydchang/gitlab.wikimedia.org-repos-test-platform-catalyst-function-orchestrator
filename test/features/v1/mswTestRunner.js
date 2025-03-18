@@ -2,7 +2,7 @@
 
 const assert = require( '../../utils/assert.js' );
 const uuid = require( 'uuid' );
-const { getZMapValue, getError, isZMap } =
+const { getZMapValue, getError, isZMap, isZEnvelope } =
 	require( '../../../function-schemata/javascript/src/utils.js' );
 const { orchestrate } = require( '../../../src/orchestrate.js' );
 const { Invariants } = require( '../../../src/Invariants.js' );
@@ -12,6 +12,15 @@ const { readJSON } = require( '../../../src/utils.js' );
 const { writeJSON } = require( '../../utils/testFileUtils.js' );
 const { getTestInvariants, EVAL_URI, WIKI_URI, WIKIDATA_URI } = require( '../../utils/mockUtils.js' );
 const canonicalize = require( '../../../function-schemata/javascript/src/canonicalize.js' );
+
+function maybeCanonicalizedResult( result ) {
+	const canonicalized = canonicalize( result );
+	if ( isZ24( canonicalized.Z22K1 ) ) {
+		return result;
+	} else {
+		return canonicalized.Z22K1;
+	}
+}
 
 function createExpectation( expectedValue, failureString, doCanonicalize = false ) {
 	if ( expectedValue === null ) {
@@ -74,14 +83,15 @@ function attemptOrchestrationTestMode(
 
 			try {
 				result = await orchestrate( functionCall, invariants, implementationSelector );
-				result = canonicalize( result ).Z22K1;
+				result = maybeCanonicalizedResult( result );
 			} catch ( err ) {
-				console.trace();
+				console.trace( err );
 				console.log( err );
 				thrownError = err;
 			}
-			assert.isNull( thrownError, testName + ' should not throw an execution/validation error' );
 
+			assert.isNull( thrownError, testName + ' should not throw an execution/validation error' );
+			assert.isTrue( isZEnvelope( result ), testName + ' returns a ZEnvelope on ' + JSON.stringify( functionCall ) );
 			resultExpectation( result.Z22K1 );
 
 			assert.isTrue( isZMap( result.Z22K2 ), testName + ' returns a ZMap for Z22K2' );
@@ -151,7 +161,7 @@ function attemptOrchestrationRegenerationMode(
 			let result;
 			try {
 				result = await orchestrate( functionCall, invariants, implementationSelector );
-				result = canonicalize( result ).Z22K1;
+				result = maybeCanonicalizedResult( result );
 			} catch ( err ) {
 				assert.isNotNull( null, 'could not regenerate output for ' + testName );
 				return;
