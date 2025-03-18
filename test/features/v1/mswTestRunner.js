@@ -42,6 +42,7 @@ function createExpectation( expectedValue, failureString, doCanonicalize = false
  * @param {Mixed} implementationSelector an ImplementationSelector subclass or null
  * @param {Invariants} invariants
  * @param {boolean} skip whether to skip this test
+ * @param {Function|null} additionalAssertions other things to assert after running the Z7
  */
 function attemptOrchestrationTestMode(
 	testName,
@@ -53,7 +54,8 @@ function attemptOrchestrationTestMode(
 	expectedMissingMetadata,
 	implementationSelector,
 	invariants,
-	skip
+	skip,
+	additionalAssertions
 ) {
 
 	( skip ? it.skip : it )(
@@ -119,6 +121,10 @@ function attemptOrchestrationTestMode(
 				const metaDataValue = getZMapValue( result.Z22K2, key );
 				assert.isDefined( metaDataValue, testName + ' should have the `' + key + '` meta-data key set' );
 			} );
+
+			if ( additionalAssertions !== null ) {
+				additionalAssertions();
+			}
 		}
 	);
 
@@ -199,6 +205,7 @@ for ( const argument of process.argv ) {
  * @param {Array} invariantZIDs list of Z ids for supported programming languages
  * @param {Object} req requested object
  * @param {RateLimitCache} rateLimiter
+ * @param {Function|null} additionalAssertions other things to assert after running the Z7
  */
 function attemptOrchestration(
 	testName,
@@ -214,7 +221,8 @@ function attemptOrchestration(
 	requestId = null,
 	invariantZIDs = [],
 	req = null,
-	rateLimiter = null
+	rateLimiter = null,
+	additionalAssertions = null
 ) {
 	if ( requestId === null ) {
 		requestId = uuid.v1();
@@ -255,7 +263,8 @@ function attemptOrchestration(
 		expectedMissingMetadata,
 		implementationSelector,
 		invariants,
-		skip
+		skip,
+		additionalAssertions
 	);
 }
 

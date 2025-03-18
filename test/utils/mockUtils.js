@@ -54,19 +54,23 @@ class MediaWikiStub {
 	 * @param {boolean} ephemeral
 	 * @param {number} delay how long to emulate delay in retrieving from MW
 	 * @param {Function} retrievalCallback function to call upon object retrieval
+	 * @param {boolean} doStringify whether to stringify the value when returning
 	 */
 	setZId(
 		zid, value = null, error = false, ephemeral = true,
-		delay = null, retrievalCallback = null ) {
+		delay = null, retrievalCallback = null, doStringify = true ) {
 		let theMap;
 		if ( ephemeral ) {
 			theMap = this.ephemeral_;
 		} else {
 			theMap = this.wiki_;
 		}
+		if ( doStringify ) {
+			value = JSON.stringify( value );
+		}
 		const valueToSet = {
-			value: value,
-			error: error
+			value,
+			error
 		};
 		if ( delay ) {
 			valueToSet.delay = delay;
@@ -414,9 +418,8 @@ function mockMediaWiki( mediaWikiUri, mediaWikiStub ) {
 				callback();
 			}
 			result[ ZID ] = {
-				wikilambda_fetch: JSON.stringify( retrievedObject.value )
+				wikilambda_fetch: retrievedObject.value
 			};
-
 		}
 		if ( delays.length > 0 ) {
 			await Promise.all( delays );

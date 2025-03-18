@@ -202,8 +202,23 @@ class ReferenceResolver {
 						)
 					);
 				} else {
-					const zobject = JSON.parse( fetchResult.wikilambda_fetch );
-					dereferencedZObject = normalize( zobject );
+					try {
+						const zobject = JSON.parse( fetchResult.wikilambda_fetch );
+						dereferencedZObject = normalize( zobject );
+					} catch ( e ) {
+						const stackTrace = e.stack;
+						if ( this.logThis_ ) {
+							const logMessage = `wikilambda_fetch returned degenerate output: ${ stackTrace }`;
+							this.logThis_( 'error', logMessage );
+						}
+						dereferencedZObject = makeMappedResultEnvelope(
+							null,
+							makeErrorInNormalForm(
+								error.not_wellformed,
+								[ ZID, stackTrace ]
+							)
+						);
+					}
 				}
 				return [ ZID, dereferencedZObject ];
 			} )() );

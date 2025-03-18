@@ -9,16 +9,12 @@ const { getServerWithMocks } = require( '../../../utils/mockUtils.js' );
 describe( 'mockedServices – fetch tests', () => {
 
 	const { wikiStub, mockServiceWorker } = getServerWithMocks();
-	let resolutionCounts, resolutionExpectations;
 
 	before( () => {
 		mockServiceWorker.listen();
 	} );
 
 	afterEach( () => {
-		for ( const [ ZID, expectedCount ] of resolutionExpectations ) {
-			assert.deepEqual( resolutionCounts.get( ZID ), expectedCount );
-		}
 		wikiStub.reset();
 		mockServiceWorker.resetHandlers();
 	} );
@@ -28,17 +24,11 @@ describe( 'mockedServices – fetch tests', () => {
 	} );
 
 	{
-		resolutionCounts = new Map();
-		resolutionExpectations = new Map( [
-			[ 'Z400', 1 ]
-		] );
-		resolutionCounts.set( 'Z400', 0 );
+		let numberOfFetches = 0;
 		const incrementResolutions = function () {
-			const currentCount = resolutionCounts.get( 'Z400' );
-			resolutionCounts.set( 'Z400', currentCount + 1 );
+			numberOfFetches += 1;
 		};
 		const setUpStubs = () => {
-			console.log( 'gonna call setZId' );
 			wikiStub.setZId(
 				'Z400',
 				{
@@ -51,6 +41,9 @@ describe( 'mockedServices – fetch tests', () => {
 				/* delay= */ null,
 				/* retrievalCallback= */ incrementResolutions
 			);
+		};
+		const additionalAssertions = () => {
+			assert.deepEqual( numberOfFetches, 1 );
 		};
 		const functionCall = {
 			Z1K1: 'Z7',
@@ -75,6 +68,58 @@ describe( 'mockedServices – fetch tests', () => {
 			/* testName= */ 'only retrieves once',
 			/* functionCall= */ functionCall,
 			/* expectedResultFile= */ testOutputsDir( 'only-retrieve-once.json' ),
+			/* expectedErrorFile= */ null,
+			setUpStubs,
+			/* expectedExtraMetadata= */ [],
+			/* expectedMissingMetadata= */ [],
+			/* implementationSelector= */ null,
+			/* doValidate= */ true,
+			/* skip= */ false,
+			/* requestId= */ null,
+			/* invariantZIDs= */ [],
+			/* req= */ null,
+			/* rateLimiter= */ null,
+			additionalAssertions
+		);
+	}
+
+	{
+		const setUpStubs = () => {
+			wikiStub.setZId(
+				'Z401',
+				() => {}, // Function cannot be parsed as JSON
+				/* error= */ false,
+				/* ephemeral= */ true,
+				/* delay= */ null,
+				/* retrievalCallback= */ null,
+				/* doStringify= */ false
+			);
+		};
+		const functionCall = {
+			Z1K1: 'Z7',
+			Z7K1: 'Z801',
+			Z801K1: [
+				'Z1',
+				{
+					Z1K1: 'Z401',
+					Z401K1: 'noooo'
+				},
+				{
+					Z1K1: 'Z401',
+					Z401K1: 'the horror'
+				},
+				{
+					Z1K1: 'Z401',
+					Z401K1: 'THE HORROR'
+				}
+			]
+		};
+		// TODO (T388832): This test should fail horribly instead of producing
+		// a nice result.
+		attemptOrchestration(
+			/* testName= */ 'tries to retrieve the unparsable',
+			/* functionCall= */ functionCall,
+			/* expectedResultFile= */ testOutputsDir( 'fetch-with-bad-z401.json' ),
 			/* expectedErrorFile= */ null,
 			setUpStubs
 		);
