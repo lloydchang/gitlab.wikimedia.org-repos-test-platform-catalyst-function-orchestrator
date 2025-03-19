@@ -2590,7 +2590,19 @@ describe( 'orchestrate', () => {
 		/* testName= */ 'function call for Z899 (unquote) with degenerate input',
 		/* functionCall= */ readJSON( testInputsDir( 'Z899-degenerate.json' ) ),
 		/* expectedResultFile= */ null,
-		/* expectedErrorFile= */ testOutputsDir( 'Z899-degenerate_expected.json' )
+		/* expectedErrorFile= */ testOutputsDir( 'Z899-degenerate_expected.json' ),
+		/* setUpStubs= */ null,
+		/* expectedExtraMetadata= */ [],
+		/* expectedMissingMetadata= */ [
+			'implementationId',
+			'implementationType',
+			'orchestrationCpuUsage',
+			'orchestrationDuration',
+			'orchestrationHostname',
+			'orchestrationMemoryUsage',
+			'orchestrationEndTime',
+			'orchestrationStartTime'
+		]
 	);
 
 	attemptOrchestration(
@@ -2644,7 +2656,16 @@ describe( 'orchestrate', () => {
 		/* expectedErrorFile= */ testOutputsDir( 'empty-Z14K2_expected.json' ),
 		/* setUpStubs= */ null,
 		/* expectedExtraMetadata= */ [],
-		/* expectedMissingMetadata= */ [ 'implementationId', 'implementationType' ]
+		/* expectedMissingMetadata= */ [
+			'implementationId',
+			'implementationType',
+			'orchestrationCpuUsage',
+			'orchestrationDuration',
+			'orchestrationHostname',
+			'orchestrationMemoryUsage',
+			'orchestrationEndTime',
+			'orchestrationStartTime'
+		]
 	);
 
 	{

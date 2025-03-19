@@ -2,7 +2,7 @@
 
 const assert = require( '../../utils/assert.js' );
 const uuid = require( 'uuid' );
-const { getZMapValue, getError, isZMap, isZEnvelope } =
+const { getZMapValue, getError, isZMap, isZEnvelope, makeMappedResultEnvelope } =
 	require( '../../../function-schemata/javascript/src/utils.js' );
 const { orchestrate } = require( '../../../src/orchestrate.js' );
 const { Invariants } = require( '../../../src/Invariants.js' );
@@ -16,7 +16,9 @@ const canonicalize = require( '../../../function-schemata/javascript/src/canonic
 function maybeCanonicalizedResult( result ) {
 	const canonicalized = canonicalize( result );
 	if ( isZ24( canonicalized.Z22K1 ) ) {
-		return result;
+		const theError = getError( canonicalized );
+		theError.Z5K2.Z527K1.Z99K1 = { Z1K1: 'Z6', Z6K1: 'trust me; it was bad' };
+		return makeMappedResultEnvelope( null, theError );
 	} else {
 		return canonicalized.Z22K1;
 	}
