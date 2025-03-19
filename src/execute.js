@@ -1051,47 +1051,57 @@ execute = async function (
 	zobject, invariants, doValidate = true,
 	implementationSelector = null, resolveInternals = true, topLevel = false,
 	eagerlyEvaluateWithCallCount = true ) {
-	let rateLimitError = invariants.rateLimiter.increment( invariants.requestId );
-	if ( rateLimitError !== null ) {
-		invariants.logger.log(
-			'warn',
-			{ message: 'Rate limit: stack limit reached or exceeded', requestId: invariants.requestId }
-		);
-		return rateLimitError;
-	}
 
+	// instantiate metrics data on function performance
 	let functionIdentity, functionMetricsInstance, startTime;
 	if ( invariants.orchestratorConfig.generateFunctionsMetrics ) {
 		functionIdentity = findFunctionIdentity( zobject.Z7K1 ).Z9K1;
-		// instantiate metrics data on function performance
 		startTime = performance.now();
-		functionMetricsInstance = sUtil.createFunctionDurationMetrics( invariants.req.app );
+		functionMetricsInstance = sUtil.createExecutionDurationMetrics( invariants.req.app );
 	}
 
-	let result = await executeInternal(
-		zobject, invariants, doValidate,
-		implementationSelector, resolveInternals, topLevel, eagerlyEvaluateWithCallCount );
-	if ( topLevel ) {
-		await maybeResolveDanglingReferences( result.Z22K1, invariants );
-		result = await validateReturnType( result, zobject, invariants );
-	}
-	rateLimitError = invariants.rateLimiter.decrement( invariants.requestId );
-	if ( rateLimitError !== null ) {
-		return rateLimitError;
-	}
+	try {
 
-	if ( invariants.orchestratorConfig.generateFunctionsMetrics ) {
-		// finish creating metrics on function performance
-		sUtil.submitFunctionDurationMetricsAndLog(
-			invariants,
-			functionMetricsInstance,
-			startTime,
-			functionIdentity
+		if ( invariants !== null ) {
+			const rateLimitError = invariants.rateLimiter.increment( invariants.requestId );
+			if ( rateLimitError !== null ) {
+				invariants.logger.log(
+					'warn',
+					{ message: 'Rate limit: stack limit reached or exceeded', requestId: invariants.requestId }
+				);
+				return rateLimitError;
+			}
+		}
+
+		let result = await executeInternal(
+			zobject, invariants, doValidate, implementationSelector,
+			resolveInternals, topLevel, eagerlyEvaluateWithCallCount
 		);
-		sUtil.sendFunctionExecutionCounterMetrics( invariants.req );
-	}
+		if ( topLevel ) {
+			await maybeResolveDanglingReferences( result.Z22K1, invariants );
+			result = await validateReturnType( result, zobject, invariants );
+		}
+		if ( invariants !== null ) {
+			const rateLimitError = invariants.rateLimiter.decrement( invariants.requestId );
+			if ( rateLimitError !== null ) {
+				return rateLimitError;
+			}
+		}
 
-	return result;
+		return result;
+
+	} finally {
+		// finish creating metrics on function performance
+		if ( invariants.orchestratorConfig.generateFunctionsMetrics ) {
+			sUtil.submitExecutionDurationMetricsAndLog(
+				invariants,
+				functionMetricsInstance,
+				startTime,
+				functionIdentity
+			);
+			sUtil.sendFunctionExecutionCounterMetrics( invariants.req );
+		}
+	}
 };
 
 module.exports = {
