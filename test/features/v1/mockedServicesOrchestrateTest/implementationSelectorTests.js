@@ -77,7 +77,8 @@ describe( 'mockedServices – Implementation selector tests', () => {
 
 	{
 		const setUpStubs = () => {
-			evaluatorStub.setZId( 'Z410', ( unused ) => makeMappedResultEnvelope( { Z1K1: 'Z6', Z6K1: '13' }, null ) ); // eslint-disable-line no-unused-vars
+			// eslint-disable-next-line no-unused-vars
+			evaluatorStub.setZId( 'Z410', ( unused ) => makeMappedResultEnvelope( { Z1K1: 'Z6', Z6K1: '13' }, null ) );
 		};
 		attemptOrchestration(
 			/* testName= */ 'evaluated function call, without a selector over-ride',
@@ -92,7 +93,8 @@ describe( 'mockedServices – Implementation selector tests', () => {
 
 	{
 		const setUpStubs = () => {
-			evaluatorStub.setZId( 'Z410', ( unused ) => makeMappedResultEnvelope( { Z1K1: 'Z6', Z6K1: '13' }, null ) ); // eslint-disable-line no-unused-vars
+			// eslint-disable-next-line no-unused-vars
+			evaluatorStub.setZId( 'Z410', ( unused ) => makeMappedResultEnvelope( { Z1K1: 'Z6', Z6K1: '13' }, null ) );
 		};
 		attemptOrchestration(
 			/* testName= */ 'evaluated function call, with FirstImplementationSelector',
@@ -108,7 +110,8 @@ describe( 'mockedServices – Implementation selector tests', () => {
 
 	{
 		const setUpStubs = () => {
-			evaluatorStub.setZId( 'Z410', ( unused ) => makeMappedResultEnvelope( { Z1K1: 'Z6', Z6K1: '13' }, null ) ); // eslint-disable-line no-unused-vars
+			// eslint-disable-next-line no-unused-vars
+			evaluatorStub.setZId( 'Z410', ( unused ) => makeMappedResultEnvelope( { Z1K1: 'Z6', Z6K1: '13' }, null ) );
 		};
 		attemptOrchestration(
 			/* testName= */ 'evaluated function call, with RandomImplementationSelector',

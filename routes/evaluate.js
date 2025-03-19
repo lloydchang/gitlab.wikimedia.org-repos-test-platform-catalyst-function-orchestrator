@@ -97,7 +97,8 @@ router.post( '/', async ( req, res ) => {
 
 	// TODO (T373030): This is brittle and unmaintainable; we should restructure
 	// this and eliminate all calls to propagateResult.
-	let invariants; // eslint-disable-line prefer-const
+	// eslint-disable-next-line prefer-const
+	let invariants;
 	const timer = setTimeout(
 		async () => {
 			await propagateResult(

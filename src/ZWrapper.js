@@ -99,7 +99,8 @@ class ZWrapper extends ZWrapperBase {
 		}
 		let result;
 		if ( isZEnvelope( zobjectJSON ) ) {
-			result = new ZEnvelopeWrapper(); // eslint-disable-line no-use-before-define
+			// eslint-disable-next-line no-use-before-define
+			result = new ZEnvelopeWrapper();
 		} else {
 			result = new ZWrapper();
 		}

@@ -61,7 +61,8 @@ describe( 'mockedServices – Invariants with Z61 reference objects map to corre
 	);
 
 	const setUpStubs = () => {
-		evaluatorStub.setZId( 'Z410', ( unused ) => makeMappedResultEnvelope( { Z1K1: 'Z6', Z6K1: '13' }, null ) ); // eslint-disable-line no-unused-vars
+		// eslint-disable-next-line no-unused-vars
+		evaluatorStub.setZId( 'Z410', ( unused ) => makeMappedResultEnvelope( { Z1K1: 'Z6', Z6K1: '13' }, null ) );
 	};
 
 	attemptOrchestration(
