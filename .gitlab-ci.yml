@@ -19,7 +19,9 @@ stages:
   - build-coverage-report
   - publish-coverage-report
   - test
-  - test-deploy
+  - catalyst-build
+  - catalyst-deploy
+#  - catalyst-cleanup
 
 # Copied from https://gitlab.wikimedia.org/repos/mediawiki/services/ipoid/-/blob/main/.gitlab-ci.yml
 # This workflow should alleviate the problem of 'double pipelines' run during merge request updates,
@@ -95,22 +97,20 @@ benchmark-image:
     BUILD_VARIANT: benchmark
     BUILD_TARGET_PLATFORMS: linux/amd64,linux/arm64
 
+build-catalyst-client:
+  extends: .kokkuri:build-and-publish-image
+  stage: catalyst-build
+  variables:
+    BUILD_VARIANT: catalyst-client
+    PUBLISH_IMAGE_TAG: job-${CI_JOB_ID}
+
 build-prod:
   extends: .kokkuri:build-and-publish-image
   rules:
     - if: $CI_MERGE_REQUEST_ID
-  stage: test-deploy
+  stage: catalyst-deploy
   variables:
     BUILD_VARIANT: production
-    PUBLISH_IMAGE_TAG: job-${CI_JOB_ID}
-
-build-catalyst-client:
-  extends: .kokkuri:build-and-publish-image
-  rules:
-    - if: $CI_MERGE_REQUEST_ID
-  stage: test-deploy
-  variables:
-    BUILD_VARIANT: catalyst-client
     PUBLISH_IMAGE_TAG: job-${CI_JOB_ID}
 
 deploy-to-catalyst:
@@ -118,10 +118,19 @@ deploy-to-catalyst:
   rules:
     - if: $CI_MERGE_REQUEST_ID
       when: manual
-  stage: test-deploy
+  stage: catalyst-deploy
   needs: [ build-prod, build-catalyst-client ]
   variables:
     BASE_ENV_ID: $CI_COMMIT_SHORT_SHA
     FO_IMAGE: $BUILD_PROD_IMAGE_REF
   script:
     - /deploy_env.py
+
+# cleanup-catalyst:
+#  image: $BUILD_CATALYST_CLIENT_IMAGE_REF
+#  rules:
+#    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+#  stage: catalyst-cleanup
+#  needs: [ build-catalyst-client ]
+#  script:
+#    - /cleanup.py
