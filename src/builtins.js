@@ -8,10 +8,10 @@
  */
 
 const normalize = require( '../function-schemata/javascript/src/normalize.js' );
+
 const {
 	readJSON,
 	createSchema,
-	createZObjectKey,
 	isTrue,
 	makeBoolean,
 	traverseZList,
@@ -24,6 +24,7 @@ const {
 	builtInTypes,
 	convertArrayToKnownTypedList,
 	convertZListToItemArray,
+	createZObjectKey,
 	deepEqual,
 	findFunctionIdentity,
 	findTypeIdentity,
