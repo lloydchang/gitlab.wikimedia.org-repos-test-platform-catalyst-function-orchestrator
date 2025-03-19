@@ -13,8 +13,6 @@ const sUtil = require( './lib/util.js' );
 const { getEvaluatorAndOrchestratorConfigsForEnvironment } = require( './src/utils.js' );
 const { orchestratorConfig } =
 	getEvaluatorAndOrchestratorConfigsForEnvironment( process.env, /* useReentrance= */ false );
-// eslint-disable-next-line no-unused-vars
-const winston = require( 'winston' );
 const ServiceUtils = require( '@wikimedia/service-utils' );
 
 /**

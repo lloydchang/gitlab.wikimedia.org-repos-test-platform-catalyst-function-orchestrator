@@ -3,6 +3,9 @@
 	"extends": [
 		"wikimedia/server"
 	],
+	"globals": {
+		"winston": "readonly"
+	},
 	"rules": {
 		"indent": [ "error", "tab" ],
 		"camelcase": [
