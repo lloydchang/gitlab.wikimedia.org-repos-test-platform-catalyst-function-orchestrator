@@ -1062,15 +1062,13 @@ execute = async function (
 
 	try {
 
-		if ( invariants !== null ) {
-			const rateLimitError = invariants.rateLimiter.increment( invariants.requestId );
-			if ( rateLimitError !== null ) {
-				invariants.logger.log(
-					'warn',
-					{ message: 'Rate limit: stack limit reached or exceeded', requestId: invariants.requestId }
-				);
-				return rateLimitError;
-			}
+		const preRunRateLimitError = invariants.rateLimiter.increment( invariants.requestId );
+		if ( preRunRateLimitError !== null ) {
+			invariants.logger.log(
+				'warn',
+				{ message: 'Rate limit: stack limit reached or exceeded', requestId: invariants.requestId }
+			);
+			return preRunRateLimitError;
 		}
 
 		let result = await executeInternal(
@@ -1081,11 +1079,9 @@ execute = async function (
 			await maybeResolveDanglingReferences( result.Z22K1, invariants );
 			result = await validateReturnType( result, zobject, invariants );
 		}
-		if ( invariants !== null ) {
-			const rateLimitError = invariants.rateLimiter.decrement( invariants.requestId );
-			if ( rateLimitError !== null ) {
-				return rateLimitError;
-			}
+		const postRunRateLimitError = invariants.rateLimiter.decrement( invariants.requestId );
+		if ( postRunRateLimitError !== null ) {
+			return postRunRateLimitError;
 		}
 
 		return result;
