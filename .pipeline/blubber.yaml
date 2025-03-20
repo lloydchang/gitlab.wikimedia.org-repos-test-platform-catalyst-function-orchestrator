@@ -57,4 +57,6 @@ variants:
       - from: local
         source: catalyst_client/deploy_env.py
         destination: /
-    entrypoint: [/deploy_env.py]
+      - from: local
+        source: catalyst_client/cleanup.py
+        destination: /
