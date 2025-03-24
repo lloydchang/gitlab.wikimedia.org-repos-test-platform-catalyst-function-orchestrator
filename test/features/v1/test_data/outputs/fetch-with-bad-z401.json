@@ -1,15 +1,16 @@
-[
-	"Z1",
-	{
-		"Z1K1": "Z401",
-		"Z401K1": "noooo"
-	},
-	{
-		"Z1K1": "Z401",
-		"Z401K1": "the horror"
-	},
-	{
-		"Z1K1": "Z401",
-		"Z401K1": "THE HORROR"
+{
+	"Z1K1": "Z5",
+	"Z5K1": "Z502",
+	"Z5K2": {
+		"Z1K1": {
+			"Z1K1": "Z7",
+			"Z7K1": "Z885",
+			"Z885K1": "Z502"
+		},
+		"Z502K1": {
+			"Z1K1": "Z6",
+			"Z6K1": "Z401"
+		},
+		"Z502K2": "SyntaxError: \"undefined\" is not valid JSON\n    at JSON.parse (<anonymous>)\n    at /srv/service/src/fetchObject.js:38:1908\n    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)\n    at async Promise.all (index 0)\n    at async ReferenceResolver.dereferenceWithCaching (/srv/service/src/fetchObject.js:26:399)\n    at async ReferenceResolver.dereferenceZObjects (/srv/service/src/fetchObject.js:43:91)\n    at async ZWrapper.resolveInternal_ (/srv/service/src/ZWrapper.js:102:324)\n    at async ZWrapper.resolveInternalHelper_ (/srv/service/src/ZWrapper.js:114:620)\n    at async ZWrapper.resolveEphemeralInternal_ (/srv/service/src/ZWrapper.js:143:465)\n    at async ZWrapper.resolveEphemeral (/srv/service/src/ZWrapper.js:194:205)\n    at async getIdentityKeys (/srv/service/src/execute.js:23:2676)\n    at async Invariants.eagerlyEvaluate (/srv/service/src/execute.js:33:108)\n    at async maybeEagerlyEvaluate (/srv/service/src/execute.js:23:4523)\n    at async Promise.all (index 0)\n    at async Invariants.eagerlyEvaluate (/srv/service/src/execute.js:37:1101)\n    at async maybeEagerlyEvaluate (/srv/service/src/execute.js:23:4523)\n    at async Frame.processArgument (/srv/service/src/execute.js:45:142)\n    at async Frame.retrieveArgument (/srv/service/src/execute.js:76:121)\n    at async /srv/service/src/execute.js:142:339\n    at async Promise.all (index 0)\n    at async runThatImplementation (/srv/service/src/execute.js:142:613)\n    at async executeInternal (/srv/service/src/execute.js:165:1591)\n    at async execute (/srv/service/src/execute.js:196:934)\n    at async returnOnFirstError (/srv/service/src/utils.js:83:1127)\n    at async orchestrate (/srv/service/src/orchestrate.js:25:614)\n    at async Context.<anonymous> (/srv/service/test/features/v1/mswTestRunner.js:87:14)"
 	}
-]
+}

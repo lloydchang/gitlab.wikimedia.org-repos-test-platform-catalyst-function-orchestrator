@@ -24,7 +24,8 @@ function maybeCanonicalizedResult( result ) {
 	}
 }
 
-function createExpectation( expectedValue, failureString, doCanonicalize = false ) {
+function createExpectation(
+	expectedValue, failureString, doCanonicalize = false, softMatches = null ) {
 	if ( expectedValue === null ) {
 		return function ( actualResult ) {
 			// We use isZ24 instead of isVoid because it's better that Z24 not
@@ -36,6 +37,33 @@ function createExpectation( expectedValue, failureString, doCanonicalize = false
 		expectedValue = canonicalize( expectedValue ).Z22K1;
 	}
 	return function ( actualValue ) {
+		if ( softMatches !== null ) {
+			for ( const [ keyPath, matchFunction ] of softMatches ) {
+				// If either actualValue or expectedValue does not contain this
+				// key path, that's an error.
+				let actualMember = actualValue, expectedMember = expectedValue;
+				let actualToTest;
+				try {
+					for ( let i = 0; i < keyPath.length; ++i ) {
+						const key = keyPath[ i ];
+						if ( i === keyPath.length - 1 ) {
+							// Test the original member separately and set
+							// it to null for the coming deepEqual.
+							actualToTest = actualMember[ key ];
+							actualMember[ key ] = null;
+							expectedMember[ key ] = null;
+						} else {
+							actualMember = actualMember[ key ];
+							expectedMember = expectedMember[ key ];
+						}
+					}
+				} catch ( err ) {
+					actualToTest = undefined;
+				}
+				assert.isDefined( actualToTest, `${ keyPath } was undefined in actual object` );
+				assert.isTrue( matchFunction( actualToTest ) );
+			}
+		}
 		assert.deepEqual( actualValue, expectedValue, failureString );
 	};
 }
@@ -54,6 +82,7 @@ function createExpectation( expectedValue, failureString, doCanonicalize = false
  * @param {Invariants} invariants
  * @param {boolean} skip whether to skip this test
  * @param {Function|null} additionalAssertions other things to assert after running the Z7
+ * @param {Array|null} softMatches Array[ Array[ Array[string], Function<(), Boolean> ] ]
  */
 function attemptOrchestrationTestMode(
 	testName,
@@ -66,7 +95,8 @@ function attemptOrchestrationTestMode(
 	implementationSelector,
 	invariants,
 	skip,
-	additionalAssertions
+	additionalAssertions,
+	softMatches
 ) {
 
 	( skip ? it.skip : it )(
@@ -103,7 +133,11 @@ function attemptOrchestrationTestMode(
 				errorExpectation = createExpectation( expectedErrorValue, testName + ' should not be in an execution/validation error state' );
 			} else {
 				assert.isNotNull( responseError, testName + ' should be in an execution/validation error state' );
-				errorExpectation = createExpectation( expectedErrorValue, testName + ' returns the expected error, if any' );
+				errorExpectation = createExpectation(
+					expectedErrorValue,
+					testName + ' returns the expected error, if any',
+					/* doCanonicalize= */ false,
+					softMatches );
 			}
 			errorExpectation( responseError );
 
@@ -218,6 +252,7 @@ for ( const argument of process.argv ) {
  * @param {Object} req requested object
  * @param {RateLimitCache} rateLimiter
  * @param {Function|null} additionalAssertions other things to assert after running the Z7
+ * @param {Array|null} softMatches Array[ Array[ Array[string], Function<(), Boolean> ] ]
  */
 function attemptOrchestration(
 	testName,
@@ -234,7 +269,8 @@ function attemptOrchestration(
 	invariantZIDs = [],
 	req = null,
 	rateLimiter = null,
-	additionalAssertions = null
+	additionalAssertions = null,
+	softMatches = null
 ) {
 	if ( requestId === null ) {
 		requestId = uuid.v1();
@@ -276,7 +312,8 @@ function attemptOrchestration(
 		implementationSelector,
 		invariants,
 		skip,
-		additionalAssertions
+		additionalAssertions,
+		softMatches
 	);
 }
 

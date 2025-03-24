@@ -141,9 +141,12 @@ async function resolveTypes( Z1, invariants, doValidate = true ) {
 		if ( !( nextObject instanceof ZWrapper ) ) {
 			continue;
 		}
-		await ( nextObject.resolveEphemeral(
+		const resolutionResult = await ( nextObject.resolveEphemeral(
 			[ 'Z1K1' ], invariants, /* ignoreList= */ null,
 			/* resolveInternals= */ false, doValidate ) );
+		if ( resolutionResult !== undefined && responseEnvelopeContainsError( resolutionResult ) ) {
+			return ArgumentState.ERROR( getError( resolutionResult ) );
+		}
 		const typeEnvelope = nextObject.Z1K1;
 		if ( responseEnvelopeContainsError( typeEnvelope ) ) {
 			return ArgumentState.ERROR( getError( typeEnvelope ) );

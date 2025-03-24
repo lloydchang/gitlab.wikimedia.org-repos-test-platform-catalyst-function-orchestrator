@@ -114,14 +114,28 @@ describe( 'mockedServices – fetch tests', () => {
 				}
 			]
 		};
-		// TODO (T388832): This test should fail horribly instead of producing
-		// a nice result.
 		attemptOrchestration(
 			/* testName= */ 'tries to retrieve the unparsable',
 			/* functionCall= */ functionCall,
-			/* expectedResultFile= */ testOutputsDir( 'fetch-with-bad-z401.json' ),
-			/* expectedErrorFile= */ null,
-			setUpStubs
+			/* expectedResultFile= */ null,
+			/* expectedErrorFile= */ testOutputsDir( 'fetch-with-bad-z401.json' ),
+			setUpStubs,
+			/* expectedExtraMetadata= */ [],
+			/* expectedMissingMetadata= */ [],
+			/* implementationSelector= */ null,
+			/* doValidate= */ true,
+			/* skip= */ false,
+			/* requestId= */ null,
+			/* invariantZIDs= */ [],
+			/* req= */ null,
+			/* rateLimiter= */ null,
+			/* additionalAssertions= */ null,
+			/* softMaches= */ [
+				[
+					[ 'Z5K2', 'Z502K2' ],
+					( errorString ) => errorString.match( /SyntaxError.*\n\s*at JSON.parse/ ) !== null
+				]
+			]
 		);
 	}
 
