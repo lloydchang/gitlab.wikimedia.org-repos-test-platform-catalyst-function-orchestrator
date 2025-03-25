@@ -81,7 +81,17 @@ async function validateAsType( Z1, invariants, typeZObject = null ) {
 		new EmptyFrame()
 	);
 	const callTuples = [];
-	let resolvedType = Z1.getNameEphemeral( 'Z1K1' );
+	let resolvedType;
+	if ( Z1 instanceof ZWrapper ) {
+		resolvedType = Z1.getNameEphemeral( 'Z1K1' );
+	} else {
+		const message = `Z1 was not a ZWrapper: ${ JSON.stringify( Z1 ) }.`;
+		invariants.logger.log(
+			'warn',
+			{ message, requestId: invariants.requestId }
+		);
+		resolvedType = Z1.Z1K1;
+	}
 
 	// TODO (T292787): Make this more elegant--should be possible to avoid
 	// passing strings in the first place.
