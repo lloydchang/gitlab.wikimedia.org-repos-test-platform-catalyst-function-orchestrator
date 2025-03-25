@@ -97,7 +97,7 @@ describe( 'visualize function execution tree tests', () => {
 		};
 		const L3435 = readJSON( testWikidataDir( 'L3435-multiple-lemmas.json' ) );
 		wikidataStub.setEntityId( 'L3435', L3435 );
-		await runTest( functionCall, 49, 'retrieve_lid_debug_trace.json' );
+		await runTest( functionCall, 52, 'retrieve_lid_debug_trace.json' );
 	} );
 
 	it( 'debug trace for english indefinite noun phrase - expensive call', async () => {
@@ -116,7 +116,7 @@ describe( 'visualize function execution tree tests', () => {
 			Z1K1: 'Z6',
 			Z6K1: 'onion'
 		} ) );
-		await runTest( functionCall, 204, 'english_indefinite_noun_expensive_debug_trace.json' );
+		await runTest( functionCall, 205, 'english_indefinite_noun_expensive_debug_trace.json' );
 	} );
 
 } );

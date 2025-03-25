@@ -18,9 +18,8 @@ const {
 	isLexemeSenseId,
 	isObject
 } = require( '../function-schemata/javascript/src/utils.js' );
-const { getLanguageMap } = require( './builtins.js' );
-
-const languageMap = getLanguageMap();
+const { getLanguageMap, getDefinitionFromFile } = require( './builtins.js' );
+const normalize = require( '../function-schemata/javascript/src/normalize' );
 
 // ZIDs for the Wikidata-based types and their keys
 const ITEM_TYPE = 'Z6001';
@@ -71,6 +70,22 @@ const PROPERTY_REF = 'Z6092';
 const LEXEME_FORM_REF = 'Z6094';
 const LEXEME_REF = 'Z6095';
 const LEXEME_SENSE_REF = 'Z6096';
+
+const languageMap = getLanguageMap();
+const builtinInstances = new Map();
+
+/**
+ * @param {string} ZID A ZID that's known to exist as a builtin (predefined) instance
+ * @return {Object} The ZObject that defines the instance, in normal form
+ */
+function resolveBuiltinInstance( ZID ) {
+	let result = builtinInstances.get( ZID );
+	if ( result === undefined ) {
+		result = normalize( getDefinitionFromFile( ZID ) ).Z22K1;
+		builtinInstances.set( ZID, result );
+	}
+	return result;
+}
 
 /**
  * Given the JSON returned from Wikidata for an item, construct the corresponding ZObject
@@ -346,7 +361,7 @@ function convertStatement( wikifunctionsSubjectRef, wikidataStatement ) {
 				wikifunctionsRank = STATEMENT_RANK_DEPRECATED;
 				break;
 			}
-			wikifunctionsStatement[ STATEMENT_RANK ] = wrapInZ9( wikifunctionsRank );
+			wikifunctionsStatement[ STATEMENT_RANK ] = resolveBuiltinInstance( wikifunctionsRank );
 
 			return wikifunctionsStatement;
 		}
@@ -469,7 +484,7 @@ function convertToMultilingualText( wikidataObject, logThis = null ) {
 function convertToMonolingualText( languageCode, text, logThis = null ) {
 	let wikifunctionsLanguage;
 	if ( languageCode in languageMap ) {
-		wikifunctionsLanguage = wrapInZ9( languageMap[ languageCode ] );
+		wikifunctionsLanguage = resolveBuiltinInstance( languageMap[ languageCode ] );
 	} else {
 		wikifunctionsLanguage = makeZ60( languageCode );
 		if ( logThis ) {
@@ -512,7 +527,7 @@ function convertToMultilingualStringset( wikidataObject, logThis = null ) {
 function convertToMonolingualStringset( languageCode, wikidataListOfPairs, logThis = null ) {
 	let wikifunctionsLanguage;
 	if ( languageCode in languageMap ) {
-		wikifunctionsLanguage = wrapInZ9( languageMap[ languageCode ] );
+		wikifunctionsLanguage = resolveBuiltinInstance( languageMap[ languageCode ] );
 	} else {
 		wikifunctionsLanguage = makeZ60( languageCode );
 		if ( logThis ) {
@@ -555,7 +570,7 @@ function getLexemeLanguage( wikidataLexeme, logThis = null ) {
 	// Get the IETF code from the first Lemma
 	const code = Object.keys( wikidatalemmas )[ 0 ];
 	if ( code in languageMap ) {
-		return wrapInZ9( languageMap[ code ] );
+		return resolveBuiltinInstance( languageMap[ code ] );
 	}
 
 	if ( logThis ) {
